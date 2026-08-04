@@ -1,12 +1,7 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "images.pexels.com" },
-    ],
-  },
-};
+// All photography is stored in /public (see scripts/fetch-photos.mjs), so no
+// remote image hosts need allowing.
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

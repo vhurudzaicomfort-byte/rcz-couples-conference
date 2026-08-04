@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CheckCircle2, Clock, Plus, BedDouble, Bus } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
@@ -70,11 +71,12 @@ export default function BookingsPage() {
             </div>
           </div>
           <div className="relative min-h-[220px] bg-navy-800">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=70"
-              alt="Lodge suite interior"
-              className="h-full w-full object-cover"
+            <Image
+              src="/images/lodge.webp"
+              alt="Thatched lodge exterior with a shaded deck"
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
             />
           </div>
         </div>

@@ -202,24 +202,21 @@ export const TESTIMONIALS: Testimonial[] = [
       "We arrived tired and drifting. We left with a renewed covenant and tools we still use every week. It was the best investment we have made in our marriage.",
     name: "Farai & Nyasha M.",
     detail: "Attended 2025",
-    image:
-      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=200&q=70",
+    image: "/images/testimonials/farai-nyasha.webp",
   },
   {
     quote:
       "The worship was heavenly and the teaching was practical. Great Zimbabwe as a backdrop made it unforgettable. We are already saving for 2027.",
     name: "Peter & Chiedza K.",
     detail: "Attended 2026",
-    image:
-      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=70",
+    image: "/images/testimonials/peter-chiedza.webp",
   },
   {
     quote:
       "As newlyweds we felt welcomed and equipped. The couple-to-couple prayer sessions were a turning point for us. Highly recommended.",
     name: "Blessing & Ropafadzo T.",
     detail: "Attended 2026",
-    image:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=70",
+    image: "/images/testimonials/blessing-ropafadzo.webp",
   },
 ];
 
@@ -326,22 +323,28 @@ export const SPONSORS = [
   "Grace Publishers",
 ];
 
-export const GALLERY: { src: string; alt: string }[] = [
+/**
+ * Venue gallery. Images are stored locally (see scripts/fetch-photos.mjs).
+ * `credit` is only set where the licence requires attribution — the Pexels
+ * photos do not, the Wikimedia Commons one does.
+ */
+export const GALLERY: { src: string; alt: string; credit?: string }[] = [
   {
-    src: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=70",
-    alt: "Couple holding hands at an outdoor celebration",
+    src: "/images/gallery/couple-hands.webp",
+    alt: "Couple in traditional attire holding hands",
   },
   {
-    src: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=70",
-    alt: "Friends gathered together in fellowship",
+    src: "/images/gallery/congregation.webp",
+    alt: "A couple seated among the congregation at a church service",
   },
   {
-    src: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=70",
-    alt: "Great Zimbabwe ancient stone architecture",
+    src: "/images/gallery/great-zimbabwe.webp",
+    alt: "The stone walls of the Great Zimbabwe hill complex at golden hour",
+    credit: "Great Zimbabwe photo by Andrew Moore, CC BY-SA 2.0, via Wikimedia Commons",
   },
   {
-    src: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=70",
-    alt: "Worship gathering with raised hands",
+    src: "/images/gallery/worship.webp",
+    alt: "A minister preaching from the pulpit during a service",
   },
 ];
 

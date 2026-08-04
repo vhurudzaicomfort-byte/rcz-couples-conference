@@ -45,6 +45,14 @@ export function Venue() {
                 </div>
               ))}
             </div>
+            {/* Attribution is a licence condition for any gallery image carrying a credit. */}
+            {GALLERY.some((g) => g.credit) && (
+              <p className="mt-3 text-xs text-navy-400">
+                {GALLERY.filter((g) => g.credit)
+                  .map((g) => g.credit)
+                  .join(" · ")}
+              </p>
+            )}
           </Reveal>
 
           {/* Info cards */}
