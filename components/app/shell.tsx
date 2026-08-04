@@ -1,0 +1,298 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Menu,
+  X,
+  Search,
+  Bell,
+  ChevronDown,
+  LogOut,
+  Home,
+  UserRound,
+  Settings,
+} from "lucide-react";
+import { Seal } from "@/components/brand/logo";
+import { Badge } from "@/components/ui/badge";
+import {
+  ATTENDEE_NAV,
+  ADMIN_NAV,
+  PROVIDER_NAV,
+  type NavSection,
+} from "@/components/app/nav-config";
+import { DEMO_COUPLE } from "@/lib/demo";
+import { initials } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+type Role = "attendee" | "admin" | "provider";
+
+const ROLE_META: Record<
+  Role,
+  { nav: NavSection[]; label: string; who: string; email: string }
+> = {
+  attendee: {
+    nav: ATTENDEE_NAV,
+    label: "Attendee Portal",
+    who: DEMO_COUPLE.displayName,
+    email: DEMO_COUPLE.email,
+  },
+  admin: {
+    nav: ADMIN_NAV,
+    label: "Admin Console",
+    who: "Conference Secretariat",
+    email: "admin@rczinternational.org",
+  },
+  provider: {
+    nav: PROVIDER_NAV,
+    label: "Provider Portal",
+    who: "Great Zimbabwe Lodges",
+    email: "ops@gzlodges.com",
+  },
+};
+
+function SidebarNav({
+  nav,
+  pathname,
+  onNavigate,
+}: {
+  nav: NavSection[];
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <nav className="flex flex-col gap-6 px-3 py-4">
+      {nav.map((section) => (
+        <div key={section.title}>
+          <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-navy-400">
+            {section.title}
+          </p>
+          <ul className="space-y-0.5">
+            {section.items.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== "/dashboard" &&
+                  item.href !== "/admin" &&
+                  item.href !== "/providers" &&
+                  pathname.startsWith(item.href));
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    className={cn(
+                      "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                      active
+                        ? "bg-brand-50 text-brand-700"
+                        : "text-navy-600 hover:bg-navy-50 hover:text-navy-900",
+                    )}
+                  >
+                    <item.icon
+                      className={cn(
+                        "size-4.5 shrink-0",
+                        active ? "text-brand-600" : "text-navy-400 group-hover:text-navy-600",
+                      )}
+                    />
+                    <span className="flex-1">{item.label}</span>
+                    {item.badge && <Badge tone="brand">{item.badge}</Badge>}
+                    {item.soon && (
+                      <span className="rounded-full bg-navy-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-navy-400">
+                        Soon
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+export function AppShell({
+  role,
+  children,
+}: {
+  role: Role;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const meta = ROLE_META[role];
+
+  return (
+    <div className="min-h-screen bg-canvas">
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-navy-100 bg-white lg:flex">
+        <div className="flex h-16 items-center gap-2.5 border-b border-navy-100 px-5">
+          <Seal size={34} />
+          <div className="leading-tight">
+            <p className="text-sm font-extrabold text-navy-900">RCZ Conference</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-600">
+              {meta.label}
+            </p>
+          </div>
+        </div>
+        <div className="scroll-slim flex-1 overflow-y-auto">
+          <SidebarNav nav={meta.nav} pathname={pathname} />
+        </div>
+        <div className="border-t border-navy-100 p-3">
+          <Link
+            href="/"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy-600 transition-colors hover:bg-navy-50"
+          >
+            <Home className="size-4.5 text-navy-400" />
+            Back to website
+          </Link>
+        </div>
+      </aside>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {open && (
+          <div className="lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-40 bg-navy-950/40 backdrop-blur-sm"
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-white"
+            >
+              <div className="flex h-16 items-center justify-between border-b border-navy-100 px-5">
+                <div className="flex items-center gap-2.5">
+                  <Seal size={32} />
+                  <p className="text-sm font-extrabold text-navy-900">RCZ Conference</p>
+                </div>
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Close menu"
+                  className="rounded-lg p-1.5 text-navy-500 hover:bg-navy-50"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+              <div className="scroll-slim flex-1 overflow-y-auto">
+                <SidebarNav nav={meta.nav} pathname={pathname} onNavigate={() => setOpen(false)} />
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Main column */}
+      <div className="lg:pl-72">
+        {/* Topbar */}
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-navy-100 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+          <button
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            className="inline-flex size-10 items-center justify-center rounded-xl border border-navy-200 text-navy-700 lg:hidden"
+          >
+            <Menu className="size-5" />
+          </button>
+
+          <div className="relative hidden max-w-sm flex-1 sm:block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-navy-400" />
+            <input
+              type="search"
+              placeholder="Search bookings, sessions, people…"
+              className="h-10 w-full rounded-xl border border-navy-200 bg-navy-50/50 pl-9 pr-3 text-sm text-navy-900 placeholder:text-navy-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15"
+            />
+          </div>
+
+          <div className="ml-auto flex items-center gap-1.5">
+            {/* Portal switch */}
+            <div className="hidden items-center rounded-xl border border-navy-200 bg-navy-50/60 p-0.5 text-xs font-semibold md:flex">
+              <Link
+                href="/dashboard"
+                className={cn(
+                  "rounded-lg px-2.5 py-1.5 transition-colors",
+                  role === "attendee" ? "bg-white text-navy-900 shadow-soft" : "text-navy-500 hover:text-navy-800",
+                )}
+              >
+                Attendee
+              </Link>
+              <Link
+                href="/admin"
+                className={cn(
+                  "rounded-lg px-2.5 py-1.5 transition-colors",
+                  role === "admin" ? "bg-white text-navy-900 shadow-soft" : "text-navy-500 hover:text-navy-800",
+                )}
+              >
+                Admin
+              </Link>
+            </div>
+
+            <Link
+              href={role === "admin" ? "/admin" : "/dashboard/notifications"}
+              aria-label="Notifications"
+              className="relative inline-flex size-10 items-center justify-center rounded-xl text-navy-600 hover:bg-navy-50"
+            >
+              <Bell className="size-5" />
+              <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-orange-500 ring-2 ring-white" />
+            </Link>
+
+            {/* Profile */}
+            <div className="relative">
+              <button
+                onClick={() => setMenuOpen((v) => !v)}
+                className="flex items-center gap-2 rounded-xl py-1 pl-1 pr-2 hover:bg-navy-50"
+              >
+                <span className="inline-flex size-9 items-center justify-center rounded-full bg-navy-800 text-xs font-bold text-white">
+                  {initials(meta.who)}
+                </span>
+                <ChevronDown className="hidden size-4 text-navy-400 sm:block" />
+              </button>
+              <AnimatePresence>
+                {menuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 z-20 mt-2 w-60 overflow-hidden rounded-2xl border border-navy-100 bg-white p-1.5 shadow-lift"
+                    >
+                      <div className="rounded-xl px-3 py-2.5">
+                        <p className="truncate text-sm font-bold text-navy-900">{meta.who}</p>
+                        <p className="truncate text-xs text-navy-500">{meta.email}</p>
+                      </div>
+                      <div className="my-1 h-px bg-navy-100" />
+                      <Link href="/dashboard/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50">
+                        <UserRound className="size-4 text-navy-400" /> View profile
+                      </Link>
+                      <Link href="/dashboard/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50">
+                        <Settings className="size-4 text-navy-400" /> Settings
+                      </Link>
+                      <div className="my-1 h-px bg-navy-100" />
+                      <Link href="/login" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+                        <LogOut className="size-4" /> Sign out
+                      </Link>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </header>
+
+        <main className="px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}

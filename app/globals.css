@@ -1,26 +1,229 @@
 @import "tailwindcss";
 
+/* ============================================================
+   RCZ International — Couples Conference 2027
+   Design tokens (Tailwind v4 @theme)
+   ============================================================ */
+@theme {
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+
+  /* Primary Navy — #1A3459 */
+  --color-navy-50: #eff3f9;
+  --color-navy-100: #dbe4f0;
+  --color-navy-200: #bccce0;
+  --color-navy-300: #93accb;
+  --color-navy-400: #6683ac;
+  --color-navy-500: #47648f;
+  --color-navy-600: #364e73;
+  --color-navy-700: #2b3f60;
+  --color-navy-800: #1a3459;
+  --color-navy-900: #142943;
+  --color-navy-950: #0c1930;
+
+  /* Primary Blue — #25BAEC */
+  --color-brand-50: #eef9fe;
+  --color-brand-100: #d5f1fc;
+  --color-brand-200: #aae4f9;
+  --color-brand-300: #71d3f4;
+  --color-brand-400: #3ec2ef;
+  --color-brand-500: #25baec;
+  --color-brand-600: #129ac9;
+  --color-brand-700: #127aa2;
+  --color-brand-800: #156585;
+  --color-brand-900: #16546e;
+  --color-brand-950: #0d3549;
+
+  /* Primary Green — #118641 */
+  --color-green-50: #ebfaf0;
+  --color-green-100: #cbf1d8;
+  --color-green-200: #99e2b4;
+  --color-green-300: #5ecd8a;
+  --color-green-400: #2fb166;
+  --color-green-500: #16974e;
+  --color-green-600: #118641;
+  --color-green-700: #0f6c37;
+  --color-green-800: #0f562e;
+  --color-green-900: #0d4727;
+
+  /* Accent Orange — #F48526 (accents only) */
+  --color-orange-50: #fef5eb;
+  --color-orange-100: #fce4c9;
+  --color-orange-200: #f9c790;
+  --color-orange-300: #f7a755;
+  --color-orange-400: #f5912f;
+  --color-orange-500: #f48526;
+  --color-orange-600: #db6a13;
+  --color-orange-700: #b45010;
+  --color-orange-800: #904014;
+  --color-orange-900: #763714;
+
+  /* Neutral canvas */
+  --color-canvas: #f7f9fc;
+  --color-ink: #1a3459;
+
+  --shadow-soft: 0 1px 2px rgba(16, 33, 64, 0.04),
+    0 8px 24px -12px rgba(16, 33, 64, 0.12);
+  --shadow-card: 0 1px 3px rgba(16, 33, 64, 0.05),
+    0 12px 32px -16px rgba(16, 33, 64, 0.18);
+  --shadow-lift: 0 2px 6px rgba(16, 33, 64, 0.06),
+    0 24px 48px -20px rgba(16, 33, 64, 0.28);
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #14203a;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  border-color: color-mix(in oklab, var(--color-navy-900) 10%, transparent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-brand-500) 28%, transparent);
+  color: var(--color-navy-900);
+}
+
+/* Accessible focus ring for keyboard users */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+}
+
+.text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--color-navy-800) 0%,
+    var(--color-brand-600) 55%,
+    var(--color-brand-500) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass {
+  background: color-mix(in oklab, white 72%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+}
+
+.glass-navy {
+  background: color-mix(in oklab, var(--color-navy-950) 55%, transparent);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+}
+
+.bg-grid {
+  background-image: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-navy-900) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-navy-900) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 44px 44px;
+}
+
+.bg-radial-glow {
+  background: radial-gradient(
+    60% 60% at 50% 0%,
+    color-mix(in oklab, var(--color-brand-400) 22%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+/* Thin, unobtrusive scrollbars for dashboard surfaces */
+.scroll-slim::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--color-navy-900) 18%, transparent);
+  border-radius: 999px;
+}
+.scroll-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-navy-900) 7%, transparent);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, white 60%, transparent),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
 }

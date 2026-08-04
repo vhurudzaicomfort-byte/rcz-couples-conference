@@ -1,0 +1,44 @@
+import { Reveal } from "@/components/ui/reveal";
+import { SectionHeading } from "@/components/ui/section";
+import { CONFERENCE } from "@/lib/conference";
+
+const stats = [
+  { value: "5", label: "Days of renewal" },
+  { value: "20+", label: "Sessions & workshops" },
+  { value: "600", label: "Couples expected" },
+  { value: "12", label: "Speakers & mentors" },
+];
+
+export function About() {
+  return (
+    <section id="about" className="py-20 sm:py-28">
+      <div className="container-page">
+        <Reveal>
+          <SectionHeading
+            eyebrow="About the conference"
+            title={
+              <>
+                A sacred pause to invest in the{" "}
+                <span className="text-gradient">covenant</span> you made
+              </>
+            }
+            description={`Set against the timeless stone city of ${CONFERENCE.venue}, the ${CONFERENCE.year} gathering brings couples together to be taught, restored, and sent out stronger. Every detail — from worship to workshops to shared meals — is designed to draw you closer to God and to each other.`}
+          />
+        </Reveal>
+
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i}>
+              <div className="rounded-2xl border border-navy-100 bg-gradient-to-b from-white to-navy-50/40 p-6 text-center shadow-soft">
+                <p className="text-4xl font-extrabold tracking-tight text-navy-900">
+                  {s.value}
+                </p>
+                <p className="mt-1.5 text-sm font-medium text-navy-500">{s.label}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

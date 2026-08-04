@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RCZ International Annual Couples Conference 2027
 
-## Getting Started
+An enterprise-grade conference management platform for the Reformed Church International
+(RCZ) Annual Couples Conference — **1–6 July 2027, Great Zimbabwe**.
 
-First, run the development server:
+A modern marketing site + attendee portal + admin console + service-provider portal, built
+with a cohesive, accessible design system.
+
+## Tech stack
+
+- **Next.js 16** (App Router) · **React 19** · **TypeScript**
+- **Tailwind CSS v4** (design tokens in `app/globals.css`)
+- **Framer Motion** — micro-interactions & transitions
+- **Recharts** — admin analytics
+- **lucide-react** — iconography
+- **qrcode.react** — QR conference ticket
+- **Montserrat** via `next/font`
+
+## Brand
+
+| Token | Hex | Use |
+|-------|-----|-----|
+| Navy | `#1A3459` | Primary ink, structure |
+| Blue | `#25BAEC` | Primary action, highlights |
+| Green | `#118641` | Success, inclusive states |
+| Orange | `#F48526` | Accents only |
+
+## Routes
+
+**Marketing** — `/` (landing), `/design-system`, `/privacy`, `/terms`, `/help`
+**Auth** — `/login` (+ Google sign-in), `/register` (5-step wizard)
+**Attendee portal** — `/dashboard` and `profile`, `bookings`, `payments`, `meals`,
+`schedule`, `ticket` (QR), `notifications`, `settings` (+ scaffolds: media, webinars,
+downloads, certificates, help)
+**Admin console** — `/admin`, `/admin/attendees` (+ scaffolds: analytics, finance,
+accommodation, meals, reports, communications, settings, roles)
+**Service-provider portal** — `/providers` (+ scaffolds: tasks, schedule, invoices, messages)
+
+> Tip: the app top bar has an **Attendee / Admin** portal switch for quick review.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Brand assets
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Source SVG/PNG logos live in `public/brand/`. The hero photo and app icons are
+optimised via `scripts/prep-assets.mjs`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- This is a **frontend** build: data is realistic demo content (`lib/conference.ts`,
+  `lib/demo.ts`); auth and payments are mocked (no backend, no cards charged).
+- Fully responsive (mobile to large screens), keyboard-navigable, and honours
+  `prefers-reduced-motion`. Targets WCAG 2.2 AA.
