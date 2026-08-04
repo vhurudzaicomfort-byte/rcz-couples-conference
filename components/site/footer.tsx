@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Mail, Phone, MapPin, ArrowRight } from "lucide-react";
+import { MapPin, ArrowRight } from "lucide-react";
 import { Seal } from "@/components/brand/logo";
 import { CONFERENCE, NAV_LINKS } from "@/lib/conference";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { ContactLinks } from "@/components/site/contact-links";
 
 function IconFacebook(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -87,22 +88,14 @@ export function Footer() {
 
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white">Contact</h4>
-            <ul className="mt-4 space-y-3 text-sm text-navy-300">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-brand-300" />
-                <span>{CONFERENCE.venue}, {CONFERENCE.venueRegion}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 size-4 shrink-0 text-brand-300" />
-                <a href={`mailto:${CONFERENCE.contactEmail}`} className="hover:text-white">
-                  {CONFERENCE.contactEmail}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 size-4 shrink-0 text-brand-300" />
-                <span>{CONFERENCE.contactPhone}</span>
-              </li>
-            </ul>
+            <p className="mt-4 flex items-start gap-2.5 text-sm text-navy-300">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-brand-300" />
+              <span>{CONFERENCE.venue}, {CONFERENCE.venueRegion}</span>
+            </p>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-navy-400">
+              Enquiries &amp; registration
+            </p>
+            <ContactLinks tone="dark" className="mt-2" />
           </div>
 
           <div>

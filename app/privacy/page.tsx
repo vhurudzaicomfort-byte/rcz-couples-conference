@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
+import { ContactLinks } from "@/components/site/contact-links";
 import { CONFERENCE } from "@/lib/conference";
 
 export const metadata = { title: "Privacy Policy" };
@@ -61,15 +62,10 @@ export default function PrivacyPage() {
             <section className="rounded-2xl border border-navy-100 bg-navy-50/50 p-6">
               <h2 className="text-lg font-bold text-navy-900">Contact us</h2>
               <p className="mt-2 text-base leading-relaxed text-navy-600">
-                Questions about your privacy? Email{" "}
-                <a
-                  href={`mailto:${CONFERENCE.contactEmail}`}
-                  className="font-semibold text-brand-600 hover:text-brand-700"
-                >
-                  {CONFERENCE.contactEmail}
-                </a>{" "}
-                or call {CONFERENCE.contactPhone}.
+                Questions about your privacy or the data we hold? Get in touch with our
+                team &mdash; tap to call or message on WhatsApp.
               </p>
+              <ContactLinks className="mt-4" />
             </section>
           </div>
         </div>

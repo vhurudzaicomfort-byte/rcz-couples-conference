@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Mail, Phone, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
+import { ContactLinks } from "@/components/site/contact-links";
 import { buttonVariants } from "@/components/ui/button";
-import { CONFERENCE, FAQS } from "@/lib/conference";
+import { FAQS } from "@/lib/conference";
 
 export const metadata = { title: "Help Centre" };
 
@@ -36,30 +37,13 @@ export default function HelpPage() {
             ))}
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            <a
-              href={`mailto:${CONFERENCE.contactEmail}`}
-              className="flex items-start gap-3 rounded-2xl border border-navy-100 bg-navy-50/50 p-6 transition-colors hover:border-brand-200"
-            >
-              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                <Mail className="size-5" />
-              </span>
-              <div>
-                <p className="text-sm font-bold text-navy-900">Email us</p>
-                <p className="mt-0.5 break-all text-sm text-navy-500">
-                  {CONFERENCE.contactEmail}
-                </p>
-              </div>
-            </a>
-            <div className="flex items-start gap-3 rounded-2xl border border-navy-100 bg-navy-50/50 p-6">
-              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-green-50 text-green-600">
-                <Phone className="size-5" />
-              </span>
-              <div>
-                <p className="text-sm font-bold text-navy-900">Call us</p>
-                <p className="mt-0.5 text-sm text-navy-500">{CONFERENCE.contactPhone}</p>
-              </div>
-            </div>
+          <div className="mt-10 rounded-2xl border border-navy-100 bg-navy-50/50 p-6">
+            <p className="text-sm font-bold text-navy-900">Get in touch</p>
+            <p className="mt-0.5 text-sm text-navy-500">
+              Contact our team for enquiries and registration support. Tap to call or
+              message on WhatsApp.
+            </p>
+            <ContactLinks className="mt-4" />
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">

@@ -22,10 +22,37 @@ export const CONFERENCE = {
   registrationCloses: "2027-06-01",
   seatsTotal: 600,
   seatsRemaining: 214,
-  contactEmail: "conference@rczinternational.org",
-  contactPhone: "+263 242 000 000",
   host: "Reformed Church International",
 } as const;
+
+/**
+ * Official enquiry contacts. `tel` is E.164 (for tel: links); `wa` is the
+ * digits-only form for wa.me WhatsApp links; `display` is the human format.
+ */
+export type Contact = {
+  name: string;
+  role: string;
+  display: string;
+  tel: string;
+  wa: string;
+};
+
+export const CONTACTS: Contact[] = [
+  {
+    name: "Unesu N. Bingudza",
+    role: "Enquiries & Registration",
+    display: "+27 71 367 3002",
+    tel: "+27713673002",
+    wa: "27713673002",
+  },
+  {
+    name: "Tendai J. Bingudza",
+    role: "Enquiries & Registration",
+    display: "+27 73 165 5338",
+    tel: "+27731655338",
+    wa: "27731655338",
+  },
+];
 
 export type Highlight = {
   title: string;
@@ -91,35 +118,32 @@ export type Speaker = {
   image: string;
 };
 
-// Royalty-free portraits (Unsplash) used as placeholders for confirmed speakers.
+// Royalty-free portraits (Pexels) of Black African subjects, chosen to reflect
+// the Zimbabwean congregation the conference serves. Stored locally in /public.
 export const SPEAKERS: Speaker[] = [
   {
     name: "Rev. Tendai & Rutendo Moyo",
     role: "Senior Pastors, RCZ Harare",
     topic: "Covenant & Communication",
-    image:
-      "https://images.unsplash.com/photo-1521252659862-eec69941b071?auto=format&fit=crop&w=640&q=70",
+    image: "/images/speakers/moyo.webp",
   },
   {
     name: "Dr. Samuel Ncube",
     role: "Marriage & Family Counsellor",
     topic: "Healing Wounds, Restoring Trust",
-    image:
-      "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=640&q=70",
+    image: "/images/speakers/ncube.webp",
   },
   {
     name: "Pastor Grace Dube",
     role: "Women's Ministry Lead",
     topic: "The Praying Wife",
-    image:
-      "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=640&q=70",
+    image: "/images/speakers/dube.webp",
   },
   {
     name: "Elder Joseph Chikwava",
     role: "Stewardship & Finance",
     topic: "One Purse, One Purpose",
-    image:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=640&q=70",
+    image: "/images/speakers/chikwava.webp",
   },
 ];
 

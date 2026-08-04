@@ -20,6 +20,7 @@ import { Seal } from "@/components/brand/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Select, Field, Label } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ContactLinks } from "@/components/site/contact-links";
 import { CONFERENCE } from "@/lib/conference";
 import { usd, cn } from "@/lib/utils";
 
@@ -187,6 +188,16 @@ export default function RegisterPage() {
               <span className="text-sm font-semibold text-navy-600">Per couple</span>
               <span className="font-extrabold text-navy-900">{CONFERENCE.priceLabel}</span>
             </div>
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-navy-100 bg-navy-50/50 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+              Need help registering?
+            </p>
+            <p className="mt-1 text-sm text-navy-500">
+              Contact our team &mdash; tap to call or message on WhatsApp.
+            </p>
+            <ContactLinks className="mt-3" />
           </div>
         </aside>
 

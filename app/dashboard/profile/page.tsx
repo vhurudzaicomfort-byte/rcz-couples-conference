@@ -30,20 +30,25 @@ export default function ProfilePage() {
       />
 
       {/* Couple banner */}
-      <Card className="overflow-hidden border-0 p-0">
-        <div className="h-24 bg-gradient-to-r from-navy-800 via-navy-700 to-brand-700" />
+      <Card className="border-0 p-0">
+        <div className="h-24 rounded-t-2xl bg-gradient-to-r from-navy-800 via-navy-700 to-brand-700" />
         <div className="px-6 pb-6">
-          <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-end gap-4">
-              <div className="flex size-20 items-center justify-center rounded-2xl border-4 border-white bg-navy-800 text-xl font-extrabold text-white shadow-lift">
-                {initials(DEMO_COUPLE.displayName)}
-              </div>
-              <div className="pb-1">
-                <h2 className="text-xl font-extrabold text-navy-900">{DEMO_COUPLE.displayName}</h2>
-                <p className="text-sm text-navy-500">Couple ID · {DEMO_COUPLE.coupleId}</p>
-              </div>
+          {/* Avatar tucks into the banner; status sits below the banner edge */}
+          <div className="flex items-start justify-between">
+            <div className="-mt-10 flex size-20 shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-navy-800 text-xl font-extrabold text-white shadow-lift">
+              {initials(DEMO_COUPLE.displayName)}
             </div>
-            <Badge tone="green" className="mb-2">{DEMO_COUPLE.status}</Badge>
+            <Badge tone="green" className="mt-4">{DEMO_COUPLE.status}</Badge>
+          </div>
+
+          {/* Name block sits fully below the banner on a light background */}
+          <div className="mt-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-navy-900">
+              {DEMO_COUPLE.displayName}
+            </h2>
+            <p className="mt-1 text-sm font-medium text-navy-500">
+              Couple ID · {DEMO_COUPLE.coupleId}
+            </p>
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
