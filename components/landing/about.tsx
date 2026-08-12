@@ -11,10 +11,11 @@ const stats = [
 
 export function About() {
   return (
-    <section id="about" className="py-20 sm:py-28">
+    <section id="about" className="pt-30 pb-20 sm:pt-34 sm:pb-28">
       <div className="container-page">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow="About the conference"
             title={
               <>

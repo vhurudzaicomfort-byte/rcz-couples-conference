@@ -5,10 +5,11 @@ import { HIGHLIGHTS } from "@/lib/conference";
 
 export function Highlights() {
   return (
-    <section id="highlights" className="bg-navy-50/50 py-20 sm:py-28">
+    <section id="highlights" className="bg-navy-50/50 pt-30 pb-20 sm:pt-34 sm:pb-28">
       <div className="container-page">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow="What to expect"
             title="Conference highlights"
             description="Six days shaped around worship, teaching, and rest — with room to breathe, reflect, and reconnect."

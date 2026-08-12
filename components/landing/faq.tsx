@@ -12,10 +12,11 @@ export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-20 sm:py-28">
+    <section id="faq" className="pt-30 pb-20 sm:pt-34 sm:pb-28">
       <div className="container-page">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow="Good to know"
             title="Frequently asked questions"
             description="Everything you need before you register. Still unsure? Reach our team any time."

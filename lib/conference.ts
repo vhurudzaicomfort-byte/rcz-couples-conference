@@ -348,11 +348,16 @@ export const GALLERY: { src: string; alt: string; credit?: string }[] = [
   },
 ];
 
+/**
+ * Primary navigation. The landing page is a single, non-scrolling
+ * viewport, so every supporting topic lives on its own route and is
+ * reached from the navigation bar rather than by scrolling.
+ */
 export const NAV_LINKS = [
-  { label: "About", href: "/#about" },
-  { label: "Highlights", href: "/#highlights" },
-  { label: "Speakers", href: "/#speakers" },
-  { label: "Venue", href: "/#venue" },
-  { label: "Packages", href: "/#packages" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "About", href: "/about" },
+  { label: "Highlights", href: "/highlights" },
+  { label: "Speakers", href: "/speakers" },
+  { label: "Venue", href: "/venue" },
+  { label: "Packages", href: "/packages" },
+  { label: "FAQ", href: "/faq" },
 ] as const;

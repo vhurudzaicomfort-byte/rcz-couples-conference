@@ -25,12 +25,15 @@ export function SectionHeading({
   title,
   description,
   align = "center",
+  as: Tag = "h2",
   className,
 }: {
   eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   align?: "center" | "left";
+  /** Use `h1` when the section is the primary heading of its own page. */
+  as?: "h1" | "h2";
   className?: string;
 }) {
   return (
@@ -42,13 +45,13 @@ export function SectionHeading({
       )}
     >
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2
+      <Tag
         className={cn(
           "text-balance text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl md:text-[2.6rem] md:leading-[1.1]",
         )}
       >
         {title}
-      </h2>
+      </Tag>
       {description && (
         <p
           className={cn(

@@ -8,10 +8,11 @@ import { CONFERENCE, PACKAGE_FEATURES } from "@/lib/conference";
 
 export function Packages() {
   return (
-    <section id="packages" className="py-20 sm:py-28">
+    <section id="packages" className="pt-30 pb-20 sm:pt-34 sm:pb-28">
       <div className="container-page">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow="Simple, all-inclusive"
             title="Conference package"
             description="One transparent price per couple. Everything you need for the full experience is included — no hidden add-ons."
@@ -47,7 +48,7 @@ export function Packages() {
                     <ArrowRight className="size-4.5" />
                   </Link>
                   <Link
-                    href="/#faq"
+                    href="/faq"
                     className={buttonVariants({
                       variant: "outline",
                       size: "lg",

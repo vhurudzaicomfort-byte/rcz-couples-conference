@@ -27,7 +27,8 @@ with a cohesive, accessible design system.
 
 ## Routes
 
-**Marketing** — `/` (landing), `/design-system`, `/privacy`, `/terms`, `/help`
+**Marketing** — `/` (single-viewport landing), `/about`, `/highlights`, `/speakers`,
+`/venue`, `/packages`, `/faq`, `/design-system`, `/privacy`, `/terms`, `/help`
 **Auth** — `/login` (+ Google sign-in), `/register` (5-step wizard)
 **Attendee portal** — `/dashboard` and `profile`, `bookings`, `payments`, `meals`,
 `schedule`, `ticket` (QR), `notifications`, `settings` (+ scaffolds: media, webinars,
@@ -37,6 +38,15 @@ accommodation, meals, reports, communications, settings, roles)
 **Service-provider portal** — `/providers` (+ scaffolds: tasks, schedule, invoices, messages)
 
 > Tip: the app top bar has an **Attendee / Admin** portal switch for quick review.
+
+### Landing page
+
+`/` is a **single, non-scrolling viewport**. It carries the event name, dates, venue,
+price, live countdown, seat availability, and the register action — all above the fold on
+phone, tablet, and desktop. Supporting detail lives on the topic pages above and is
+reached from the navigation bar. Short viewports (landscape phones, small laptops) step
+secondary elements down or out via the `short` / `shorter` / `shortest` custom variants
+declared in `app/globals.css`.
 
 ## Getting started
 

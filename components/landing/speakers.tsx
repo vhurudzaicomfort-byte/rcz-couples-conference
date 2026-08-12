@@ -6,10 +6,11 @@ import { SPEAKERS } from "@/lib/conference";
 
 export function Speakers() {
   return (
-    <section id="speakers" className="py-20 sm:py-28">
+    <section id="speakers" className="pt-30 pb-20 sm:pt-34 sm:pb-28">
       <div className="container-page">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow="Voices you'll hear"
             title="Featured speakers"
             description="Pastors, counsellors, and mentors who have walked the long road of marriage and ministry."

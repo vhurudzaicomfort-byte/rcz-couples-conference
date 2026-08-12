@@ -7,10 +7,11 @@ import { GALLERY, CONFERENCE } from "@/lib/conference";
 
 export function Venue() {
   return (
-    <section id="venue" className="bg-navy-50/50 py-20 sm:py-28">
+    <section id="venue" className="bg-navy-50/50 pt-30 pb-20 sm:pt-34 sm:pb-28">
       <div className="container-page">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow="Where we gather"
             title="Great Zimbabwe"
             description="A UNESCO World Heritage Site of ancient dry-stone architecture — a majestic, peaceful setting for reflection and renewal."

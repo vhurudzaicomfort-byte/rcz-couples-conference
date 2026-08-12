@@ -1,33 +1,50 @@
-import { Navbar } from "@/components/site/navbar";
-import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/landing/hero";
-import { Sponsors } from "@/components/landing/sponsors";
-import { About } from "@/components/landing/about";
-import { Highlights } from "@/components/landing/highlights";
-import { Speakers } from "@/components/landing/speakers";
-import { Venue } from "@/components/landing/venue";
-import { Packages } from "@/components/landing/packages";
-import { Testimonials } from "@/components/landing/testimonials";
-import { Faq } from "@/components/landing/faq";
-import { CtaBand } from "@/components/landing/cta";
+import { CONFERENCE } from "@/lib/conference";
+
+/**
+ * Structured data for the event. The landing page is deliberately
+ * lean, so the machine-readable detail lives here rather than in
+ * prose the visitor would have to scroll past.
+ */
+const eventJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: `${CONFERENCE.name} ${CONFERENCE.edition}`,
+  description: CONFERENCE.tagline,
+  startDate: CONFERENCE.startDate,
+  endDate: CONFERENCE.endDate,
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: {
+    "@type": "Place",
+    name: CONFERENCE.venue,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Masvingo",
+      addressCountry: "ZW",
+    },
+  },
+  organizer: { "@type": "Organization", name: CONFERENCE.host },
+  offers: {
+    "@type": "Offer",
+    price: CONFERENCE.priceUSD,
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    url: "https://rcz-couples-conference.vercel.app/register",
+  },
+};
 
 export default function Home() {
   return (
     <>
-      <Navbar />
+      <script
+        type="application/ld+json"
+        // Static, author-controlled payload — no user input reaches this string.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+      />
       <main id="main">
         <Hero />
-        <Sponsors />
-        <About />
-        <Highlights />
-        <Speakers />
-        <Venue />
-        <Packages />
-        <Testimonials />
-        <Faq />
-        <CtaBand />
       </main>
-      <Footer />
     </>
   );
 }

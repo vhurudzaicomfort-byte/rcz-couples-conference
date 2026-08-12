@@ -75,6 +75,19 @@
 }
 
 /* ============================================================
+   Viewport-height variants
+
+   The landing page is a single, non-scrolling viewport. On short
+   screens (landscape phones, small laptops) secondary elements step
+   down or drop out rather than pushing content past the fold.
+   ============================================================ */
+@custom-variant short (@media (max-height: 800px));
+@custom-variant shorter (@media (max-height: 700px));
+@custom-variant shortest (@media (max-height: 620px));
+/* Landscape phones — only the essentials and the register action survive. */
+@custom-variant tiny (@media (max-height: 500px));
+
+/* ============================================================
    Base
    ============================================================ */
 :root {

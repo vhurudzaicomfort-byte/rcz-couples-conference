@@ -51,7 +51,7 @@ export function Countdown({
         <div
           key={u.label}
           className={cn(
-            "flex flex-col items-center rounded-2xl border px-2 py-3 backdrop-blur-md sm:py-4",
+            "flex flex-col items-center rounded-2xl border px-2 py-3 backdrop-blur-md sm:py-4 shortest:rounded-xl shortest:py-2 shortest:sm:py-2",
             dark
               ? "border-white/15 bg-white/10"
               : "border-navy-100 bg-white/80 shadow-soft",
@@ -59,7 +59,7 @@ export function Countdown({
         >
           <span
             className={cn(
-              "font-mono text-2xl font-extrabold tabular-nums sm:text-4xl",
+              "font-mono text-2xl font-extrabold tabular-nums sm:text-4xl shortest:text-xl shortest:sm:text-2xl",
               dark ? "text-white" : "text-navy-900",
             )}
           >
