@@ -11,7 +11,7 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-brand-700",
+        "inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-700",
         className,
       )}
     >

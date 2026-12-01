@@ -98,7 +98,7 @@ function SidebarNav({
                     <span className="flex-1">{item.label}</span>
                     {item.badge && <Badge tone="brand">{item.badge}</Badge>}
                     {item.soon && (
-                      <span className="rounded-full bg-navy-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-navy-400">
+                      <span className="text-[9px] font-bold uppercase tracking-wide text-navy-400">
                         Soon
                       </span>
                     )}

@@ -100,7 +100,7 @@ export default function DesignSystemPage() {
                 <a
                   key={n.id}
                   href={`#${n.id}`}
-                  className="rounded-full border border-navy-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-navy-600 transition-colors hover:border-brand-300 hover:text-brand-700"
+                  className="text-sm font-semibold text-navy-600 transition-colors hover:text-brand-700"
                 >
                   {n.label}
                 </a>

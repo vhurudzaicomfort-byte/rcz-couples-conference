@@ -83,7 +83,7 @@ export function Hero() {
           <div className="max-w-2xl">
             <motion.p
               {...rise(0)}
-              className="inline-flex items-center gap-2 rounded-lg border border-orange-300/40 bg-orange-500/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-200 backdrop-blur-sm sm:text-xs shorter:hidden"
+              className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-200 sm:text-xs shorter:hidden"
             >
               <span className="size-1.5 rounded-sm bg-orange-300" />
               {CONFERENCE.theme}
@@ -192,7 +192,7 @@ export function Hero() {
             className="hidden rounded-3xl border border-white/15 bg-white/10 p-6 shadow-lift backdrop-blur-xl lg:block xl:p-7"
             aria-label="Registration summary"
           >
-            <p className="inline-flex items-center gap-2 rounded-full bg-green-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-green-200 ring-1 ring-green-400/30">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-green-200">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-300 opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-green-300" />

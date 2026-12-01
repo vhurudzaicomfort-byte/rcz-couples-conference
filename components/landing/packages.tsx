@@ -26,7 +26,7 @@ export function Packages() {
               <div aria-hidden className="absolute -right-16 -top-16 size-56 rounded-full bg-brand-500/25 blur-3xl" />
               <div aria-hidden className="absolute -bottom-20 -left-10 size-56 rounded-full bg-brand-600/20 blur-3xl" />
               <div className="relative">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-300">
                   <Star className="size-3.5" /> Camping fee
                 </span>
                 <div className="mt-6 flex items-end gap-2">

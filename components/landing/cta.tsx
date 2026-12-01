@@ -22,11 +22,11 @@ export function CtaBand() {
                 Secure your place with a {CONFERENCE.depositLabel} deposit today.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/15">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-sm font-semibold">
+                <span className="inline-flex items-center gap-2">
                   <CalendarDays className="size-4 text-brand-300" /> {CONFERENCE.dateLabel}
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/15">
+                <span className="inline-flex items-center gap-2">
                   <MapPin className="size-4 text-brand-300" /> {CONFERENCE.venue}
                 </span>
               </div>

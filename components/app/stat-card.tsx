@@ -36,8 +36,8 @@ export function StatCard({
         {delta !== undefined && (
           <span
             className={cn(
-              "inline-flex items-center gap-0.5 rounded-full px-2 py-1 text-xs font-bold",
-              up ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600",
+              "inline-flex items-center gap-0.5 text-xs font-bold",
+              up ? "text-green-700" : "text-red-600",
             )}
           >
             {up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}

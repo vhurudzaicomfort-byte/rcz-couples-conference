@@ -16,7 +16,7 @@ type Status = RegistrationStatus;
 type Registration = {
   coupleId: string;
   name: string;
-  church: string;
+  congregation: string;
   city: string;
   paid: number;
   total: number;
@@ -26,7 +26,7 @@ type Registration = {
 const REGISTRATIONS: Registration[] = DEMO_REGISTRATIONS.map((r) => ({
   coupleId: r.coupleId,
   name: r.name,
-  church: r.congregation,
+  congregation: r.congregation,
   city: r.city,
   paid: r.paid,
   total: r.total,
@@ -117,7 +117,7 @@ export default function AdminAttendeesPage() {
             <thead>
               <tr className="text-xs font-semibold uppercase tracking-wide text-navy-400">
                 <th className="px-5 py-3">Couple</th>
-                <th className="px-5 py-3">Church</th>
+                <th className="px-5 py-3">Congregation</th>
                 <th className="px-5 py-3">Payment</th>
                 <th className="px-5 py-3">Status</th>
                 <th className="px-5 py-3 text-right">Action</th>
@@ -152,7 +152,7 @@ export default function AdminAttendeesPage() {
                         </div>
                       </td>
                       <td className="px-5 py-3.5">
-                        <p className="text-sm font-semibold text-navy-700">{r.church}</p>
+                        <p className="text-sm font-semibold text-navy-700">{r.congregation}</p>
                         <p className="text-xs text-navy-400">{r.city}</p>
                       </td>
                       <td className="px-5 py-3.5">
