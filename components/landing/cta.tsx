@@ -18,8 +18,8 @@ export function CtaBand() {
                 Your seat at the table is waiting
               </h2>
               <p className="mt-4 text-pretty text-navy-200 sm:text-lg">
-                Join {CONFERENCE.seatsRemaining}+ couples already registered for {CONFERENCE.year}.
-                Secure your place with a simple deposit today.
+                Three days of worship, teaching and fellowship at {CONFERENCE.venue}.
+                Secure your place with a {CONFERENCE.depositLabel} deposit today.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold">

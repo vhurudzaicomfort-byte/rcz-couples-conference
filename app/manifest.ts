@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "RCZ International Couples Conference 2027",
-    short_name: "RCZ Conference",
+    name: "Reformed Church International Couples Conference 2027",
+    short_name: "RCI Conference",
     description:
-      "Marriage enrichment conference for couples — 1–6 July 2027 at Great Zimbabwe.",
+      "Marriage enrichment conference for couples — 9–11 July 2027 at Clevers Lakeside Resort, Masvingo.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

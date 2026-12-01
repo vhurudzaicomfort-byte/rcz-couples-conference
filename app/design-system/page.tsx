@@ -88,7 +88,7 @@ export default function DesignSystemPage() {
           <div className="container-page py-14">
             <Badge tone="brand">Design System</Badge>
             <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-navy-900 sm:text-5xl">
-              The RCZ Conference <span className="text-gradient">design language</span>
+              The RCI Conference <span className="text-gradient">design language</span>
             </h1>
             <p className="mt-4 max-w-2xl text-lg text-navy-500">
               A calm, premium, and accessible system built on Montserrat and a disciplined
@@ -153,8 +153,8 @@ export default function DesignSystemPage() {
                 { label: "Page Title · 800 · text-3xl", node: <p className="text-3xl font-extrabold tracking-tight text-navy-900">Conference Dashboard</p> },
                 { label: "Section Heading · 700 · text-2xl", node: <p className="text-2xl font-bold text-navy-900">Featured Speakers</p> },
                 { label: "Card Heading · 700 · text-lg", node: <p className="text-lg font-bold text-navy-900">Payment progress</p> },
-                { label: "Body · 400 · text-base", node: <p className="text-base text-navy-600">Five days of worship, teaching, and fellowship for couples among the ancient stones of Great Zimbabwe.</p> },
-                { label: "Caption · 400 · text-sm", node: <p className="text-sm text-navy-500">Registration confirmed · Couple ID RCZ-2027-0428</p> },
+                { label: "Body · 400 · text-base", node: <p className="text-base text-navy-600">Three days of worship, teaching, and fellowship for couples on the shores of Lake Mutirikwi.</p> },
+                { label: "Caption · 400 · text-sm", node: <p className="text-sm text-navy-500">Registration confirmed · Couple ID RCI-2027-0428</p> },
                 { label: "Label · 700 uppercase · text-xs", node: <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-600">Conference begins in</p> },
                 { label: "Button · 600 · text-sm", node: <span className="text-sm font-semibold text-navy-900">Register Now</span> },
               ].map((row) => (

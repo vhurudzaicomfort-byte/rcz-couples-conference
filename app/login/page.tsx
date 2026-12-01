@@ -20,7 +20,7 @@ export default function LoginPage() {
           {/* mobile brand */}
           <Link href="/" className="mb-8 flex items-center gap-2.5 lg:hidden">
             <Seal size={38} />
-            <span className="text-sm font-extrabold text-navy-900">RCZ Couples Conference</span>
+            <span className="text-sm font-extrabold text-navy-900">RCI Couples Conference</span>
           </Link>
 
           <h1 className="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">

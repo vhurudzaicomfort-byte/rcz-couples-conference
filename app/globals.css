@@ -100,9 +100,24 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* Keeps in-page anchor targets clear of the fixed navigation bar. */
   scroll-padding-top: 5.5rem;
+}
+
+/*
+  `scroll-behavior: smooth` must NOT be set on the root element.
+  The App Router resets scroll to the top on client-side navigation by
+  setting the scroll position synchronously; a smooth root turns that
+  into an animation the router does not wait for, so moving between
+  nav routes left the new page at the previous page's scroll offset —
+  which read as "clicking About jumps to the footer".
+
+  Smooth scrolling is instead opted into per-element via `.scroll-smooth`
+  for genuine in-page anchor jumps.
+*/
+.scroll-smooth {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -239,4 +254,58 @@ body {
     transparent
   );
   animation: shimmer 1.6s infinite;
+}
+
+/* ============================================================
+   Credential printing — lanyards & wristbands
+
+   Screen shows a preview sheet; print emits correctly-sized
+   artefacts with no browser chrome. Orientation differs per
+   format, so each print route sets `data-credential-sheet`
+   and the matching @page rule is selected below.
+   ============================================================ */
+
+.credential-item {
+  /* Never split an individual badge across a page boundary. */
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.credential-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm;
+  justify-content: flex-start;
+}
+
+@media print {
+  /* Hide app chrome — only the credentials should reach the paper. */
+  .print-hide {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .credential-sheet {
+    gap: 0;
+  }
+
+  .credential-item {
+    margin: 2mm;
+    box-shadow: none !important;
+  }
+
+  /* Colour bands must survive the printer's "economy" defaults. */
+  .credential-item,
+  .credential-item * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@page {
+  margin: 6mm;
 }

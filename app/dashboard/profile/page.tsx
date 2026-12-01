@@ -54,7 +54,7 @@ export default function ProfilePage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Info icon={Mail} label="Email" value={DEMO_COUPLE.email} />
             <Info icon={Phone} label="Phone" value={DEMO_COUPLE.phone} />
-            <Info icon={Church} label="Home church" value={DEMO_COUPLE.church} />
+            <Info icon={Church} label="Congregation" value={DEMO_COUPLE.church} />
             <Info icon={MapPin} label="City" value={DEMO_COUPLE.city} />
             <Info icon={CalendarHeart} label="Anniversary" value={fmt(DEMO_COUPLE.anniversary)} />
             <Info icon={CalendarHeart} label="Registered" value={fmt(DEMO_COUPLE.registeredOn)} />

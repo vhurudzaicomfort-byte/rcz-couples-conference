@@ -12,7 +12,7 @@ const sections = [
   },
   {
     h: "2. Payment and instalments",
-    p: `The registration fee is ${CONFERENCE.priceLabel} ${CONFERENCE.priceUnit}. A 30% deposit secures your place, with the balance payable in scheduled instalments through your dashboard no later than ${CONFERENCE.registrationCloses}. Places are not guaranteed until the balance is settled.`,
+    p: `The registration fee is ${CONFERENCE.priceLabel} ${CONFERENCE.priceUnit}. A ${CONFERENCE.depositPercent}% deposit (${CONFERENCE.depositLabel}) secures your place, with the balance payable no later than ${CONFERENCE.registrationCloses}. Every payment requires a proof of payment, which the Treasurer Couple verifies before a registration is confirmed. Places are not guaranteed until the balance is settled.`,
   },
   {
     h: "3. Cancellation and refunds",

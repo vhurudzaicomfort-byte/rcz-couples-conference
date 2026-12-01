@@ -28,7 +28,7 @@ export default function SchedulePage() {
     <div>
       <PageHeader
         title="Conference Schedule"
-        description="Six days of worship, teaching, and fellowship. Tap a day to see its sessions."
+        description="Three days of worship, teaching, and fellowship. Tap a day to see its sessions."
       />
 
       {/* Day tabs */}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
@@ -12,67 +12,113 @@ import {
   Heart,
   SlidersHorizontal,
   CreditCard,
-  CheckCircle2,
+  Clock3,
   ShieldCheck,
-  QrCode,
+  Upload,
+  FileCheck2,
+  X,
+  Info,
 } from "lucide-react";
 import { Seal } from "@/components/brand/logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Select, Field, Label } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ContactLinks } from "@/components/site/contact-links";
-import { CONFERENCE } from "@/lib/conference";
+import {
+  CONFERENCE,
+  ACCOMMODATION_OPTIONS,
+  TRANSPORT_OPTIONS,
+  PAYMENT_METHODS,
+  PAYMENT_DETAILS_CONFIRMED,
+  TREASURER_COUPLE,
+} from "@/lib/conference";
 import { usd, cn } from "@/lib/utils";
 
+/** Who the person filling in the form is registering. */
+type RegistrationFor = "self" | "other";
+
 type Form = {
+  registeringFor: RegistrationFor;
+  /** Set when registeringFor === "other" — who submitted on their behalf. */
+  submitterName: string;
+  submitterPhone: string;
+
   email: string;
   phone: string;
   password: string;
+
   s1Name: string;
   s1Email: string;
   s1Phone: string;
+  s1Dietary: string;
+
   s2Name: string;
   s2Email: string;
+  s2Phone: string;
   s2Dietary: string;
-  church: string;
+
+  congregation: string;
   city: string;
   accommodation: string;
-  mealPlan: string;
   transport: string;
+  transportDetail: string;
   workshop: string;
+
   payOption: "full" | "deposit";
+  paymentMethod: string;
+  paymentReference: string;
+  popFileName: string;
   agree: boolean;
 };
 
+const DIETARY = [
+  "No restrictions",
+  "Vegetarian",
+  "Halaal",
+  "Gluten-free",
+  "Diabetic",
+  "Other (tell us at check-in)",
+];
+
 const initial: Form = {
+  registeringFor: "self",
+  submitterName: "",
+  submitterPhone: "",
   email: "",
   phone: "",
   password: "",
   s1Name: "",
   s1Email: "",
   s1Phone: "",
+  s1Dietary: DIETARY[0],
   s2Name: "",
   s2Email: "",
-  s2Dietary: "No restrictions",
-  church: "",
+  s2Phone: "",
+  s2Dietary: DIETARY[0],
+  congregation: "",
   city: "",
-  accommodation: "Twin Suite (included)",
-  mealPlan: "Full board (included)",
-  transport: "I will arrange my own",
+  accommodation: ACCOMMODATION_OPTIONS[0].value,
+  transport: TRANSPORT_OPTIONS[0].value,
+  transportDetail: "",
   workshop: "Ministry Couples",
   payOption: "deposit",
+  paymentMethod: PAYMENT_METHODS[0].value,
+  paymentReference: "",
+  popFileName: "",
   agree: false,
 };
 
 const STEPS = [
   { id: "account", label: "Account", icon: Users },
-  { id: "spouse1", label: "Primary spouse", icon: UserRound },
+  { id: "spouse1", label: "First spouse", icon: UserRound },
   { id: "spouse2", label: "Second spouse", icon: Heart },
   { id: "prefs", label: "Preferences", icon: SlidersHorizontal },
-  { id: "pay", label: "Review & pay", icon: CreditCard },
+  { id: "pay", label: "Payment & POP", icon: CreditCard },
 ] as const;
 
-const deposit = Math.round(CONFERENCE.priceUSD * 0.3);
+/** Accepted proof-of-payment formats and the 5 MB ceiling. */
+const POP_ACCEPT = "image/png,image/jpeg,image/webp,application/pdf";
+const POP_MAX_BYTES = 5 * 1024 * 1024;
 
 export default function RegisterPage() {
   const [step, setStep] = useState(0);
@@ -83,15 +129,27 @@ export default function RegisterPage() {
   const set = (k: keyof Form, v: string | boolean) =>
     setForm((f) => ({ ...f, [k]: v }));
 
+  const amountDue =
+    form.payOption === "full" ? CONFERENCE.priceUSD : CONFERENCE.depositUSD;
+
+  const selectedTransport = TRANSPORT_OPTIONS.find(
+    (t) => t.value === form.transport,
+  );
+
   function validate(s: number): boolean {
     const e: Record<string, string> = {};
     const req = (k: keyof Form, msg: string) => {
       if (!String(form[k]).trim()) e[k] = msg;
     };
+
     if (s === 0) {
       req("email", "Email is required");
       req("phone", "Phone is required");
       if (form.password.length < 6) e.password = "Use at least 6 characters";
+      if (form.registeringFor === "other") {
+        req("submitterName", "Your name is required");
+        req("submitterPhone", "Your phone number is required");
+      }
     }
     if (s === 1) {
       req("s1Name", "Full name is required");
@@ -101,10 +159,20 @@ export default function RegisterPage() {
       req("s2Name", "Full name is required");
     }
     if (s === 3) {
-      req("church", "Church is required");
+      req("congregation", "Congregation is required");
       req("city", "City is required");
+      if (selectedTransport?.detailPrompt && !form.transportDetail.trim()) {
+        e.transportDetail = selectedTransport.detailPrompt;
+      }
     }
-    if (s === 4 && !form.agree) e.agree = "Please accept the terms to continue";
+    if (s === 4) {
+      req("paymentReference", "Enter the reference shown on your payment");
+      if (!form.popFileName) {
+        e.popFileName = "Attach your proof of payment to continue";
+      }
+      if (!form.agree) e.agree = "Please accept the terms to continue";
+    }
+
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -119,20 +187,24 @@ export default function RegisterPage() {
     setStep((s) => Math.max(0, s - 1));
   }
 
-  const total = form.payOption === "full" ? CONFERENCE.priceUSD : deposit;
+  if (done) return <SuccessView form={form} amountDue={amountDue} />;
 
-  if (done) return <SuccessView form={form} />;
+  const registeringForOther = form.registeringFor === "other";
 
   return (
     <div className="min-h-screen bg-canvas">
-      {/* top bar */}
       <header className="border-b border-navy-100 bg-white">
         <div className="container-page flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <Seal size={34} />
-            <span className="text-sm font-extrabold text-navy-900">RCZ Couples Conference</span>
+            <span className="text-sm font-extrabold text-navy-900">
+              RCI Couples Conference
+            </span>
           </Link>
-          <Link href="/" className="text-sm font-semibold text-navy-500 hover:text-navy-800">
+          <Link
+            href="/"
+            className="text-sm font-semibold text-navy-500 hover:text-navy-800"
+          >
             Save &amp; exit
           </Link>
         </div>
@@ -141,8 +213,12 @@ export default function RegisterPage() {
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[280px_1fr] lg:py-12">
         {/* Stepper */}
         <aside className="lg:sticky lg:top-8 lg:self-start">
-          <h1 className="text-xl font-extrabold tracking-tight text-navy-900">Register your couple</h1>
-          <p className="mt-1 text-sm text-navy-500">Five short steps. It takes about 3 minutes.</p>
+          <h1 className="text-xl font-extrabold tracking-tight text-navy-900">
+            {registeringForOther ? "Register a couple" : "Register your couple"}
+          </h1>
+          <p className="mt-1 text-sm text-navy-500">
+            Five short steps. It takes about 3 minutes.
+          </p>
 
           <ol className="mt-6 space-y-1">
             {STEPS.map((s, i) => {
@@ -171,7 +247,16 @@ export default function RegisterPage() {
                     >
                       {complete ? <Check className="size-4" /> : i + 1}
                     </span>
-                    <span className={cn("font-semibold", active ? "text-navy-900" : complete ? "text-navy-700" : "text-navy-400")}>
+                    <span
+                      className={cn(
+                        "font-semibold",
+                        active
+                          ? "text-navy-900"
+                          : complete
+                            ? "text-navy-700"
+                            : "text-navy-400",
+                      )}
+                    >
                       {s.label}
                     </span>
                   </button>
@@ -181,13 +266,24 @@ export default function RegisterPage() {
           </ol>
 
           <div className="mt-6 rounded-2xl border border-navy-100 bg-white p-4 shadow-soft">
-            <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">Conference</p>
-            <p className="mt-1 text-sm font-bold text-navy-900">{CONFERENCE.dateLabel}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+              Conference
+            </p>
+            <p className="mt-1 text-sm font-bold text-navy-900">
+              {CONFERENCE.dateLabel}
+            </p>
             <p className="text-sm text-navy-500">{CONFERENCE.venue}</p>
             <div className="mt-3 flex items-center justify-between border-t border-navy-100 pt-3">
-              <span className="text-sm font-semibold text-navy-600">Per couple</span>
-              <span className="font-extrabold text-navy-900">{CONFERENCE.priceLabel}</span>
+              <span className="text-sm font-semibold text-navy-600">
+                Camping fee
+              </span>
+              <span className="font-extrabold text-navy-900">
+                {CONFERENCE.priceLabel}
+              </span>
             </div>
+            <p className="mt-1 text-xs text-navy-400">
+              Per couple, excluding accommodation
+            </p>
           </div>
 
           <div className="mt-4 rounded-2xl border border-navy-100 bg-navy-50/50 p-4">
@@ -203,7 +299,6 @@ export default function RegisterPage() {
 
         {/* Form panel */}
         <div className="rounded-3xl border border-navy-100 bg-white p-6 shadow-soft sm:p-8">
-          {/* progress */}
           <div className="mb-6 flex items-center gap-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-navy-100">
               <div
@@ -224,93 +319,309 @@ export default function RegisterPage() {
               exit={{ opacity: 0, x: -16 }}
               transition={{ duration: 0.25 }}
             >
+              {/* ---------------- Step 0 — account ---------------- */}
               {step === 0 && (
-                <StepShell title="Create your couple account" desc="This is how you'll sign in and receive conference updates.">
-                  <Field label="Couple email address" htmlFor="email" error={errors.email}>
-                    <Input id="email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="you@email.com" aria-invalid={!!errors.email} />
+                <StepShell
+                  title="Create the couple account"
+                  desc="One account per couple. Both spouses get their own profile inside it."
+                >
+                  <div>
+                    <Label>Who are you registering?</Label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <ChoiceCard
+                        active={form.registeringFor === "self"}
+                        onClick={() => set("registeringFor", "self")}
+                        title="Ourselves"
+                        note="I am one of the spouses attending"
+                      />
+                      <ChoiceCard
+                        active={registeringForOther}
+                        onClick={() => set("registeringFor", "other")}
+                        title="Another couple"
+                        note="I am registering on someone else's behalf"
+                      />
+                    </div>
+                  </div>
+
+                  {registeringForOther && (
+                    <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
+                      <p className="flex items-start gap-2 text-sm text-navy-700">
+                        <Info className="mt-0.5 size-4 shrink-0 text-brand-600" />
+                        <span>
+                          Enter the attending couple&apos;s details below. They
+                          will be onboarded under their own registration record
+                          and can claim the account with the email you provide.
+                        </span>
+                      </p>
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <Field
+                          label="Your name"
+                          htmlFor="submitterName"
+                          error={errors.submitterName}
+                        >
+                          <Input
+                            id="submitterName"
+                            value={form.submitterName}
+                            onChange={(e) => set("submitterName", e.target.value)}
+                            placeholder="Who is submitting this?"
+                            aria-invalid={!!errors.submitterName}
+                          />
+                        </Field>
+                        <Field
+                          label="Your phone number"
+                          htmlFor="submitterPhone"
+                          error={errors.submitterPhone}
+                        >
+                          <Input
+                            id="submitterPhone"
+                            value={form.submitterPhone}
+                            onChange={(e) =>
+                              set("submitterPhone", e.target.value)
+                            }
+                            placeholder="+263 77 000 0000"
+                            aria-invalid={!!errors.submitterPhone}
+                          />
+                        </Field>
+                      </div>
+                    </div>
+                  )}
+
+                  <Field
+                    label={
+                      registeringForOther
+                        ? "The couple's email address"
+                        : "Couple email address"
+                    }
+                    htmlFor="email"
+                    error={errors.email}
+                    hint="Confirmation, ticket and updates are sent here."
+                  >
+                    <Input
+                      id="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => set("email", e.target.value)}
+                      placeholder="you@email.com"
+                      aria-invalid={!!errors.email}
+                    />
                   </Field>
-                  <Field label="Phone number" htmlFor="phone" error={errors.phone}>
-                    <Input id="phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+263 77 000 0000" aria-invalid={!!errors.phone} />
+                  <Field
+                    label={
+                      registeringForOther
+                        ? "The couple's phone number"
+                        : "Phone number"
+                    }
+                    htmlFor="phone"
+                    error={errors.phone}
+                  >
+                    <Input
+                      id="phone"
+                      value={form.phone}
+                      onChange={(e) => set("phone", e.target.value)}
+                      placeholder="+263 77 000 0000"
+                      aria-invalid={!!errors.phone}
+                    />
                   </Field>
-                  <Field label="Create a password" htmlFor="password" error={errors.password} hint="At least 6 characters.">
-                    <Input id="password" type="password" value={form.password} onChange={(e) => set("password", e.target.value)} placeholder="••••••••" aria-invalid={!!errors.password} />
+                  <Field
+                    label="Create a password"
+                    htmlFor="password"
+                    error={errors.password}
+                    hint="At least 6 characters."
+                  >
+                    <Input
+                      id="password"
+                      type="password"
+                      value={form.password}
+                      onChange={(e) => set("password", e.target.value)}
+                      placeholder="••••••••"
+                      aria-invalid={!!errors.password}
+                    />
                   </Field>
                 </StepShell>
               )}
 
+              {/* ---------------- Step 1 — first spouse ---------------- */}
               {step === 1 && (
-                <StepShell title="Primary spouse" desc="Tell us about the first spouse.">
-                  <Field label="Full name" htmlFor="s1Name" error={errors.s1Name}>
-                    <Input id="s1Name" value={form.s1Name} onChange={(e) => set("s1Name", e.target.value)} placeholder="e.g. Farai Mutasa" aria-invalid={!!errors.s1Name} />
+                <StepShell
+                  title="First spouse"
+                  desc="Details for the first spouse attending."
+                >
+                  <Field
+                    label="Full name"
+                    htmlFor="s1Name"
+                    error={errors.s1Name}
+                  >
+                    <Input
+                      id="s1Name"
+                      value={form.s1Name}
+                      onChange={(e) => set("s1Name", e.target.value)}
+                      placeholder="e.g. Farai Mutasa"
+                      aria-invalid={!!errors.s1Name}
+                    />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Email" htmlFor="s1Email" error={errors.s1Email}>
-                      <Input id="s1Email" type="email" value={form.s1Email} onChange={(e) => set("s1Email", e.target.value)} placeholder="spouse1@email.com" aria-invalid={!!errors.s1Email} />
+                    <Field
+                      label="Email"
+                      htmlFor="s1Email"
+                      error={errors.s1Email}
+                    >
+                      <Input
+                        id="s1Email"
+                        type="email"
+                        value={form.s1Email}
+                        onChange={(e) => set("s1Email", e.target.value)}
+                        placeholder="firstspouse@email.com"
+                        aria-invalid={!!errors.s1Email}
+                      />
                     </Field>
                     <Field label="Phone (optional)" htmlFor="s1Phone">
-                      <Input id="s1Phone" value={form.s1Phone} onChange={(e) => set("s1Phone", e.target.value)} placeholder="+263 …" />
+                      <Input
+                        id="s1Phone"
+                        value={form.s1Phone}
+                        onChange={(e) => set("s1Phone", e.target.value)}
+                        placeholder="+263 …"
+                      />
                     </Field>
                   </div>
+                  <Field label="Dietary preference" htmlFor="s1Dietary">
+                    <Select
+                      id="s1Dietary"
+                      value={form.s1Dietary}
+                      onChange={(e) => set("s1Dietary", e.target.value)}
+                    >
+                      {DIETARY.map((d) => (
+                        <option key={d}>{d}</option>
+                      ))}
+                    </Select>
+                  </Field>
                 </StepShell>
               )}
 
+              {/* ---------------- Step 2 — second spouse ---------------- */}
               {step === 2 && (
-                <StepShell title="Second spouse" desc="Now the second spouse's details.">
-                  <Field label="Full name" htmlFor="s2Name" error={errors.s2Name}>
-                    <Input id="s2Name" value={form.s2Name} onChange={(e) => set("s2Name", e.target.value)} placeholder="e.g. Nyasha Mutasa" aria-invalid={!!errors.s2Name} />
+                <StepShell
+                  title="Second spouse"
+                  desc="Details for the second spouse attending."
+                >
+                  <Field
+                    label="Full name"
+                    htmlFor="s2Name"
+                    error={errors.s2Name}
+                  >
+                    <Input
+                      id="s2Name"
+                      value={form.s2Name}
+                      onChange={(e) => set("s2Name", e.target.value)}
+                      placeholder="e.g. Nyasha Mutasa"
+                      aria-invalid={!!errors.s2Name}
+                    />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Email (optional)" htmlFor="s2Email">
-                      <Input id="s2Email" type="email" value={form.s2Email} onChange={(e) => set("s2Email", e.target.value)} placeholder="spouse2@email.com" />
+                      <Input
+                        id="s2Email"
+                        type="email"
+                        value={form.s2Email}
+                        onChange={(e) => set("s2Email", e.target.value)}
+                        placeholder="secondspouse@email.com"
+                      />
                     </Field>
-                    <Field label="Dietary preference" htmlFor="s2Dietary">
-                      <Select id="s2Dietary" value={form.s2Dietary} onChange={(e) => set("s2Dietary", e.target.value)}>
-                        <option>No restrictions</option>
-                        <option>Vegetarian</option>
-                        <option>Halaal</option>
-                        <option>Gluten-free</option>
-                      </Select>
+                    <Field label="Phone (optional)" htmlFor="s2Phone">
+                      <Input
+                        id="s2Phone"
+                        value={form.s2Phone}
+                        onChange={(e) => set("s2Phone", e.target.value)}
+                        placeholder="+263 …"
+                      />
                     </Field>
                   </div>
+                  <Field label="Dietary preference" htmlFor="s2Dietary">
+                    <Select
+                      id="s2Dietary"
+                      value={form.s2Dietary}
+                      onChange={(e) => set("s2Dietary", e.target.value)}
+                    >
+                      {DIETARY.map((d) => (
+                        <option key={d}>{d}</option>
+                      ))}
+                    </Select>
+                  </Field>
                 </StepShell>
               )}
 
+              {/* ---------------- Step 3 — preferences ---------------- */}
               {step === 3 && (
-                <StepShell title="Preferences" desc="Help us tailor your conference experience.">
+                <StepShell
+                  title="Preferences"
+                  desc="Help us plan your accommodation, travel and sessions."
+                >
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Home church" htmlFor="church" error={errors.church}>
-                      <Input id="church" value={form.church} onChange={(e) => set("church", e.target.value)} placeholder="e.g. RCZ Avondale" aria-invalid={!!errors.church} />
+                    <Field
+                      label="Congregation"
+                      htmlFor="congregation"
+                      error={errors.congregation}
+                    >
+                      <Input
+                        id="congregation"
+                        value={form.congregation}
+                        onChange={(e) => set("congregation", e.target.value)}
+                        placeholder="e.g. RCZ Avondale"
+                        aria-invalid={!!errors.congregation}
+                      />
                     </Field>
                     <Field label="City" htmlFor="city" error={errors.city}>
-                      <Input id="city" value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="e.g. Harare" aria-invalid={!!errors.city} />
+                      <Input
+                        id="city"
+                        value={form.city}
+                        onChange={(e) => set("city", e.target.value)}
+                        placeholder="e.g. Harare"
+                        aria-invalid={!!errors.city}
+                      />
                     </Field>
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Accommodation" htmlFor="accommodation">
-                      <Select id="accommodation" value={form.accommodation} onChange={(e) => set("accommodation", e.target.value)}>
-                        <option>Twin Suite (included)</option>
-                        <option>Double Room (included)</option>
-                        <option>Premium Chalet (+ $180)</option>
-                      </Select>
-                    </Field>
-                    <Field label="Meal plan" htmlFor="mealPlan">
-                      <Select id="mealPlan" value={form.mealPlan} onChange={(e) => set("mealPlan", e.target.value)}>
-                        <option>Full board (included)</option>
-                        <option>Half board (included)</option>
-                      </Select>
-                    </Field>
-                  </div>
+
+                  <Field
+                    label="Accommodation"
+                    htmlFor="accommodation"
+                    hint="Booked separately from the camping fee — you settle lodging directly with the provider."
+                  >
+                    <Select
+                      id="accommodation"
+                      value={form.accommodation}
+                      onChange={(e) => set("accommodation", e.target.value)}
+                    >
+                      {ACCOMMODATION_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                          {o.note ? ` — ${o.note}` : ""}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Transport" htmlFor="transport">
-                      <Select id="transport" value={form.transport} onChange={(e) => set("transport", e.target.value)}>
-                        <option>I will arrange my own</option>
-                        <option>Coach transfer — Harare (+ $40)</option>
-                        <option>Coach transfer — Bulawayo (+ $40)</option>
-                        <option>Airport transfer — Masvingo (+ $25)</option>
+                      <Select
+                        id="transport"
+                        value={form.transport}
+                        onChange={(e) => {
+                          set("transport", e.target.value);
+                          set("transportDetail", "");
+                        }}
+                      >
+                        {TRANSPORT_OPTIONS.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
                       </Select>
                     </Field>
                     <Field label="Workshop track" htmlFor="workshop">
-                      <Select id="workshop" value={form.workshop} onChange={(e) => set("workshop", e.target.value)}>
+                      <Select
+                        id="workshop"
+                        value={form.workshop}
+                        onChange={(e) => set("workshop", e.target.value)}
+                      >
                         <option>Ministry Couples</option>
                         <option>Newlyweds</option>
                         <option>Parenting &amp; Family</option>
@@ -318,36 +629,74 @@ export default function RegisterPage() {
                       </Select>
                     </Field>
                   </div>
+
+                  {selectedTransport?.detailPrompt && (
+                    <Field
+                      label={selectedTransport.detailPrompt}
+                      htmlFor="transportDetail"
+                      error={errors.transportDetail}
+                    >
+                      <Input
+                        id="transportDetail"
+                        value={form.transportDetail}
+                        onChange={(e) =>
+                          set("transportDetail", e.target.value)
+                        }
+                        placeholder="Tell us the detail so we can plan the route"
+                        aria-invalid={!!errors.transportDetail}
+                      />
+                    </Field>
+                  )}
                 </StepShell>
               )}
 
+              {/* ---------------- Step 4 — payment + POP ---------------- */}
               {step === 4 && (
-                <StepShell title="Review & payment" desc="Confirm your details and choose how to pay.">
+                <StepShell
+                  title="Payment & proof of payment"
+                  desc="Pay by bank transfer or EcoCash, then attach your proof of payment."
+                >
                   <div className="rounded-2xl border border-navy-100 bg-navy-50/50 p-5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-bold text-navy-900">Standard Couple Package</p>
-                        <p className="text-sm text-navy-500">{form.s1Name || "Spouse 1"} &amp; {form.s2Name || "Spouse 2"}</p>
+                        <p className="text-sm font-bold text-navy-900">
+                          Camping fee
+                        </p>
+                        <p className="text-sm text-navy-500">
+                          {form.s1Name || "First spouse"} &amp;{" "}
+                          {form.s2Name || "Second spouse"}
+                        </p>
                       </div>
-                      <span className="font-extrabold text-navy-900">{CONFERENCE.priceLabel}</span>
+                      <span className="font-extrabold text-navy-900">
+                        {CONFERENCE.priceLabel}
+                      </span>
                     </div>
                     <div className="mt-4 space-y-1.5 border-t border-navy-100 pt-4 text-sm text-navy-600">
-                      <SummaryRow label="Accommodation" value={form.accommodation} />
-                      <SummaryRow label="Meals" value={form.mealPlan} />
-                      <SummaryRow label="Transport" value={form.transport} />
+                      <SummaryRow
+                        label="Congregation"
+                        value={form.congregation || "—"}
+                      />
+                      <SummaryRow
+                        label="Accommodation"
+                        value={labelFor(ACCOMMODATION_OPTIONS, form.accommodation)}
+                      />
+                      <SummaryRow
+                        label="Transport"
+                        value={labelFor(TRANSPORT_OPTIONS, form.transport)}
+                      />
                       <SummaryRow label="Workshop" value={form.workshop} />
                     </div>
                   </div>
 
                   <div className="mt-5">
-                    <Label>Payment option</Label>
+                    <Label>How much are you paying now?</Label>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <PayOption
                         active={form.payOption === "deposit"}
                         onClick={() => set("payOption", "deposit")}
-                        title="Pay 30% deposit"
-                        amount={usd(deposit)}
-                        note="Balance in instalments"
+                        title={`Pay ${CONFERENCE.depositPercent}% deposit`}
+                        amount={usd(CONFERENCE.depositUSD)}
+                        note="Balance due before 15 June 2027"
                       />
                       <PayOption
                         active={form.payOption === "full"}
@@ -359,17 +708,47 @@ export default function RegisterPage() {
                     </div>
                   </div>
 
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <Field label="Card number" htmlFor="card" className="sm:col-span-2">
-                      <Input id="card" placeholder="4242 4242 4242 4242" inputMode="numeric" />
-                    </Field>
-                    <Field label="Expiry" htmlFor="exp">
-                      <Input id="exp" placeholder="MM / YY" />
-                    </Field>
-                    <Field label="CVC" htmlFor="cvc">
-                      <Input id="cvc" placeholder="123" inputMode="numeric" />
-                    </Field>
+                  <div className="mt-5">
+                    <Label>Payment method</Label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {PAYMENT_METHODS.map((m) => (
+                        <ChoiceCard
+                          key={m.value}
+                          active={form.paymentMethod === m.value}
+                          onClick={() => set("paymentMethod", m.value)}
+                          title={m.label}
+                          note={m.description}
+                        />
+                      ))}
+                    </div>
                   </div>
+
+                  <PaymentDestination method={form.paymentMethod} />
+
+                  <Field
+                    label="Payment reference"
+                    htmlFor="paymentReference"
+                    error={errors.paymentReference}
+                    hint="The reference number on your bank confirmation or EcoCash SMS."
+                  >
+                    <Input
+                      id="paymentReference"
+                      value={form.paymentReference}
+                      onChange={(e) => set("paymentReference", e.target.value)}
+                      placeholder="e.g. MP260712.1430.A12345"
+                      aria-invalid={!!errors.paymentReference}
+                    />
+                  </Field>
+
+                  <PopUpload
+                    fileName={form.popFileName}
+                    error={errors.popFileName}
+                    onPick={(name) => set("popFileName", name)}
+                    onClear={() => set("popFileName", "")}
+                    onError={(msg) =>
+                      setErrors((prev) => ({ ...prev, popFileName: msg }))
+                    }
+                  />
 
                   <label className="mt-5 flex items-start gap-2.5 text-sm text-navy-600">
                     <input
@@ -380,31 +759,56 @@ export default function RegisterPage() {
                     />
                     <span>
                       I agree to the{" "}
-                      <Link href="/terms" className="font-semibold text-brand-600 hover:underline">Terms of Service</Link> and{" "}
-                      <Link href="/privacy" className="font-semibold text-brand-600 hover:underline">Privacy Policy</Link>.
+                      <Link
+                        href="/terms"
+                        className="font-semibold text-brand-600 hover:underline"
+                      >
+                        Terms of Service
+                      </Link>{" "}
+                      and{" "}
+                      <Link
+                        href="/privacy"
+                        className="font-semibold text-brand-600 hover:underline"
+                      >
+                        Privacy Policy
+                      </Link>
+                      .
                     </span>
                   </label>
-                  {errors.agree && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.agree}</p>}
+                  {errors.agree && (
+                    <p className="mt-1.5 text-xs font-medium text-red-600">
+                      {errors.agree}
+                    </p>
+                  )}
 
-                  <p className="mt-4 flex items-center gap-2 text-xs text-navy-400">
-                    <ShieldCheck className="size-4 text-green-600" />
-                    Payments are encrypted and processed securely. This is a demo — no card is charged.
+                  <p className="mt-4 flex items-start gap-2 text-xs text-navy-500">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-green-600" />
+                    No card details are collected on this site. Your
+                    registration stays <strong>Pending Verification</strong>{" "}
+                    until {TREASURER_COUPLE.name} ({TREASURER_COUPLE.role}) has
+                    checked your proof of payment.
                   </p>
                 </StepShell>
               )}
             </motion.div>
           </AnimatePresence>
 
-          {/* nav */}
           <div className="mt-8 flex items-center justify-between border-t border-navy-100 pt-6">
-            <Button variant="ghost" onClick={back} disabled={step === 0} className={step === 0 ? "invisible" : ""}>
+            <Button
+              variant="ghost"
+              onClick={back}
+              disabled={step === 0}
+              className={step === 0 ? "invisible" : ""}
+            >
               <ArrowLeft className="size-4" /> Back
             </Button>
             <Button variant="brand" size="lg" onClick={next}>
               {step === STEPS.length - 1 ? (
-                <>Pay {usd(total)} &amp; register</>
+                <>Submit registration</>
               ) : (
-                <>Continue <ArrowRight className="size-4.5" /></>
+                <>
+                  Continue <ArrowRight className="size-4.5" />
+                </>
               )}
             </Button>
           </div>
@@ -414,7 +818,26 @@ export default function RegisterPage() {
   );
 }
 
-function StepShell({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
+/* ------------------------------------------------------------------ */
+/* Pieces                                                              */
+/* ------------------------------------------------------------------ */
+
+function labelFor(
+  options: readonly { value: string; label: string }[],
+  value: string,
+) {
+  return options.find((o) => o.value === value)?.label ?? value;
+}
+
+function StepShell({
+  title,
+  desc,
+  children,
+}: {
+  title: string;
+  desc: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <h2 className="text-xl font-extrabold text-navy-900">{title}</h2>
@@ -426,10 +849,49 @@ function StepShell({ title, desc, children }: { title: string; desc: string; chi
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-navy-400">{label}</span>
-      <span className="font-semibold text-navy-700">{value}</span>
+    <div className="flex items-center justify-between gap-4">
+      <span className="shrink-0 text-navy-400">{label}</span>
+      <span className="text-right font-semibold text-navy-700">{value}</span>
     </div>
+  );
+}
+
+function ChoiceCard({
+  active,
+  onClick,
+  title,
+  note,
+}: {
+  active: boolean;
+  onClick: () => void;
+  title: string;
+  note: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "rounded-2xl border p-4 text-left transition-all",
+        active
+          ? "border-brand-500 bg-brand-50 ring-2 ring-brand-500/20"
+          : "border-navy-200 bg-white hover:border-navy-300",
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-sm font-bold text-navy-900">{title}</span>
+        <span
+          className={cn(
+            "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full",
+            active ? "bg-brand-500 text-white" : "ring-1 ring-navy-300",
+          )}
+        >
+          {active && <Check className="size-3.5" />}
+        </span>
+      </div>
+      <p className="mt-1.5 text-xs text-navy-500">{note}</p>
+    </button>
   );
 }
 
@@ -450,14 +912,22 @@ function PayOption({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
         "rounded-2xl border p-4 text-left transition-all",
-        active ? "border-brand-500 bg-brand-50 ring-2 ring-brand-500/20" : "border-navy-200 bg-white hover:border-navy-300",
+        active
+          ? "border-brand-500 bg-brand-50 ring-2 ring-brand-500/20"
+          : "border-navy-200 bg-white hover:border-navy-300",
       )}
     >
       <div className="flex items-center justify-between">
         <span className="text-sm font-bold text-navy-900">{title}</span>
-        <span className={cn("inline-flex size-5 items-center justify-center rounded-full", active ? "bg-brand-500 text-white" : "ring-1 ring-navy-300")}>
+        <span
+          className={cn(
+            "inline-flex size-5 items-center justify-center rounded-full",
+            active ? "bg-brand-500 text-white" : "ring-1 ring-navy-300",
+          )}
+        >
           {active && <Check className="size-3.5" />}
         </span>
       </div>
@@ -467,7 +937,136 @@ function PayOption({
   );
 }
 
-function SuccessView({ form }: { form: Form }) {
+/**
+ * Shows where to send the money. Until the official bank account and
+ * treasurer EcoCash number are configured in `lib/conference.ts`, this
+ * deliberately shows a "details to follow" notice rather than any
+ * placeholder a couple might try to pay into.
+ */
+function PaymentDestination({ method }: { method: string }) {
+  const m = PAYMENT_METHODS.find((p) => p.value === method);
+  if (!m) return null;
+
+  if (!PAYMENT_DETAILS_CONFIRMED || m.details.length === 0) {
+    return (
+      <div className="rounded-2xl border border-orange-200 bg-orange-50/70 p-4">
+        <p className="flex items-start gap-2 text-sm text-navy-700">
+          <Clock3 className="mt-0.5 size-4 shrink-0 text-orange-600" />
+          <span>
+            <strong>{m.label} details are being confirmed.</strong> Please
+            contact the conference team using the numbers in the sidebar to get
+            the current {m.label.toLowerCase()} details before paying. You can
+            still complete this form and attach your proof of payment
+            afterwards.
+          </span>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-navy-100 bg-white p-4">
+      <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+        Pay to
+      </p>
+      <dl className="mt-2 space-y-1.5 text-sm">
+        {m.details.map((d) => (
+          <div key={d.label} className="flex items-center justify-between gap-4">
+            <dt className="text-navy-500">{d.label}</dt>
+            <dd className="font-bold text-navy-900">{d.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function PopUpload({
+  fileName,
+  error,
+  onPick,
+  onClear,
+  onError,
+}: {
+  fileName: string;
+  error?: string;
+  onPick: (name: string) => void;
+  onClear: () => void;
+  onError: (msg: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div>
+      <Label>Proof of payment</Label>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={POP_ACCEPT}
+        className="sr-only"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          if (file.size > POP_MAX_BYTES) {
+            onError("That file is larger than 5 MB — please attach a smaller one");
+            e.target.value = "";
+            return;
+          }
+          onPick(file.name);
+        }}
+      />
+
+      {fileName ? (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-200 bg-green-50/70 p-4">
+          <span className="flex min-w-0 items-center gap-2.5">
+            <FileCheck2 className="size-5 shrink-0 text-green-600" />
+            <span className="truncate text-sm font-semibold text-navy-800">
+              {fileName}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              onClear();
+              if (inputRef.current) inputRef.current.value = "";
+            }}
+            aria-label="Remove attached proof of payment"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-navy-500 hover:bg-white hover:text-navy-800"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          className={cn(
+            "flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed p-6 text-center transition-colors",
+            error
+              ? "border-red-300 bg-red-50/50 hover:bg-red-50"
+              : "border-navy-200 bg-navy-50/40 hover:border-brand-400 hover:bg-brand-50/50",
+          )}
+        >
+          <Upload className="size-6 text-brand-600" />
+          <span className="text-sm font-bold text-navy-800">
+            Attach your proof of payment
+          </span>
+          <span className="text-xs text-navy-500">
+            Screenshot, photo or PDF &middot; PNG, JPG, WEBP or PDF &middot; up
+            to 5&nbsp;MB
+          </span>
+        </button>
+      )}
+      {error && (
+        <p className="mt-1.5 text-xs font-medium text-red-600">{error}</p>
+      )}
+    </div>
+  );
+}
+
+function SuccessView({ form, amountDue }: { form: Form; amountDue: number }) {
+  const balance = CONFERENCE.priceUSD - amountDue;
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-5 py-12">
       <motion.div
@@ -480,42 +1079,81 @@ function SuccessView({ form }: { form: Form }) {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", damping: 12, delay: 0.15 }}
-          className="mx-auto flex size-20 items-center justify-center rounded-full bg-green-50 text-green-600"
+          className="mx-auto flex size-20 items-center justify-center rounded-full bg-orange-50 text-orange-600"
         >
-          <CheckCircle2 className="size-11" strokeWidth={2.2} />
+          <Clock3 className="size-11" strokeWidth={2.2} />
         </motion.div>
-        <Badge tone="green" className="mt-6">Registration confirmed</Badge>
+
+        <Badge tone="orange" className="mt-6">
+          Pending verification
+        </Badge>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
-          You're all set{form.s1Name ? `, ${form.s1Name.split(" ")[0]}` : ""}!
+          Registration received
+          {form.s1Name ? `, ${form.s1Name.split(" ")[0]}` : ""}
         </h1>
         <p className="mt-3 text-navy-500">
-          Your couple is registered for the RCZ International Couples Conference {CONFERENCE.year}.
-          A confirmation and QR ticket have been sent to {form.email || "your email"}.
+          {form.registeringFor === "other"
+            ? "The couple has been submitted for the "
+            : "Your couple has been submitted for the "}
+          Reformed Church International Couples Conference {CONFERENCE.year}.
+          Your place is held while {TREASURER_COUPLE.name} verifies the proof of
+          payment. You will be notified at {form.email || "your email"} as soon
+          as it is confirmed, and your ticket is issued then.
         </p>
 
         <div className="mt-6 rounded-2xl border border-navy-100 bg-navy-50/50 p-4 text-left">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-navy-500">Couple ID</span>
-            <span className="font-bold text-navy-900">RCZ-2027-0512</span>
+            <span className="text-navy-500">Status</span>
+            <span className="font-bold text-orange-600">
+              Pending verification
+            </span>
           </div>
           <div className="mt-2 flex items-center justify-between text-sm">
             <span className="text-navy-500">Dates</span>
-            <span className="font-bold text-navy-900">{CONFERENCE.dateLabel}</span>
-          </div>
-          <div className="mt-2 flex items-center justify-between text-sm">
-            <span className="text-navy-500">Payment</span>
-            <span className="font-bold text-green-600">
-              {form.payOption === "full" ? "Paid in full" : `${usd(deposit)} deposit received`}
+            <span className="font-bold text-navy-900">
+              {CONFERENCE.dateLabel}
             </span>
           </div>
+          <div className="mt-2 flex items-center justify-between text-sm">
+            <span className="text-navy-500">Amount submitted</span>
+            <span className="font-bold text-navy-900">{usd(amountDue)}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between text-sm">
+            <span className="text-navy-500">Balance due</span>
+            <span className="font-bold text-navy-900">
+              {balance > 0 ? usd(balance) : "—"}
+            </span>
+          </div>
+          {form.popFileName && (
+            <div className="mt-2 flex items-center justify-between gap-4 text-sm">
+              <span className="shrink-0 text-navy-500">Proof attached</span>
+              <span className="truncate font-bold text-navy-900">
+                {form.popFileName}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <Link href="/dashboard" className={buttonVariants({ variant: "brand", size: "lg", className: "flex-1" })}>
-            Go to dashboard <ArrowRight className="size-4.5" />
+          <Link
+            href="/dashboard"
+            className={buttonVariants({
+              variant: "brand",
+              size: "lg",
+              className: "flex-1",
+            })}
+          >
+            Go to dashboard
           </Link>
-          <Link href="/dashboard/ticket" className={buttonVariants({ variant: "outline", size: "lg", className: "flex-1" })}>
-            <QrCode className="size-4.5" /> View ticket
+          <Link
+            href="/"
+            className={buttonVariants({
+              variant: "outline",
+              size: "lg",
+              className: "flex-1",
+            })}
+          >
+            Back to home
           </Link>
         </div>
       </motion.div>

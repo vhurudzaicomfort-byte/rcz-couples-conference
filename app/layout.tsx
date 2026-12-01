@@ -14,33 +14,35 @@ const SITE = "https://rcz-couples-conference.vercel.app";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "RCZ International Annual Couples Conference 2027",
-    template: "%s | RCZ Couples Conference 2027",
+    default: "Reformed Church International Annual Couples Conference 2027",
+    template: "%s | RCI Couples Conference 2027",
   },
   description:
-    "A five-day marriage enrichment gathering for couples — 1 to 6 July 2027 at Great Zimbabwe. Worship, workshops, and world-class fellowship. Register from USD $700 per couple.",
+    "A three-day marriage enrichment gathering for couples under the theme “Loving, Living and Cleaving” — 9 to 11 July 2027 at Clevers Lakeside Resort, Masvingo. Camping fee USD $200 per couple, excluding accommodation.",
   keywords: [
     "RCZ",
     "Reformed Church International",
     "Couples Conference",
     "Marriage Enrichment",
-    "Great Zimbabwe",
+    "Clevers Lakeside Resort",
+    "Masvingo",
+    "Loving Living and Cleaving",
     "Christian Conference 2027",
   ],
   authors: [{ name: "Reformed Church International" }],
   openGraph: {
     type: "website",
     url: SITE,
-    title: "RCZ International Annual Couples Conference 2027",
+    title: "Reformed Church International Annual Couples Conference 2027",
     description:
-      "Worship, marriage enrichment, and fellowship — 1–6 July 2027 at Great Zimbabwe.",
-    siteName: "RCZ Couples Conference 2027",
+      "Worship, marriage enrichment, and fellowship — 9–11 July 2027 at Clevers Lakeside Resort, Masvingo.",
+    siteName: "RCI Couples Conference 2027",
   },
   twitter: {
     card: "summary_large_image",
-    title: "RCZ International Annual Couples Conference 2027",
+    title: "Reformed Church International Annual Couples Conference 2027",
     description:
-      "Worship, marriage enrichment, and fellowship — 1–6 July 2027 at Great Zimbabwe.",
+      "Worship, marriage enrichment, and fellowship — 9–11 July 2027 at Clevers Lakeside Resort, Masvingo.",
   },
   manifest: "/manifest.webmanifest",
 };

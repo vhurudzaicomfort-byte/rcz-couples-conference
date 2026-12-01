@@ -3,10 +3,10 @@ import { SectionHeading } from "@/components/ui/section";
 import { CONFERENCE } from "@/lib/conference";
 
 const stats = [
-  { value: "5", label: "Days of renewal" },
-  { value: "20+", label: "Sessions & workshops" },
-  { value: "600", label: "Couples expected" },
-  { value: "12", label: "Speakers & mentors" },
+  { value: String(CONFERENCE.dayCount), label: "Days of renewal" },
+  { value: "12+", label: "Sessions & workshops" },
+  { value: String(CONFERENCE.seatsTotal), label: "Couples expected" },
+  { value: "4", label: "Speakers & mentors" },
 ];
 
 export function About() {
@@ -23,7 +23,7 @@ export function About() {
                 <span className="text-gradient">covenant</span> you made
               </>
             }
-            description={`Set against the timeless stone city of ${CONFERENCE.venue}, the ${CONFERENCE.year} gathering brings couples together to be taught, restored, and sent out stronger. Every detail — from worship to workshops to shared meals — is designed to draw you closer to God and to each other.`}
+            description={`Set on the shores of Lake Mutirikwi at ${CONFERENCE.venue}, the ${CONFERENCE.year} gathering brings couples together under the theme “${CONFERENCE.theme}” — to be taught, restored, and sent out stronger. Every detail, from worship to workshops to shared meals, is designed to draw you closer to God and to each other.`}
           />
         </Reveal>
 

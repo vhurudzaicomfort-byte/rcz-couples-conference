@@ -78,7 +78,7 @@ export default function ProvidersPage() {
     <div>
       <PageHeader
         title="Great Zimbabwe Lodges"
-        description="Accommodation partner portal · RCZ International Couples Conference 2027"
+        description="Accommodation partner portal · Reformed Church International Couples Conference 2027"
         actions={
           <button className={buttonVariants({ variant: "brand", size: "sm" })}>
             <ListChecks className="size-4" /> Submit daily report

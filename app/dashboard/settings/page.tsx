@@ -27,7 +27,7 @@ export default function SettingsPage() {
             <Field label="Phone" htmlFor="phone">
               <Input id="phone" defaultValue={DEMO_COUPLE.phone} />
             </Field>
-            <Field label="Home church" htmlFor="church">
+            <Field label="Congregation" htmlFor="church">
               <Input id="church" defaultValue={DEMO_COUPLE.church} />
             </Field>
           </div>

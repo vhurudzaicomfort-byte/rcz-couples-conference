@@ -38,15 +38,17 @@ export function LogoLockup({
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            "text-[15px] font-extrabold tracking-tight",
+            // The full institutional name is long, so it sets a touch
+            // smaller and never wraps — the seal carries the weight.
+            "whitespace-nowrap text-[12.5px] font-extrabold tracking-tight sm:text-[13.5px]",
             variant === "white" ? "text-white" : "text-navy-900",
           )}
         >
-          RCZ International
+          Reformed Church International
         </span>
         <span
           className={cn(
-            "mt-0.5 text-[11px] font-semibold uppercase tracking-[0.18em]",
+            "mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]",
             variant === "white" ? "text-white/70" : "text-brand-600",
           )}
         >
@@ -58,7 +60,7 @@ export function LogoLockup({
 
   if (href === null) return inner;
   return (
-    <Link href={href} aria-label="RCZ International Couples Conference — home">
+    <Link href={href} aria-label="Reformed Church International Couples Conference — home">
       {inner}
     </Link>
   );

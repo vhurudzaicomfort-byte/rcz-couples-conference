@@ -47,7 +47,7 @@ export default function PrivacyPage() {
           <p className="mt-3 text-sm text-navy-400">Last updated: 1 August 2026</p>
           <p className="mt-6 text-base leading-relaxed text-navy-600">
             This policy explains how {CONFERENCE.host} collects, uses, and protects your
-            personal information when you register for and attend the RCZ International
+            personal information when you register for and attend the Reformed Church International
             Annual Couples Conference.
           </p>
 

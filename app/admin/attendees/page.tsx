@@ -9,8 +9,9 @@ import { Progress } from "@/components/ui/progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { cn, usd, initials } from "@/lib/utils";
+import { DEMO_REGISTRATIONS, type RegistrationStatus } from "@/lib/demo";
 
-type Status = "Confirmed" | "Pending" | "Deposit";
+type Status = RegistrationStatus;
 
 type Registration = {
   coupleId: string;
@@ -22,23 +23,21 @@ type Registration = {
   status: Status;
 };
 
-const REGISTRATIONS: Registration[] = [
-  { coupleId: "RCZ-2027-0431", name: "Farai & Nyasha Mutasa", church: "RCZ Harare Central", city: "Harare", paid: 700, total: 700, status: "Confirmed" },
-  { coupleId: "RCZ-2027-0432", name: "Peter & Chiedza Kembo", church: "RCZ Highfield", city: "Harare", paid: 210, total: 700, status: "Deposit" },
-  { coupleId: "RCZ-2027-0433", name: "Blessing & Ropafadzo Tavaziva", church: "RCZ Bulawayo", city: "Bulawayo", paid: 700, total: 700, status: "Confirmed" },
-  { coupleId: "RCZ-2027-0434", name: "Simba & Vimbai Chirwa", church: "RCZ Mutare Central", city: "Mutare", paid: 0, total: 700, status: "Pending" },
-  { coupleId: "RCZ-2027-0435", name: "Tapiwa & Rutendo Ncube", church: "RCZ Gweru", city: "Gweru", paid: 350, total: 700, status: "Deposit" },
-  { coupleId: "RCZ-2027-0436", name: "Kudakwashe & Anesu Moyo", church: "RCZ Masvingo", city: "Masvingo", paid: 700, total: 700, status: "Confirmed" },
-  { coupleId: "RCZ-2027-0437", name: "Tafara & Shamiso Dube", church: "RCZ Chitungwiza", city: "Chitungwiza", paid: 0, total: 700, status: "Pending" },
-  { coupleId: "RCZ-2027-0438", name: "Munashe & Tariro Chikwava", church: "RCZ Kwekwe", city: "Kwekwe", paid: 210, total: 700, status: "Deposit" },
-  { coupleId: "RCZ-2027-0439", name: "Takudzwa & Fadzai Sibanda", church: "RCZ Kadoma", city: "Kadoma", paid: 700, total: 700, status: "Confirmed" },
-  { coupleId: "RCZ-2027-0440", name: "Garikai & Chipo Marufu", church: "RCZ Marondera", city: "Marondera", paid: 700, total: 700, status: "Confirmed" },
-];
+const REGISTRATIONS: Registration[] = DEMO_REGISTRATIONS.map((r) => ({
+  coupleId: r.coupleId,
+  name: r.name,
+  church: r.congregation,
+  city: r.city,
+  paid: r.paid,
+  total: r.total,
+  status: r.status,
+}));
 
 const STATUS_TONE = {
-  Confirmed: "green",
-  Pending: "orange",
-  Deposit: "navy",
+  Verified: "green",
+  "Deposit verified": "navy",
+  "Pending verification": "orange",
+  Rejected: "red",
 } as const;
 
 export default function AdminAttendeesPage() {
@@ -61,7 +60,7 @@ export default function AdminAttendeesPage() {
     <div>
       <PageHeader
         title="Registrations"
-        description="Search, review, and manage every couple registered for RCZ 2027."
+        description="Search, review, and manage every couple registered for RCI 2027."
         actions={
           <>
             <button className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -94,9 +93,10 @@ export default function AdminAttendeesPage() {
             className="sm:w-52"
           >
             <option value="all">All statuses</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Pending">Pending</option>
-            <option value="Deposit">Deposit</option>
+            <option value="Verified">Verified</option>
+            <option value="Deposit verified">Deposit verified</option>
+            <option value="Pending verification">Pending verification</option>
+            <option value="Rejected">Rejected</option>
           </Select>
         </div>
       </Card>

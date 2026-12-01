@@ -5,23 +5,32 @@
  */
 
 export const CONFERENCE = {
-  name: "RCZ International Annual Couples Conference",
+  name: "Reformed Church International Annual Couples Conference",
+  shortName: "Reformed Church International",
   year: 2027,
   edition: "2027",
-  theme: "Two Becoming One — Building Marriages That Endure",
+  theme: "Loving, Living and Cleaving",
   tagline:
-    "Five days of worship, teaching, and fellowship for couples, hosted among the ancient stones of Great Zimbabwe.",
-  startDate: "2027-07-01T09:00:00+02:00",
-  endDate: "2027-07-06T16:00:00+02:00",
-  dateLabel: "1 – 6 July 2027",
-  venue: "Great Zimbabwe",
+    "Three days of worship, teaching, and fellowship for couples, hosted on the shores of Lake Mutirikwi at Clevers Lakeside Resort.",
+  startDate: "2027-07-09T09:00:00+02:00",
+  endDate: "2027-07-11T16:00:00+02:00",
+  dateLabel: "9 – 11 July 2027",
+  dayCount: 3,
+  nightCount: 2,
+  venue: "Clevers Lakeside Resort",
   venueRegion: "Masvingo, Zimbabwe",
-  priceUSD: 700,
-  priceLabel: "USD $700",
-  priceUnit: "per couple",
-  registrationCloses: "2027-06-01",
+  /**
+   * The camping fee is the conference fee and EXCLUDES accommodation —
+   * couples choose and pay for lodging separately (see ACCOMMODATION_OPTIONS).
+   */
+  priceUSD: 200,
+  priceLabel: "USD $200",
+  priceUnit: "per couple, excluding accommodation",
+  depositPercent: 50,
+  depositUSD: 100,
+  depositLabel: "USD $100",
+  registrationCloses: "2027-06-15",
   seatsTotal: 600,
-  seatsRemaining: 214,
   host: "Reformed Church International",
 } as const;
 
@@ -32,9 +41,10 @@ export const CONFERENCE = {
 export type Contact = {
   name: string;
   role: string;
-  display: string;
-  tel: string;
-  wa: string;
+  /** Omit the phone fields until a number is officially confirmed. */
+  display?: string;
+  tel?: string;
+  wa?: string;
 };
 
 export const CONTACTS: Contact[] = [
@@ -53,6 +63,19 @@ export const CONTACTS: Contact[] = [
     wa: "27731655338",
   },
 ];
+
+/**
+ * Mr Rex & Mrs Yvonne Garatidye serve as the Treasurer Couple — they
+ * verify every proof of payment before a registration is confirmed.
+ *
+ * TODO(contacts): add `display` / `tel` / `wa` once the official treasurer
+ * numbers are confirmed. Until then the names publish without a number
+ * rather than showing a placeholder couples might try to pay into.
+ */
+export const TREASURER_COUPLE: Contact = {
+  name: "Mr Rex & Mrs Yvonne Garatidye",
+  role: "Treasurer Couple",
+};
 
 export type Highlight = {
   title: string;
@@ -149,15 +172,19 @@ export const SPEAKERS: Speaker[] = [
 
 export type PackageFeature = { label: string; icon: string };
 
+/**
+ * What the USD $200 camping fee covers. Accommodation is deliberately
+ * NOT in this list — couples book and pay for lodging separately.
+ */
 export const PACKAGE_FEATURES: PackageFeature[] = [
-  { label: "Accommodation (5 nights)", icon: "BedDouble" },
-  { label: "All meals included", icon: "UtensilsCrossed" },
   { label: "Full conference access", icon: "Ticket" },
+  { label: "All conference sessions & workshops", icon: "Presentation" },
   { label: "Conference kit & materials", icon: "Briefcase" },
+  { label: "Conference meals", icon: "UtensilsCrossed" },
   { label: "Digital resource library", icon: "Library" },
-  { label: "QR entry ticket", icon: "QrCode" },
+  { label: "QR entry ticket & lanyard", icon: "QrCode" },
   { label: "Certificate of participation", icon: "Award" },
-  { label: "Heritage excursion", icon: "MapPinned" },
+  { label: "Accommodation booked separately", icon: "BedDouble" },
 ];
 
 export type FaqItem = { q: string; a: string };
@@ -168,24 +195,24 @@ export const FAQS: FaqItem[] = [
     a: "The conference is open to married couples and couples in serious preparation for marriage. Registration is per couple and includes both spouses.",
   },
   {
-    q: "What does the USD $700 registration fee cover?",
-    a: "The fee covers five nights of shared accommodation, all meals, full access to every session and workshop, your conference kit, digital resources, a QR entry ticket, and a certificate of participation.",
+    q: "What does the USD $200 camping fee cover?",
+    a: "The camping fee covers full access to every session and workshop, conference meals, your conference kit, digital resources, a QR entry ticket and lanyard, and a certificate of participation. Accommodation is not included — you choose and pay for your lodging separately when you register.",
   },
   {
-    q: "Can we pay in instalments?",
-    a: "Yes. A 30% deposit secures your place, with the balance payable in scheduled instalments through your dashboard up to 1 June 2027.",
+    q: "Can we pay a deposit?",
+    a: "Yes. A 50% deposit of USD $100 secures your place, with the balance payable up to 15 June 2027. Whichever method you use, attach your proof of payment when you register and the Treasurer Couple will confirm it.",
   },
   {
-    q: "Is childcare available?",
-    a: "A supervised children's programme runs alongside the main sessions for a small additional fee. You can add this during registration or later from your dashboard.",
+    q: "How do we pay?",
+    a: "You can pay by bank transfer or EcoCash. After paying, attach your proof of payment to your registration. Your place is held as Pending Verification until the Treasurer Couple has checked the payment, after which your registration is confirmed and your ticket is issued.",
   },
   {
-    q: "What are the accommodation options?",
-    a: "The standard package includes en-suite twin or double rooms at partner lodges near the venue. Premium upgrades can be requested from your dashboard, subject to availability.",
+    q: "Where do we stay?",
+    a: "Accommodation is booked separately from the camping fee. During registration you choose from Clevers Lakeside Resort and other confirmed Masvingo options, or indicate that you are arranging your own.",
   },
   {
-    q: "How do we get to Great Zimbabwe?",
-    a: "The venue is a 30-minute drive from Masvingo. Optional coach transfers from Harare, Bulawayo, and Masvingo Airport can be booked through the platform.",
+    q: "How do we get to Clevers Lakeside Resort?",
+    a: "The resort is on the shores of Lake Mutirikwi, a short drive from Masvingo. During registration you can indicate your own transport or request a coach transfer from Harare, Bulawayo, Mutare, or Gweru, as well as local transfers.",
   },
 ];
 
@@ -230,14 +257,15 @@ export type ScheduleDay = {
 export const SCHEDULE: ScheduleDay[] = [
   {
     day: "Day 1",
-    date: "Thu, 1 July",
-    theme: "Arrival & Covenant",
+    date: "Fri, 9 July",
+    theme: "Loving — Arrival & Covenant",
     sessions: [
-      { time: "14:00", title: "Registration & Check-in", track: "General" },
+      { time: "12:00", title: "Arrival, Registration & Check-in", track: "General" },
+      { time: "16:00", title: "Camp Orientation", track: "General" },
       { time: "18:00", title: "Welcome Dinner", track: "Fellowship" },
       {
         time: "19:30",
-        title: "Opening Worship: Two Becoming One",
+        title: "Opening Worship: Loving",
         track: "Plenary",
         speaker: "Rev. Tendai & Rutendo Moyo",
       },
@@ -245,8 +273,8 @@ export const SCHEDULE: ScheduleDay[] = [
   },
   {
     day: "Day 2",
-    date: "Fri, 2 July",
-    theme: "Communication",
+    date: "Sat, 10 July",
+    theme: "Living — Communication & Trust",
     sessions: [
       { time: "07:00", title: "Morning Devotion", track: "Worship" },
       {
@@ -256,60 +284,30 @@ export const SCHEDULE: ScheduleDay[] = [
         speaker: "Dr. Samuel Ncube",
       },
       { time: "11:00", title: "Breakout Workshops", track: "Workshops" },
-      { time: "14:30", title: "Heritage Walk", track: "Outdoor" },
-    ],
-  },
-  {
-    day: "Day 3",
-    date: "Sat, 3 July",
-    theme: "Intimacy & Trust",
-    sessions: [
-      { time: "07:00", title: "Morning Devotion", track: "Worship" },
+      { time: "14:00", title: "Lakeside Recreation", track: "Outdoor" },
       {
-        time: "09:00",
-        title: "Healing Wounds, Restoring Trust",
-        track: "Plenary",
-        speaker: "Dr. Samuel Ncube",
-      },
-      { time: "16:00", title: "Couple-to-Couple Prayer", track: "Prayer" },
-    ],
-  },
-  {
-    day: "Day 4",
-    date: "Sun, 4 July",
-    theme: "Stewardship",
-    sessions: [
-      { time: "09:00", title: "Conference Worship Service", track: "Plenary" },
-      {
-        time: "14:00",
+        time: "16:00",
         title: "One Purse, One Purpose",
         track: "Plenary",
         speaker: "Elder Joseph Chikwava",
       },
+      { time: "19:30", title: "Couple-to-Couple Prayer", track: "Prayer" },
     ],
   },
   {
-    day: "Day 5",
-    date: "Mon, 5 July",
-    theme: "Purpose & Legacy",
+    day: "Day 3",
+    date: "Sun, 11 July",
+    theme: "Cleaving — Covenant & Sending",
     sessions: [
+      { time: "07:00", title: "Morning Devotion", track: "Worship" },
       {
         time: "09:00",
-        title: "The Praying Home",
+        title: "Conference Worship Service",
         track: "Plenary",
         speaker: "Pastor Grace Dube",
       },
-      { time: "11:00", title: "Legacy Workshops", track: "Workshops" },
-      { time: "19:00", title: "Gala & Renewal of Vows", track: "Celebration" },
-    ],
-  },
-  {
-    day: "Day 6",
-    date: "Tue, 6 July",
-    theme: "Sending",
-    sessions: [
-      { time: "09:00", title: "Commissioning Service", track: "Plenary" },
-      { time: "12:00", title: "Certificates & Farewell Lunch", track: "General" },
+      { time: "11:30", title: "Renewal of Vows", track: "Celebration" },
+      { time: "13:00", title: "Certificates & Farewell Lunch", track: "General" },
     ],
   },
 ];
@@ -361,3 +359,123 @@ export const NAV_LINKS = [
   { label: "Packages", href: "/packages" },
   { label: "FAQ", href: "/faq" },
 ] as const;
+
+/* ============================================================
+   Registration option sets
+
+   These drive the registration wizard's dropdowns and, later, the
+   admin-managed Service Providers module. Each option carries a stable
+   `value` so stored registrations keep their meaning even if the
+   display label is reworded.
+   ============================================================ */
+
+export type AccommodationOption = {
+  value: string;
+  label: string;
+  /** Short note shown under the option in the dropdown. */
+  note?: string;
+  /** Accommodation is arranged by the couple themselves. */
+  selfArranged?: boolean;
+};
+
+/**
+ * Confirmed Masvingo lodging. Rates are deliberately not published here —
+ * couples settle accommodation directly with the provider, and the
+ * conference camping fee excludes it.
+ */
+export const ACCOMMODATION_OPTIONS: AccommodationOption[] = [
+  {
+    value: "clevers-lakeside",
+    label: "Clevers Lakeside Resort",
+    note: "On site — the conference venue",
+  },
+  { value: "great-zimbabwe", label: "Great Zimbabwe Hotel" },
+  { value: "ancient-city", label: "Ancient City Lodge" },
+  { value: "urban-lifestyle", label: "Urban Lifestyle Lodge" },
+  {
+    value: "own",
+    label: "I am arranging my own accommodation",
+    note: "Camping fee only",
+    selfArranged: true,
+  },
+];
+
+export type TransportOption = {
+  value: string;
+  label: string;
+  /** Prompt for the extra detail this option needs, if any. */
+  detailPrompt?: string;
+};
+
+export const TRANSPORT_OPTIONS: TransportOption[] = [
+  { value: "own", label: "Own transport" },
+  {
+    value: "harare",
+    label: "Coach from Harare",
+    detailPrompt: "Preferred pick-up point in Harare",
+  },
+  {
+    value: "bulawayo",
+    label: "Coach from Bulawayo",
+    detailPrompt: "Preferred pick-up point in Bulawayo",
+  },
+  {
+    value: "mutare",
+    label: "Coach from Mutare",
+    detailPrompt: "Preferred pick-up point in Mutare",
+  },
+  {
+    value: "gweru",
+    label: "Coach from Gweru",
+    detailPrompt: "Preferred pick-up point in Gweru",
+  },
+  {
+    value: "local",
+    label: "Local transfer (within Masvingo)",
+    detailPrompt: "Where should we collect you in Masvingo?",
+  },
+  {
+    value: "other",
+    label: "Other",
+    detailPrompt: "Tell us how you plan to travel",
+  },
+];
+
+/**
+ * Payment rails. Every method requires a proof of payment (POP) upload —
+ * the Treasurer Couple verifies it before a registration is confirmed.
+ *
+ * TODO(payments): `details` must be filled in with the officially
+ * confirmed bank account and treasurer EcoCash number before the
+ * payment step is enabled. They are intentionally empty so that no
+ * couple can send money to an unverified destination.
+ */
+export type PaymentMethod = {
+  value: string;
+  label: string;
+  description: string;
+  /** Label/value pairs shown to the payer, e.g. account number. */
+  details: { label: string; value: string }[];
+};
+
+export const PAYMENT_METHODS: PaymentMethod[] = [
+  {
+    value: "bank-transfer",
+    label: "Bank transfer",
+    description:
+      "Transfer the amount to the conference account, then attach your bank confirmation.",
+    details: [],
+  },
+  {
+    value: "ecocash",
+    label: "EcoCash",
+    description:
+      "Send the amount to the Treasurer's EcoCash number, then attach your confirmation SMS.",
+    details: [],
+  },
+];
+
+/** True once real payment destinations have been configured. */
+export const PAYMENT_DETAILS_CONFIRMED = PAYMENT_METHODS.some(
+  (m) => m.details.length > 0,
+);

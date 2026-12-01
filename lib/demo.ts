@@ -4,7 +4,7 @@
  */
 
 export const DEMO_COUPLE = {
-  coupleId: "RCZ-2027-0428",
+  coupleId: "RCI-2027-0428",
   displayName: "Farai & Nyasha Mutasa",
   email: "mutasa.family@example.com",
   phone: "+263 77 000 4428",
@@ -32,13 +32,12 @@ export const DEMO_COUPLE = {
 };
 
 export const DEMO_PAYMENTS = {
-  total: 700,
-  paid: 490,
+  total: 200,
+  paid: 100,
   currency: "USD",
   schedule: [
-    { id: "DEP-01", label: "Registration deposit", amount: 210, date: "2026-07-18", status: "Paid" },
-    { id: "INS-02", label: "Instalment 2", amount: 280, date: "2026-11-01", status: "Paid" },
-    { id: "INS-03", label: "Instalment 3", amount: 210, date: "2027-04-01", status: "Due" },
+    { id: "DEP-01", label: "Registration deposit (50%)", amount: 100, date: "2026-07-18", status: "Paid" },
+    { id: "BAL-02", label: "Balance", amount: 100, date: "2027-06-15", status: "Due" },
   ] as { id: string; label: string; amount: number; date: string; status: "Paid" | "Due" }[],
 };
 
@@ -164,3 +163,91 @@ export const ADMIN_ACTIVITY = [
 ];
 
 export const CAPACITY = { registered: 386, capacity: 600 };
+
+/* ------------------------------------------------------------------ */
+/* Registrations (shared by the attendee table and credential printing) */
+/* ------------------------------------------------------------------ */
+
+import { CONFERENCE } from "@/lib/conference";
+import type { CredentialRegistration, CredentialRole } from "@/lib/credentials";
+
+/**
+ * Verification state of a registration's payment. Only `Verified`
+ * registrations may have credentials issued — see `mayIssueCredential`.
+ */
+export type RegistrationStatus =
+  | "Verified"
+  | "Pending verification"
+  | "Deposit verified"
+  | "Rejected";
+
+export type DemoRegistration = {
+  coupleId: string;
+  /** Display form, e.g. "Farai & Nyasha Mutasa". */
+  name: string;
+  congregation: string;
+  city: string;
+  paid: number;
+  total: number;
+  status: RegistrationStatus;
+  accommodation: string;
+  role?: CredentialRole;
+};
+
+export const DEMO_REGISTRATIONS: DemoRegistration[] = [
+  { coupleId: "RCI-2027-0431", name: "Farai & Nyasha Mutasa", congregation: "RCZ Harare Central", city: "Harare", paid: 200, total: 200, status: "Verified", accommodation: "Clevers Lakeside Resort" },
+  { coupleId: "RCI-2027-0432", name: "Peter & Chiedza Kembo", congregation: "RCZ Highfield", city: "Harare", paid: 100, total: 200, status: "Deposit verified", accommodation: "Great Zimbabwe Hotel" },
+  { coupleId: "RCI-2027-0433", name: "Blessing & Ropafadzo Tavaziva", congregation: "RCZ Bulawayo", city: "Bulawayo", paid: 200, total: 200, status: "Verified", accommodation: "Ancient City Lodge" },
+  { coupleId: "RCI-2027-0434", name: "Simba & Vimbai Chirwa", congregation: "RCZ Mutare Central", city: "Mutare", paid: 0, total: 200, status: "Pending verification", accommodation: "Own arrangement" },
+  { coupleId: "RCI-2027-0435", name: "Tapiwa & Rutendo Ncube", congregation: "RCZ Gweru", city: "Gweru", paid: 100, total: 200, status: "Deposit verified", accommodation: "Urban Lifestyle Lodge" },
+  { coupleId: "RCI-2027-0436", name: "Kudakwashe & Anesu Moyo", congregation: "RCZ Masvingo", city: "Masvingo", paid: 200, total: 200, status: "Verified", accommodation: "Clevers Lakeside Resort" },
+  { coupleId: "RCI-2027-0437", name: "Tafara & Shamiso Dube", congregation: "RCZ Chitungwiza", city: "Chitungwiza", paid: 0, total: 200, status: "Pending verification", accommodation: "Own arrangement" },
+  { coupleId: "RCI-2027-0438", name: "Munashe & Tariro Chikwava", congregation: "RCZ Kwekwe", city: "Kwekwe", paid: 100, total: 200, status: "Deposit verified", accommodation: "Great Zimbabwe Hotel" },
+  { coupleId: "RCI-2027-0439", name: "Takudzwa & Fadzai Sibanda", congregation: "RCZ Kadoma", city: "Kadoma", paid: 200, total: 200, status: "Verified", accommodation: "Clevers Lakeside Resort" },
+  { coupleId: "RCI-2027-0440", name: "Garikai & Chipo Marufu", congregation: "RCZ Marondera", city: "Marondera", paid: 200, total: 200, status: "Verified", accommodation: "Ancient City Lodge" },
+];
+
+/**
+ * Split a couple display name into two full names.
+ * "Farai & Nyasha Mutasa" -> ["Farai Mutasa", "Nyasha Mutasa"]
+ * A shared surname is applied to both; if each spouse already carries
+ * their own surname ("Farai Moyo & Nyasha Dube") both are left intact.
+ */
+export function splitCoupleName(display: string): [string, string] {
+  const [left, right] = display.split("&").map((s) => s.trim());
+  if (!right) return [display, display];
+  // If the left side is a single word it is a bare first name, so it
+  // inherits the surname carried on the right.
+  const leftWords = left.split(/\s+/);
+  if (leftWords.length === 1) {
+    const rightWords = right.split(/\s+/);
+    const surname = rightWords.slice(1).join(" ");
+    return [surname ? `${left} ${surname}` : left, right];
+  }
+  return [left, right];
+}
+
+/** Adapt a demo registration into the shape the credential layer expects. */
+export function toCredentialRegistration(
+  reg: DemoRegistration,
+): CredentialRegistration {
+  const [first, second] = splitCoupleName(reg.name);
+  const role: CredentialRole = reg.role ?? "attendee";
+  return {
+    registrationRef: reg.coupleId,
+    congregation: reg.congregation,
+    city: reg.city,
+    accommodation: reg.accommodation,
+    people: [
+      { personRef: "s1", fullName: first, role },
+      { personRef: "s2", fullName: second, role },
+    ],
+  };
+}
+
+/** A registration is credential-eligible once its payment is verified. */
+export function isCredentialEligible(reg: DemoRegistration): boolean {
+  return reg.status === "Verified" || reg.status === "Deposit verified";
+}
+
+export const DEMO_CONFERENCE_EDITION = CONFERENCE.edition;

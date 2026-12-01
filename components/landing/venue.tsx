@@ -3,7 +3,7 @@ import { MapPin, Navigation, Sun, Thermometer, BedDouble } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section";
 import { Badge } from "@/components/ui/badge";
-import { GALLERY, CONFERENCE } from "@/lib/conference";
+import { GALLERY, CONFERENCE, ACCOMMODATION_OPTIONS } from "@/lib/conference";
 
 export function Venue() {
   return (
@@ -13,8 +13,8 @@ export function Venue() {
           <SectionHeading
             as="h1"
             eyebrow="Where we gather"
-            title="Great Zimbabwe"
-            description="A UNESCO World Heritage Site of ancient dry-stone architecture — a majestic, peaceful setting for reflection and renewal."
+            title={CONFERENCE.venue}
+            description="A lakeside resort on the shores of Lake Mutirikwi outside Masvingo — an open, restful setting for worship, teaching and time together, a short drive from the Great Zimbabwe monument."
           />
         </Reveal>
 
@@ -23,8 +23,8 @@ export function Venue() {
           <Reveal className="flex flex-col gap-6">
             <div className="overflow-hidden rounded-2xl border border-navy-100 shadow-soft">
               <iframe
-                title="Map of Great Zimbabwe"
-                src="https://www.google.com/maps?q=Great+Zimbabwe+National+Monument&z=12&output=embed"
+                title={`Map of ${CONFERENCE.venue}`}
+                src="https://www.google.com/maps?q=Clevers+Lakeside+Resort+Masvingo+Zimbabwe&z=12&output=embed"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-[300px] w-full border-0 sm:h-[360px]"
@@ -66,7 +66,7 @@ export function Venue() {
                 <div>
                   <h3 className="text-base font-bold text-navy-900">Location</h3>
                   <p className="mt-1 text-sm text-navy-500">
-                    {CONFERENCE.venue} National Monument, {CONFERENCE.venueRegion}
+                    {CONFERENCE.venue}, Lake Mutirikwi, {CONFERENCE.venueRegion}
                   </p>
                 </div>
               </div>
@@ -77,8 +77,8 @@ export function Venue() {
                 <div>
                   <h3 className="text-base font-bold text-navy-900">Directions</h3>
                   <p className="mt-1 text-sm text-navy-500">
-                    30 minutes from Masvingo. Coach transfers available from Harare,
-                    Bulawayo &amp; Masvingo Airport.
+                    A short drive from Masvingo. Coach transfers available from
+                    Harare, Bulawayo, Mutare &amp; Gweru, plus local transfers.
                   </p>
                 </div>
               </div>
@@ -115,12 +115,23 @@ export function Venue() {
                   </span>
                   <h3 className="text-base font-bold text-navy-900">Accommodation</h3>
                 </div>
-                <Badge tone="green">Included</Badge>
+                <Badge tone="orange">Booked separately</Badge>
               </div>
               <p className="mt-3 text-sm text-navy-500">
-                En-suite twin &amp; double rooms at partner lodges within minutes of the
-                venue. Premium upgrades available on request.
+                The {CONFERENCE.priceLabel} camping fee excludes accommodation.
+                Choose your lodging when you register:
               </p>
+              <ul className="mt-3 space-y-1.5">
+                {ACCOMMODATION_OPTIONS.filter((o) => !o.selfArranged).map((o) => (
+                  <li
+                    key={o.value}
+                    className="flex items-center gap-2 text-sm font-medium text-navy-700"
+                  >
+                    <span className="size-1.5 shrink-0 rounded-sm bg-brand-500" />
+                    {o.label}
+                  </li>
+                ))}
+              </ul>
             </div>
           </Reveal>
         </div>

@@ -132,7 +132,7 @@ export function AppShell({
         <div className="flex h-16 items-center gap-2.5 border-b border-navy-100 px-5">
           <Seal size={34} />
           <div className="leading-tight">
-            <p className="text-sm font-extrabold text-navy-900">RCZ Conference</p>
+            <p className="text-sm font-extrabold text-navy-900">RCI Conference</p>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-600">
               {meta.label}
             </p>
@@ -173,7 +173,7 @@ export function AppShell({
               <div className="flex h-16 items-center justify-between border-b border-navy-100 px-5">
                 <div className="flex items-center gap-2.5">
                   <Seal size={32} />
-                  <p className="text-sm font-extrabold text-navy-900">RCZ Conference</p>
+                  <p className="text-sm font-extrabold text-navy-900">RCI Conference</p>
                 </div>
                 <button
                   onClick={() => setOpen(false)}

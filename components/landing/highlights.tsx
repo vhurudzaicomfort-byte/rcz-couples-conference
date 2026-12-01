@@ -12,7 +12,7 @@ export function Highlights() {
             as="h1"
             eyebrow="What to expect"
             title="Conference highlights"
-            description="Six days shaped around worship, teaching, and rest — with room to breathe, reflect, and reconnect."
+            description="Three days shaped around worship, teaching, and rest — with room to breathe, reflect, and reconnect."
           />
         </Reveal>
 

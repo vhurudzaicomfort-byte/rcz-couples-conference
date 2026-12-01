@@ -13,7 +13,7 @@ export function BrandPanel() {
       <Link href="/" className="relative flex items-center gap-3">
         <Seal size={44} />
         <div className="leading-tight">
-          <p className="text-base font-extrabold text-white">RCZ International</p>
+          <p className="text-base font-extrabold text-white">Reformed Church International</p>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
             Couples Conference {CONFERENCE.year}
           </p>

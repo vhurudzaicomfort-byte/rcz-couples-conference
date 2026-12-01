@@ -21,6 +21,7 @@ import {
   Building2,
   ShieldCheck,
   Handshake,
+  IdCard,
   type LucideIcon,
 } from "lucide-react";
 
@@ -77,6 +78,7 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       { label: "Overview", href: "/admin", icon: LayoutDashboard },
       { label: "Registrations", href: "/admin/attendees", icon: Users },
+      { label: "Lanyards & Wristbands", href: "/admin/credentials", icon: IdCard },
       { label: "Analytics", href: "/admin/analytics", icon: BarChart3, soon: true },
     ],
   },

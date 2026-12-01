@@ -17,7 +17,11 @@ import { Countdown } from "@/components/site/countdown";
 import { CONFERENCE, CONTACTS } from "@/lib/conference";
 
 const facts = [
-  { icon: CalendarDays, label: CONFERENCE.dateLabel, hint: "Six days" },
+  {
+    icon: CalendarDays,
+    label: CONFERENCE.dateLabel,
+    hint: `${CONFERENCE.dayCount} days`,
+  },
   {
     icon: MapPin,
     label: CONFERENCE.venue,
@@ -26,12 +30,9 @@ const facts = [
   {
     icon: Ticket,
     label: `${CONFERENCE.priceLabel} ${CONFERENCE.priceUnit}`,
-    hint: "All-inclusive",
+    hint: `${CONFERENCE.depositLabel} deposit secures your place`,
   },
 ];
-
-const taken = CONFERENCE.seatsTotal - CONFERENCE.seatsRemaining;
-const takenPct = Math.round((taken / CONFERENCE.seatsTotal) * 100);
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -82,9 +83,9 @@ export function Hero() {
           <div className="max-w-2xl">
             <motion.p
               {...rise(0)}
-              className="inline-flex items-center gap-2 rounded-full border border-orange-300/40 bg-orange-500/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-200 backdrop-blur-sm sm:text-xs shorter:hidden"
+              className="inline-flex items-center gap-2 rounded-lg border border-orange-300/40 bg-orange-500/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-200 backdrop-blur-sm sm:text-xs shorter:hidden"
             >
-              <span className="size-1.5 rounded-full bg-orange-300" />
+              <span className="size-1.5 rounded-sm bg-orange-300" />
               {CONFERENCE.theme}
             </motion.p>
 
@@ -109,8 +110,7 @@ export function Hero() {
               {...rise(0.12)}
               className="mt-4 max-w-lg text-pretty text-base leading-relaxed text-navy-200 sm:text-lg short:mt-3 short:text-sm shorter:hidden"
             >
-              Five days of worship, teaching, and fellowship for couples — set
-              among the ancient stones of Great Zimbabwe.
+              {CONFERENCE.tagline}
             </motion.p>
 
             {/* Key facts */}
@@ -173,7 +173,7 @@ export function Hero() {
               <p className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-navy-300 shortest:mb-1.5 shortest:text-[10px]">
                 <span className="tiny:hidden">Conference begins in</span>
                 <span className="text-brand-300">
-                  {CONFERENCE.seatsRemaining} seats left
+                  {CONFERENCE.depositLabel} deposit
                 </span>
               </p>
               <Countdown
@@ -210,32 +210,23 @@ export function Hero() {
             </div>
             <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-navy-200">
               <Check className="size-4 text-green-300" />
-              Accommodation, all meals &amp; every session
+              Every session, workshop &amp; conference meal
             </p>
 
-            {/* Seats */}
-            <div className="mt-6">
-              <div className="flex items-baseline justify-between text-sm">
+            {/* What the fee does and does not include */}
+            <div className="mt-6 space-y-2 text-sm">
+              <p className="flex items-center justify-between">
                 <span className="font-bold text-white">
-                  {CONFERENCE.seatsRemaining} seats left
+                  {CONFERENCE.depositPercent}% deposit
                 </span>
                 <span className="text-xs font-medium text-navy-300">
-                  of {CONFERENCE.seatsTotal}
+                  {CONFERENCE.depositLabel} secures your place
                 </span>
-              </div>
-              <div
-                className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"
-                role="progressbar"
-                aria-valuenow={takenPct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Seats taken"
-              >
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500"
-                  style={{ width: `${takenPct}%` }}
-                />
-              </div>
+              </p>
+              <p className="text-xs font-medium text-navy-300">
+                Accommodation is booked separately — choose your lodging
+                during registration.
+              </p>
             </div>
 
             {/* Countdown */}
@@ -258,7 +249,8 @@ export function Hero() {
               <ArrowRight className="size-4.5" />
             </Link>
             <p className="mt-3 text-center text-xs text-navy-300">
-              A 30% deposit confirms your booking
+              A {CONFERENCE.depositPercent}% deposit ({CONFERENCE.depositLabel})
+              secures your place
             </p>
           </motion.aside>
         </div>

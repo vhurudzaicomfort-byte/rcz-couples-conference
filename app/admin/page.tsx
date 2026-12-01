@@ -40,7 +40,7 @@ export default function AdminOverview() {
     <div>
       <PageHeader
         title="Conference overview"
-        description="Live snapshot of registrations, revenue, and operations for RCZ 2027."
+        description="Live snapshot of registrations, revenue, and operations for RCI 2027."
         actions={
           <>
             <button className={buttonVariants({ variant: "outline", size: "sm" })}>
