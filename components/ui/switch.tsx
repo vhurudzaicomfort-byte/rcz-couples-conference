@@ -5,14 +5,25 @@ import { cn } from "@/lib/utils";
 
 export function Switch({
   defaultChecked = false,
+  checked,
+  onChange,
   label,
   description,
 }: {
   defaultChecked?: boolean;
+  /** Pass with `onChange` to drive the switch from outside. */
+  checked?: boolean;
+  onChange?: (value: boolean) => void;
   label?: string;
   description?: string;
 }) {
-  const [on, setOn] = useState(defaultChecked);
+  const [internal, setInternal] = useState(defaultChecked);
+  const isControlled = checked !== undefined;
+  const on = isControlled ? checked : internal;
+  const setOn = (next: boolean) => {
+    if (!isControlled) setInternal(next);
+    onChange?.(next);
+  };
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4">
       <span>
@@ -24,7 +35,7 @@ export function Switch({
         role="switch"
         aria-checked={on}
         aria-label={label}
-        onClick={() => setOn((v) => !v)}
+        onClick={() => setOn(!on)}
         className={cn(
           "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
           on ? "bg-brand-500" : "bg-navy-200",
