@@ -67,15 +67,45 @@ export const CONTACTS: Contact[] = [
 /**
  * Mr Rex & Mrs Yvonne Garatidye serve as the Treasurer Couple — they
  * verify every proof of payment before a registration is confirmed.
- *
- * TODO(contacts): add `display` / `tel` / `wa` once the official treasurer
- * numbers are confirmed. Until then the names publish without a number
- * rather than showing a placeholder couples might try to pay into.
  */
-export const TREASURER_COUPLE: Contact = {
-  name: "Mr Rex & Mrs Yvonne Garatidye",
-  role: "Treasurer Couple",
-};
+export const TREASURER_COUPLE: Contact[] = [
+  {
+    name: "Mr Rex Garatidye",
+    role: "Treasurer Couple",
+    display: "+263 77 285 7096",
+    tel: "+263772857096",
+    wa: "263772857096",
+  },
+  {
+    name: "Mrs Yvonne Garatidye",
+    role: "Treasurer Couple",
+    display: "+263 77 271 7757",
+    tel: "+263772717757",
+    wa: "263772717757",
+  },
+];
+
+/** How the Treasurer Couple is referred to in prose. */
+export const TREASURER_COUPLE_LABEL = "Mr Rex & Mrs Yvonne Garatidye";
+
+/**
+ * Mr & Mrs Mutswakatira serve as the Secretary Couple.
+ *
+ * Only one contact number has been supplied for the couple, so they
+ * publish as a single entry rather than inventing a second line.
+ */
+export const SECRETARY_COUPLE: Contact[] = [
+  {
+    name: "Mr & Mrs Mutswakatira",
+    role: "Secretary Couple",
+    display: "+263 77 288 2908",
+    tel: "+263772882908",
+    wa: "263772882908",
+  },
+];
+
+/** How the Secretary Couple is referred to in prose. */
+export const SECRETARY_COUPLE_LABEL = "Mr & Mrs Mutswakatira";
 
 export type Highlight = {
   title: string;

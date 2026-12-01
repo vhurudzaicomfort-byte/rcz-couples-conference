@@ -31,6 +31,8 @@ import {
   PAYMENT_METHODS,
   PAYMENT_DETAILS_CONFIRMED,
   TREASURER_COUPLE,
+  TREASURER_COUPLE_LABEL,
+  SECRETARY_COUPLE,
 } from "@/lib/conference";
 import { usd, cn } from "@/lib/utils";
 
@@ -294,6 +296,22 @@ export default function RegisterPage() {
               Contact our team &mdash; tap to call or message on WhatsApp.
             </p>
             <ContactLinks className="mt-3" />
+
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
+              Payment verification
+            </p>
+            <p className="mt-1 text-sm text-navy-500">
+              Your proof of payment is checked by the Treasurer Couple.
+            </p>
+            <ContactLinks
+              contacts={TREASURER_COUPLE}
+              className="mt-3"
+            />
+
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
+              Secretary couple
+            </p>
+            <ContactLinks contacts={SECRETARY_COUPLE} className="mt-3" />
           </div>
         </aside>
 
@@ -785,8 +803,8 @@ export default function RegisterPage() {
                     <ShieldCheck className="mt-0.5 size-4 shrink-0 text-green-600" />
                     No card details are collected on this site. Your
                     registration stays <strong>Pending Verification</strong>{" "}
-                    until {TREASURER_COUPLE.name} ({TREASURER_COUPLE.role}) has
-                    checked your proof of payment.
+                    until the Treasurer Couple ({TREASURER_COUPLE_LABEL}) has checked
+                    your proof of payment.
                   </p>
                 </StepShell>
               )}
@@ -1096,7 +1114,7 @@ function SuccessView({ form, amountDue }: { form: Form; amountDue: number }) {
             ? "The couple has been submitted for the "
             : "Your couple has been submitted for the "}
           Reformed Church International Couples Conference {CONFERENCE.year}.
-          Your place is held while {TREASURER_COUPLE.name} verifies the proof of
+          Your place is held while {TREASURER_COUPLE_LABEL} verifies the proof of
           payment. You will be notified at {form.email || "your email"} as soon
           as it is confirmed, and your ticket is issued then.
         </p>

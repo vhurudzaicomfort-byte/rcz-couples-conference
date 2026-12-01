@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { MapPin, ArrowRight } from "lucide-react";
 import { Seal } from "@/components/brand/logo";
-import { CONFERENCE, NAV_LINKS } from "@/lib/conference";
+import {
+  CONFERENCE,
+  NAV_LINKS,
+  TREASURER_COUPLE,
+  SECRETARY_COUPLE,
+} from "@/lib/conference";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ContactLinks } from "@/components/site/contact-links";
@@ -96,6 +101,24 @@ export function Footer() {
               Enquiries &amp; registration
             </p>
             <ContactLinks tone="dark" className="mt-2" />
+
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
+              Treasurer couple
+            </p>
+            <ContactLinks
+              contacts={TREASURER_COUPLE}
+              tone="dark"
+              className="mt-2"
+            />
+
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
+              Secretary couple
+            </p>
+            <ContactLinks
+              contacts={SECRETARY_COUPLE}
+              tone="dark"
+              className="mt-2"
+            />
           </div>
 
           <div>
