@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import {
   Bar,
   BarChart,
@@ -39,39 +38,26 @@ const axis = {
   tickLine: false as const,
 };
 
+/** Tally a field across every registration. */
+function tally(pick: (r: (typeof DEMO_REGISTRATIONS)[number]) => string) {
+  const map = new Map<string, number>();
+  for (const r of DEMO_REGISTRATIONS) map.set(pick(r), (map.get(pick(r)) ?? 0) + 1);
+  return [...map.entries()].map(([name, value]) => ({ name, value }));
+}
+
+const BY_CONGREGATION = tally((r) => r.congregation)
+  .map((d) => ({ name: d.name.replace("RCZ ", ""), couples: d.value }))
+  .sort((a, b) => b.couples - a.couples);
+const BY_CITY = tally((r) => r.city);
+const STATUS_MIX = tally((r) => r.status);
+
 export default function AdminAnalyticsPage() {
   const totals = financeTotals();
-
-  const byCongregation = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const r of DEMO_REGISTRATIONS) {
-      map.set(r.congregation, (map.get(r.congregation) ?? 0) + 1);
-    }
-    return [...map.entries()]
-      .map(([name, couples]) => ({ name: name.replace("RCZ ", ""), couples }))
-      .sort((a, b) => b.couples - a.couples);
-  }, []);
-
-  const byCity = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const r of DEMO_REGISTRATIONS) {
-      map.set(r.city, (map.get(r.city) ?? 0) + 1);
-    }
-    return [...map.entries()].map(([name, value]) => ({ name, value }));
-  }, []);
 
   const methods = paymentsByMethod();
   const methodData = (Object.keys(methods) as (keyof typeof methods)[])
     .map((k) => ({ name: METHOD_LABELS[k], value: methods[k].amount }))
     .filter((d) => d.value > 0);
-
-  const statusMix = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const r of DEMO_REGISTRATIONS) {
-      map.set(r.status, (map.get(r.status) ?? 0) + 1);
-    }
-    return [...map.entries()].map(([name, value]) => ({ name, value }));
-  }, []);
 
   const venues = occupancyByVenue();
 
@@ -128,7 +114,7 @@ export default function AdminAnalyticsPage() {
           description="Where the conference is drawing from."
         >
           <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={byCongregation} layout="vertical" margin={{ left: 20 }}>
+            <BarChart data={BY_CONGREGATION} layout="vertical" margin={{ left: 20 }}>
               <CartesianGrid horizontal={false} stroke="#e6edf5" />
               <XAxis type="number" {...axis} allowDecimals={false} />
               <YAxis type="category" dataKey="name" width={90} {...axis} />
@@ -153,14 +139,14 @@ export default function AdminAnalyticsPage() {
           <ResponsiveContainer width="100%" height={280}>
             <PieChart>
               <Pie
-                data={statusMix}
+                data={STATUS_MIX}
                 dataKey="value"
                 nameKey="name"
                 innerRadius={64}
                 outerRadius={104}
                 paddingAngle={3}
               >
-                {statusMix.map((_, i) => (
+                {STATUS_MIX.map((_, i) => (
                   <Cell key={i} fill={PIE[i % PIE.length]} />
                 ))}
               </Pie>
@@ -174,7 +160,7 @@ export default function AdminAnalyticsPage() {
               />
             </PieChart>
           </ResponsiveContainer>
-          <Legend items={statusMix} />
+          <Legend items={STATUS_MIX} />
         </Panel>
       </div>
 
@@ -210,7 +196,7 @@ export default function AdminAnalyticsPage() {
 
         <Panel title="Couples by city" description="Travel planning and transport demand.">
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={byCity}>
+            <BarChart data={BY_CITY}>
               <CartesianGrid vertical={false} stroke="#e6edf5" />
               <XAxis dataKey="name" {...axis} />
               <YAxis {...axis} allowDecimals={false} />

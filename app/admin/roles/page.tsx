@@ -44,7 +44,6 @@ export default function AdminRolesPage() {
     );
   }
 
-  const roleName = (k: RoleKey) => ROLES.find((r) => r.key === k)?.name ?? k;
 
   return (
     <div>

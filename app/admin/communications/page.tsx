@@ -48,7 +48,7 @@ export default function AdminCommunicationsPage() {
   const [body, setBody] = useState("");
   const [emergency, setEmergency] = useState(false);
 
-  const segs = useMemo(segments, []);
+  const segs = useMemo(() => segments(), []);
   const activeSeg = segs.find((s) => s.id === segment);
 
   const sent = campaigns.filter((c) => c.status === "Sent");

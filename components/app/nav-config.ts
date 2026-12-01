@@ -57,10 +57,10 @@ export const ATTENDEE_NAV: NavSection[] = [
   {
     title: "Resources",
     items: [
-      { label: "Media Centre", href: "/dashboard/media", icon: PlayCircle, soon: true },
-      { label: "Webinars", href: "/dashboard/webinars", icon: Video, soon: true },
-      { label: "Downloads", href: "/dashboard/downloads", icon: Download, soon: true },
-      { label: "Certificates", href: "/dashboard/certificates", icon: Award, soon: true },
+      { label: "Media Centre", href: "/dashboard/media", icon: PlayCircle },
+      { label: "Webinars", href: "/dashboard/webinars", icon: Video },
+      { label: "Downloads", href: "/dashboard/downloads", icon: Download },
+      { label: "Certificates", href: "/dashboard/certificates", icon: Award },
     ],
   },
   {
@@ -79,30 +79,30 @@ export const ADMIN_NAV: NavSection[] = [
       { label: "Overview", href: "/admin", icon: LayoutDashboard },
       { label: "Registrations", href: "/admin/attendees", icon: Users },
       { label: "Lanyards & Wristbands", href: "/admin/credentials", icon: IdCard },
-      { label: "Analytics", href: "/admin/analytics", icon: BarChart3, soon: true },
+      { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
     ],
   },
   {
     title: "Operations",
     items: [
-      { label: "Finance", href: "/admin/finance", icon: Wallet, soon: true },
-      { label: "Accommodation", href: "/admin/accommodation", icon: BedDouble, soon: true },
-      { label: "Meals", href: "/admin/meals", icon: UtensilsCrossed, soon: true },
-      { label: "Reports", href: "/admin/reports", icon: FileBarChart, soon: true },
+      { label: "Finance", href: "/admin/finance", icon: Wallet },
+      { label: "Accommodation", href: "/admin/accommodation", icon: BedDouble },
+      { label: "Meals", href: "/admin/meals", icon: UtensilsCrossed },
+      { label: "Reports", href: "/admin/reports", icon: FileBarChart },
     ],
   },
   {
     title: "Engagement",
     items: [
-      { label: "Communications", href: "/admin/communications", icon: MessageSquare, soon: true },
+      { label: "Communications", href: "/admin/communications", icon: MessageSquare },
       { label: "Service Providers", href: "/providers", icon: Building2 },
     ],
   },
   {
     title: "System",
     items: [
-      { label: "Settings", href: "/admin/settings", icon: Settings, soon: true },
-      { label: "Roles & Access", href: "/admin/roles", icon: ShieldCheck, soon: true },
+      { label: "Settings", href: "/admin/settings", icon: Settings },
+      { label: "Roles & Access", href: "/admin/roles", icon: ShieldCheck },
     ],
   },
 ];
@@ -112,10 +112,10 @@ export const PROVIDER_NAV: NavSection[] = [
     title: "Provider",
     items: [
       { label: "Dashboard", href: "/providers", icon: LayoutDashboard },
-      { label: "Tasks", href: "/providers/tasks", icon: Handshake, soon: true },
-      { label: "Schedule", href: "/providers/schedule", icon: CalendarDays, soon: true },
-      { label: "Invoices", href: "/providers/invoices", icon: Wallet, soon: true },
-      { label: "Messages", href: "/providers/messages", icon: MessageSquare, soon: true },
+      { label: "Tasks", href: "/providers/tasks", icon: Handshake },
+      { label: "Schedule", href: "/providers/schedule", icon: CalendarDays },
+      { label: "Invoices", href: "/providers/invoices", icon: Wallet },
+      { label: "Messages", href: "/providers/messages", icon: MessageSquare },
     ],
   },
 ];

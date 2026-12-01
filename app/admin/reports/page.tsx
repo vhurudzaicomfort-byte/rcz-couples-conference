@@ -19,7 +19,6 @@ import {
   METHOD_LABELS,
   paymentsByMethod,
   registrationById,
-  peopleFor,
   type ReportDefinition,
 } from "@/lib/data/operations";
 import { DEMO_REGISTRATIONS } from "@/lib/demo";

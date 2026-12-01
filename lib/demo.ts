@@ -198,7 +198,7 @@ export const DEMO_REGISTRATIONS: DemoRegistration[] = [
   { coupleId: "RCI-2027-0431", name: "Farai & Nyasha Mutasa", congregation: "RCZ Harare Central", city: "Harare", paid: 200, total: 200, status: "Verified", accommodation: "Clevers Lakeside Resort" },
   { coupleId: "RCI-2027-0432", name: "Peter & Chiedza Kembo", congregation: "RCZ Highfield", city: "Harare", paid: 100, total: 200, status: "Deposit verified", accommodation: "Great Zimbabwe Hotel" },
   { coupleId: "RCI-2027-0433", name: "Blessing & Ropafadzo Tavaziva", congregation: "RCZ Bulawayo", city: "Bulawayo", paid: 200, total: 200, status: "Verified", accommodation: "Ancient City Lodge" },
-  { coupleId: "RCI-2027-0434", name: "Simba & Vimbai Chirwa", congregation: "RCZ Mutare Central", city: "Mutare", paid: 0, total: 200, status: "Pending verification", accommodation: "Own arrangement" },
+  { coupleId: "RCI-2027-0434", name: "Simba & Vimbai Chirwa", congregation: "RCZ Mutare Central", city: "Mutare", paid: 100, total: 200, status: "Pending verification", accommodation: "Own arrangement" },
   { coupleId: "RCI-2027-0435", name: "Tapiwa & Rutendo Ncube", congregation: "RCZ Gweru", city: "Gweru", paid: 100, total: 200, status: "Deposit verified", accommodation: "Urban Lifestyle Lodge" },
   { coupleId: "RCI-2027-0436", name: "Kudakwashe & Anesu Moyo", congregation: "RCZ Masvingo", city: "Masvingo", paid: 200, total: 200, status: "Verified", accommodation: "Clevers Lakeside Resort" },
   { coupleId: "RCI-2027-0437", name: "Tafara & Shamiso Dube", congregation: "RCZ Chitungwiza", city: "Chitungwiza", paid: 0, total: 200, status: "Pending verification", accommodation: "Own arrangement" },
