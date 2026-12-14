@@ -9,7 +9,7 @@ export const CONFERENCE = {
   shortName: "Reformed Church International",
   year: 2027,
   edition: "2027",
-  theme: "Loving, Living and Cleaving",
+  theme: "Loving, Leaving and Cleaving",
   tagline:
     "Three days of worship, teaching, and fellowship for couples, hosted on the shores of Lake Mutirikwi at Clevers Lakeside Resort.",
   startDate: "2027-07-09T09:00:00+02:00",
@@ -173,32 +173,14 @@ export type Speaker = {
 
 // Royalty-free portraits (Pexels) of Black African subjects, chosen to reflect
 // the Zimbabwean congregation the conference serves. Stored locally in /public.
-export const SPEAKERS: Speaker[] = [
-  {
-    name: "Rev. Tendai & Rutendo Moyo",
-    role: "Senior Pastors, RCZ Harare",
-    topic: "Covenant & Communication",
-    image: "/images/speakers/moyo.webp",
-  },
-  {
-    name: "Dr. Samuel Ncube",
-    role: "Marriage & Family Counsellor",
-    topic: "Healing Wounds, Restoring Trust",
-    image: "/images/speakers/ncube.webp",
-  },
-  {
-    name: "Pastor Grace Dube",
-    role: "Women's Ministry Lead",
-    topic: "The Praying Wife",
-    image: "/images/speakers/dube.webp",
-  },
-  {
-    name: "Elder Joseph Chikwava",
-    role: "Stewardship & Finance",
-    topic: "One Purse, One Purpose",
-    image: "/images/speakers/chikwava.webp",
-  },
-];
+/**
+ * Speaker line-up — not yet announced.
+ *
+ * The committee has not confirmed names, so this is deliberately empty and
+ * the Speakers page shows a "coming soon" treatment instead. Populate it
+ * once names are signed off and the page picks them up automatically.
+ */
+export const SPEAKERS: Speaker[] = [];
 
 export type PackageFeature = { label: string; icon: string };
 
@@ -297,7 +279,6 @@ export const SCHEDULE: ScheduleDay[] = [
         time: "19:30",
         title: "Opening Worship: Loving",
         track: "Plenary",
-        speaker: "Rev. Tendai & Rutendo Moyo",
       },
     ],
   },
@@ -311,7 +292,6 @@ export const SCHEDULE: ScheduleDay[] = [
         time: "09:00",
         title: "Speaking So Your Spouse Can Hear",
         track: "Plenary",
-        speaker: "Dr. Samuel Ncube",
       },
       { time: "11:00", title: "Breakout Workshops", track: "Workshops" },
       { time: "14:00", title: "Lakeside Recreation", track: "Outdoor" },
@@ -319,7 +299,6 @@ export const SCHEDULE: ScheduleDay[] = [
         time: "16:00",
         title: "One Purse, One Purpose",
         track: "Plenary",
-        speaker: "Elder Joseph Chikwava",
       },
       { time: "19:30", title: "Couple-to-Couple Prayer", track: "Prayer" },
     ],
@@ -334,7 +313,6 @@ export const SCHEDULE: ScheduleDay[] = [
         time: "09:00",
         title: "Conference Worship Service",
         track: "Plenary",
-        speaker: "Pastor Grace Dube",
       },
       { time: "11:30", title: "Renewal of Vows", track: "Celebration" },
       { time: "13:00", title: "Certificates & Farewell Lunch", track: "General" },
@@ -385,6 +363,8 @@ export const NAV_LINKS = [
   { label: "About", href: "/about" },
   { label: "Highlights", href: "/highlights" },
   { label: "Speakers", href: "/speakers" },
+  { label: "How it works", href: "/tutorial" },
+  { label: "Leadership", href: "/leadership" },
   { label: "Venue", href: "/venue" },
   { label: "Packages", href: "/packages" },
   { label: "FAQ", href: "/faq" },
@@ -509,3 +489,48 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
 export const PAYMENT_DETAILS_CONFIRMED = PAYMENT_METHODS.some(
   (m) => m.details.length > 0,
 );
+
+/* ============================================================
+   Conference leadership
+   ============================================================ */
+
+export type Leader = {
+  name: string;
+  role: string;
+  /** Short note on what this person or couple carries. */
+  blurb: string;
+  /** Optional contact, where it is already published elsewhere. */
+  contact?: Contact;
+};
+
+/**
+ * The committee serving the 2027 conference. Only roles the church has
+ * confirmed appear here — add portraits and further members as they are
+ * signed off.
+ */
+export const LEADERSHIP: Leader[] = [
+  {
+    name: "Mr Rex & Mrs Yvonne Garatidye",
+    role: "Treasurer Couple",
+    blurb:
+      "Receive and verify every proof of payment before a registration is confirmed, and keep the conference accounts.",
+  },
+  {
+    name: "Mr & Mrs Mutswakatira",
+    role: "Secretary Couple",
+    blurb:
+      "Keep the registration records and conference correspondence, and answer enquiries from congregations.",
+  },
+  {
+    name: "Unesu N. Bingudza",
+    role: "Enquiries & Registration",
+    blurb:
+      "First point of contact for couples registering, and for congregations booking as a group.",
+  },
+  {
+    name: "Tendai J. Bingudza",
+    role: "Enquiries & Registration",
+    blurb:
+      "Supports registration on the ground and at the conference desk.",
+  },
+];

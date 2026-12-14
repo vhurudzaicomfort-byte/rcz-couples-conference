@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FileBarChart, Download, Search } from "lucide-react";
+import { FileBarChart, Download, Search, FileSpreadsheet, Printer } from "lucide-react";
+import * as XLSX from "xlsx";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -183,13 +184,41 @@ export default function AdminReportsPage() {
 
   const previewRows = preview ? buildRows(preview.id) : [];
 
+  /** Real .xlsx, with the report name as the sheet name. */
+  function downloadXlsx(report: ReportDefinition) {
+    const rows = buildRows(report.id);
+    if (rows.length === 0) return;
+    const ws = XLSX.utils.json_to_sheet(rows);
+    // Size each column to its widest value so the sheet opens readable.
+    ws["!cols"] = Object.keys(rows[0]).map((h) => ({
+      wch: Math.min(40, Math.max(h.length + 2,
+        ...rows.map((r) => String(r[h] ?? "").length + 2))),
+    }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, report.id);
+    XLSX.writeFile(wb, `${report.id}-${slug(report.name)}.xlsx`);
+  }
+
+  /**
+   * Branded PDF via the browser's own print-to-PDF — no extra dependency,
+   * and the church gets the conference letterhead on every page.
+   */
+  function downloadPdf(report: ReportDefinition) {
+    setPreview(report);
+    setTimeout(() => window.print(), 120);
+  }
+
+  function slug(s: string) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  }
+
   function download(report: ReportDefinition) {
     const csv = toCsv(buildRows(report.id));
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${report.id}-${report.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
+    a.download = `${report.id}-${slug(report.name)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -246,22 +275,18 @@ export default function AdminReportsPage() {
             <p className="mt-3 text-xs font-semibold text-navy-400">
               {r.rows} row{r.rows === 1 ? "" : "s"}
             </p>
-            <div className="mt-4 flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onClick={() => setPreview(r)}
-              >
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button variant="outline" size="sm" onClick={() => setPreview(r)}>
                 Preview
               </Button>
-              <Button
-                variant="brand"
-                size="sm"
-                className="flex-1"
-                onClick={() => download(r)}
-              >
+              <Button variant="brand" size="sm" onClick={() => downloadXlsx(r)}>
+                <FileSpreadsheet className="size-4" /> Excel
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => download(r)}>
                 <Download className="size-4" /> CSV
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => downloadPdf(r)}>
+                <Printer className="size-4" /> PDF
               </Button>
             </div>
           </Card>
@@ -269,7 +294,15 @@ export default function AdminReportsPage() {
       </div>
 
       {preview && (
-        <Card className="mt-6 p-0">
+        <Card className="mt-6 p-0 print-report">
+          <div className="hidden print:block border-b border-navy-200 p-5">
+            <p className="text-sm font-extrabold text-navy-900">
+              Reformed Church International
+            </p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-navy-500">
+              Annual Couples Conference 2027 · 9–11 July 2027 · Clevers Lakeside Resort
+            </p>
+          </div>
           <div className="flex items-center justify-between border-b border-navy-100 p-5">
             <div>
               <h2 className="text-lg font-bold text-navy-900">
@@ -279,12 +312,18 @@ export default function AdminReportsPage() {
                 {previewRows.length} row{previewRows.length === 1 ? "" : "s"}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2 print-hide">
               <Button variant="ghost" size="sm" onClick={() => setPreview(null)}>
                 Close
               </Button>
-              <Button variant="brand" size="sm" onClick={() => download(preview)}>
-                <Download className="size-4" /> Download
+              <Button variant="outline" size="sm" onClick={() => download(preview)}>
+                <Download className="size-4" /> CSV
+              </Button>
+              <Button variant="brand" size="sm" onClick={() => downloadXlsx(preview)}>
+                <FileSpreadsheet className="size-4" /> Excel
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => window.print()}>
+                <Printer className="size-4" /> PDF
               </Button>
             </div>
           </div>

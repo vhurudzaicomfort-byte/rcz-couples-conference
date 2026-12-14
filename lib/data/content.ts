@@ -25,10 +25,10 @@ export type MediaItem = {
 };
 
 export const MEDIA: MediaItem[] = [
-  { id: "M01", title: "Opening Worship: Loving", speaker: "Rev. Tendai & Rutendo Moyo", kind: "Video", durationMinutes: 68, session: "Day 1 · Plenary", entitlement: "verified", audioOnlyMb: 32 },
-  { id: "M02", title: "Speaking So Your Spouse Can Hear", speaker: "Dr. Samuel Ncube", kind: "Video", durationMinutes: 54, session: "Day 2 · Plenary", entitlement: "verified", audioOnlyMb: 26 },
-  { id: "M03", title: "One Purse, One Purpose", speaker: "Elder Joseph Chikwava", kind: "Video", durationMinutes: 47, session: "Day 2 · Plenary", entitlement: "verified", audioOnlyMb: 22 },
-  { id: "M04", title: "The Praying Home", speaker: "Pastor Grace Dube", kind: "Audio", durationMinutes: 41, session: "Day 3 · Plenary", entitlement: "verified", audioOnlyMb: 20 },
+  { id: "M01", title: "Opening Worship: Loving", speaker: "Speaker to be announced", kind: "Video", durationMinutes: 68, session: "Day 1 · Plenary", entitlement: "verified", audioOnlyMb: 32 },
+  { id: "M02", title: "Speaking So Your Spouse Can Hear", speaker: "Speaker to be announced", kind: "Video", durationMinutes: 54, session: "Day 2 · Plenary", entitlement: "verified", audioOnlyMb: 26 },
+  { id: "M03", title: "One Purse, One Purpose", speaker: "Speaker to be announced", kind: "Video", durationMinutes: 47, session: "Day 2 · Plenary", entitlement: "verified", audioOnlyMb: 22 },
+  { id: "M04", title: "The Praying Home", speaker: "Speaker to be announced", kind: "Audio", durationMinutes: 41, session: "Day 3 · Plenary", entitlement: "verified", audioOnlyMb: 20 },
   { id: "M05", title: "Couple-to-Couple Prayer — guided session", speaker: "Conference team", kind: "Audio", durationMinutes: 28, session: "Day 2 · Prayer", entitlement: "registered", audioOnlyMb: 14 },
   { id: "M06", title: "Welcome to the 2027 conference", speaker: "Reformed Church International", kind: "Video", durationMinutes: 4, session: "Introduction", entitlement: "everyone", audioOnlyMb: 2 },
 ];
@@ -66,10 +66,10 @@ export type Webinar = {
 };
 
 export const WEBINARS: Webinar[] = [
-  { id: "W01", title: "Preparing your heart for the conference", presenter: "Rev. Tendai & Rutendo Moyo", date: "2027-06-12", time: "19:00", durationMinutes: 75, priceUSD: 0, status: "Upcoming", purchased: true, seatsLeft: 180 },
-  { id: "W02", title: "Money conversations that don't end in a fight", presenter: "Elder Joseph Chikwava", date: "2027-05-22", time: "19:00", durationMinutes: 90, priceUSD: 15, status: "Upcoming", purchased: false, seatsLeft: 42 },
-  { id: "W03", title: "Rebuilding trust after a hard season", presenter: "Dr. Samuel Ncube", date: "2027-04-17", time: "18:30", durationMinutes: 90, priceUSD: 15, status: "Replay available", purchased: true },
-  { id: "W04", title: "Praying together as a couple", presenter: "Pastor Grace Dube", date: "2027-03-20", time: "19:00", durationMinutes: 60, priceUSD: 10, status: "Replay available", purchased: false },
+  { id: "W01", title: "Preparing your heart for the conference", presenter: "To be announced", date: "2027-06-12", time: "19:00", durationMinutes: 75, priceUSD: 0, status: "Upcoming", purchased: true, seatsLeft: 180 },
+  { id: "W02", title: "Money conversations that don't end in a fight", presenter: "To be announced", date: "2027-05-22", time: "19:00", durationMinutes: 90, priceUSD: 15, status: "Upcoming", purchased: false, seatsLeft: 42 },
+  { id: "W03", title: "Rebuilding trust after a hard season", presenter: "To be announced", date: "2027-04-17", time: "18:30", durationMinutes: 90, priceUSD: 15, status: "Replay available", purchased: true },
+  { id: "W04", title: "Praying together as a couple", presenter: "To be announced", date: "2027-03-20", time: "19:00", durationMinutes: 60, priceUSD: 10, status: "Replay available", purchased: false },
 ];
 
 export type Certificate = {

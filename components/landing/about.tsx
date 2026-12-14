@@ -6,7 +6,7 @@ const stats = [
   { value: String(CONFERENCE.dayCount), label: "Days of renewal" },
   { value: "12+", label: "Sessions & workshops" },
   { value: String(CONFERENCE.seatsTotal), label: "Couples expected" },
-  { value: "4", label: "Speakers & mentors" },
+  { value: "TBA", label: "Speakers & mentors" },
 ];
 
 export function About() {

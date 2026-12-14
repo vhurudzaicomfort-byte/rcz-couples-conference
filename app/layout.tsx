@@ -1,13 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
 import "./globals.css";
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
-});
+const montserrat = { variable: "stub" };
 
 const SITE = "https://rcz-couples-conference.vercel.app";
 
@@ -18,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | RCI Couples Conference 2027",
   },
   description:
-    "A three-day marriage enrichment gathering for couples under the theme “Loving, Living and Cleaving” — 9 to 11 July 2027 at Clevers Lakeside Resort, Masvingo. Camping fee USD $200 per couple, excluding accommodation.",
+    "A three-day marriage enrichment gathering for couples under the theme “Loving, Leaving and Cleaving” — 9 to 11 July 2027 at Clevers Lakeside Resort, Masvingo. Camping fee USD $200 per couple, excluding accommodation.",
   keywords: [
     "RCZ",
     "Reformed Church International",
@@ -26,7 +20,7 @@ export const metadata: Metadata = {
     "Marriage Enrichment",
     "Clevers Lakeside Resort",
     "Masvingo",
-    "Loving Living and Cleaving",
+    "Loving Leaving and Cleaving",
     "Christian Conference 2027",
   ],
   authors: [{ name: "Reformed Church International" }],

@@ -1,0 +1,87 @@
+import { Phone, MessageCircle } from "lucide-react";
+import { Reveal } from "@/components/ui/reveal";
+import { SectionHeading } from "@/components/ui/section";
+import {
+  LEADERSHIP,
+  CONTACTS,
+  TREASURER_COUPLE,
+  SECRETARY_COUPLE,
+  CONFERENCE,
+} from "@/lib/conference";
+import { initials } from "@/lib/utils";
+
+/** Contact details already published elsewhere on the site, by name. */
+const DIRECTORY = [...CONTACTS, ...TREASURER_COUPLE, ...SECRETARY_COUPLE];
+
+function contactFor(name: string) {
+  return DIRECTORY.find(
+    (c) => c.name === name || name.includes(c.name) || c.name.includes(name),
+  );
+}
+
+export function Leadership() {
+  return (
+    <section id="leadership" className="pt-30 pb-20 sm:pt-34 sm:pb-28">
+      <div className="container-page">
+        <Reveal>
+          <SectionHeading
+            as="h1"
+            eyebrow="Who is serving"
+            title="Conference leadership"
+            description={`The committee carrying the ${CONFERENCE.year} conference. If you need help registering or paying, these are the people to call.`}
+          />
+        </Reveal>
+
+        <div className="mx-auto mt-14 grid max-w-4xl gap-5 sm:grid-cols-2">
+          {LEADERSHIP.map((l, i) => {
+            const c = contactFor(l.name);
+            return (
+              <Reveal key={l.name} delay={i}>
+                <article className="flex h-full flex-col rounded-2xl border border-navy-100 bg-white p-6 shadow-soft">
+                  <div className="flex items-center gap-4">
+                    <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-base font-extrabold text-white">
+                      {initials(l.name.replace(/^(Mr|Mrs|Rev\.?|Dr\.?)\s+/i, ""))}
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-base font-bold text-navy-900">{l.name}</h2>
+                      <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                        {l.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="mt-4 flex-1 text-sm leading-relaxed text-navy-600">
+                    {l.blurb}
+                  </p>
+
+                  {c?.tel && c.display && (
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-navy-100 pt-4">
+                      <a
+                        href={`tel:${c.tel}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-navy-50 px-2.5 py-1.5 text-sm font-semibold text-navy-700 transition-colors hover:bg-navy-100"
+                      >
+                        <Phone className="size-3.5" />
+                        {c.display}
+                      </a>
+                      {c.wa && (
+                        <a
+                          href={`https://wa.me/${c.wa}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1.5 text-sm font-semibold text-green-700 transition-colors hover:bg-green-100"
+                        >
+                          <MessageCircle className="size-3.5" />
+                          WhatsApp
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

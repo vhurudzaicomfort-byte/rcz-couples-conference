@@ -357,3 +357,60 @@ export function peopleFor(reg: DemoRegistration) {
 }
 
 export const CONFERENCE_LABEL = `${CONFERENCE.name} ${CONFERENCE.edition}`;
+
+/* ------------------------------------------------------------------ */
+/* Room allocation policy                                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A room is allocated only once the registration fee is paid IN FULL.
+ *
+ * A deposit secures the couple's place at the conference; it does not
+ * hold a room. This keeps the church from committing inventory it has
+ * not been paid for, and it is what the couple is told on their
+ * accommodation card.
+ */
+export function isRoomEligible(reg: DemoRegistration): boolean {
+  return reg.paid >= reg.total && reg.status === "Verified";
+}
+
+export type AllocationState =
+  | "allocated"
+  | "eligible_unallocated"
+  | "awaiting_balance"
+  | "awaiting_verification"
+  | "self_arranged";
+
+export function allocationState(reg: DemoRegistration): AllocationState {
+  if (reg.accommodation === "Own arrangement") return "self_arranged";
+  if (reg.status === "Pending verification") return "awaiting_verification";
+  if (!isRoomEligible(reg)) return "awaiting_balance";
+  const room = ROOMS.find((r) => r.occupiedBy === reg.coupleId);
+  return room ? "allocated" : "eligible_unallocated";
+}
+
+export const ALLOCATION_COPY: Record<
+  AllocationState,
+  { label: string; tone: "green" | "orange" | "brand" | "neutral"; detail: string }
+> = {
+  allocated: { label: "Room allocated", tone: "green", detail: "Your room is confirmed. Details below." },
+  eligible_unallocated: { label: "Awaiting allocation", tone: "brand", detail: "Your fee is paid in full. The accommodation team is assigning your room." },
+  awaiting_balance: { label: "Balance due", tone: "orange", detail: "Rooms are allocated once the registration fee is paid in full. Settle the balance to be assigned one." },
+  awaiting_verification: { label: "Payment being verified", tone: "orange", detail: "Once the Treasurer Couple confirms your payment, your room can be allocated." },
+  self_arranged: { label: "Own arrangement", tone: "neutral", detail: "You told us you are arranging your own accommodation, so no room is held." },
+};
+
+/** The room assigned to a registration, if any. */
+export function roomFor(coupleId: string): Room | undefined {
+  return ROOMS.find((r) => r.occupiedBy === coupleId);
+}
+
+/**
+ * Re-seat the demo inventory so it respects the full-payment rule:
+ * deposit-only couples release their room back to the pool.
+ */
+for (const room of ROOMS) {
+  if (!room.occupiedBy) continue;
+  const reg = DEMO_REGISTRATIONS.find((r) => r.coupleId === room.occupiedBy);
+  if (!reg || !isRoomEligible(reg)) room.occupiedBy = undefined;
+}

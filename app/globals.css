@@ -309,3 +309,10 @@ body {
 @page {
   margin: 6mm;
 }
+
+/* Printed reports: letterhead on, chrome off. */
+@media print {
+  .print-report { border: 0 !important; box-shadow: none !important; }
+  .print-report table { font-size: 10pt; }
+  nav, aside, header button, .print-hide { display: none !important; }
+}
