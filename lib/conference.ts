@@ -285,7 +285,7 @@ export const SCHEDULE: ScheduleDay[] = [
   {
     day: "Day 2",
     date: "Sat, 10 July",
-    theme: "Living — Communication & Trust",
+    theme: "Leaving — Communication & Trust",
     sessions: [
       { time: "07:00", title: "Morning Devotion", track: "Worship" },
       {

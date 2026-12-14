@@ -15,7 +15,7 @@ import { CONFERENCE } from "@/lib/conference";
  */
 const TEASERS = [
   { theme: "Loving", hint: "On covenant, and the daily choosing of each other" },
-  { theme: "Living", hint: "On speaking so your spouse can actually hear you" },
+  { theme: "Leaving", hint: "On leaving father and mother, and the ties that must loosen" },
   { theme: "Cleaving", hint: "On money, trust, and pulling in one direction" },
   { theme: "Sending", hint: "On carrying it home when the conference ends" },
 ];
