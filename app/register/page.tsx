@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
@@ -135,6 +135,27 @@ export default function RegisterPage() {
    * File is not serialisable and must survive re-renders unchanged.
    */
   const popFileRef = useRef<File | null>(null);
+  /**
+   * Whether the server can accept a registration at all. Checked on load so
+   * a couple is told up front rather than at the end of the wizard.
+   * null = still checking.
+   */
+  const [registrationOpen, setRegistrationOpen] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/status")
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled) setRegistrationOpen(Boolean(d?.registrationOpen));
+      })
+      .catch(() => {
+        if (!cancelled) setRegistrationOpen(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const set = (k: keyof Form, v: string | boolean) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -918,6 +939,25 @@ export default function RegisterPage() {
             </motion.div>
           </AnimatePresence>
 
+          {registrationOpen === false && (
+            <div
+              role="status"
+              className="mt-6 flex items-start gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4"
+            >
+              <Clock3 className="mt-0.5 size-5 shrink-0 text-orange-500" />
+              <div>
+                <p className="text-sm font-semibold text-orange-900">
+                  Online registration opens shortly
+                </p>
+                <p className="mt-1 text-xs text-orange-800">
+                  We are putting the final pieces in place. Please check back
+                  soon — or contact {TREASURER_COUPLE_LABEL} to reserve your
+                  place in the meantime.
+                </p>
+              </div>
+            </div>
+          )}
+
           {submitError && (
             <div
               role="alert"
@@ -948,7 +988,10 @@ export default function RegisterPage() {
               variant="brand"
               size="lg"
               onClick={next}
-              disabled={submitting}
+              disabled={
+                submitting ||
+                (step === STEPS.length - 1 && registrationOpen === false)
+              }
             >
               {submitting ? (
                 <>Submitting…</>
