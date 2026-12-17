@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { MapPin, Navigation, Sun, Thermometer, BedDouble } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section";
@@ -52,15 +51,6 @@ export function Venue() {
                 </figure>
               ))}
             </div>
-            {/* Where a licence requires attribution it is given on /credits,
-                which the CC BY-SA terms permit, rather than under the photo. */}
-            {GALLERY.some((g) => g.credit) && (
-              <p className="mt-3 text-xs text-navy-400">
-                <Link href="/credits" className="hover:text-navy-600 hover:underline">
-                  Image credits
-                </Link>
-              </p>
-            )}
           </Reveal>
 
           {/* Info cards */}

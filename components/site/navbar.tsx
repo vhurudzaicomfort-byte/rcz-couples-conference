@@ -55,10 +55,10 @@ export function Navbar({
           : "bg-transparent",
       )}
     >
-      <nav className="container-page flex h-18 shrink-0 items-center justify-between py-3 short:h-16 shortest:h-14">
+      <nav className="container-page flex h-18 shrink-0 items-center justify-between gap-4 py-3 2xl:gap-8 short:h-16 shortest:h-14">
         <LogoLockup variant={dark ? "white" : "navy"} />
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
@@ -69,7 +69,7 @@ export function Navbar({
                 className={cn(
                   // whitespace-nowrap keeps multi-word items such as
                   // "How it works" on a single line.
-                  "rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
+                  "rounded-lg px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors 2xl:px-3.5 2xl:text-sm",
                   dark
                     ? active
                       ? "bg-white/15 text-white"
@@ -85,7 +85,7 @@ export function Navbar({
           })}
         </div>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <Link
             href="/login"
             className={buttonVariants({
@@ -108,7 +108,7 @@ export function Navbar({
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           className={cn(
-            "inline-flex size-11 items-center justify-center rounded-xl border lg:hidden",
+            "inline-flex size-11 shrink-0 items-center justify-center rounded-xl border xl:hidden",
             dark
               ? "border-white/25 bg-white/10 text-white backdrop-blur-md"
               : "border-navy-200 bg-white text-navy-800",
@@ -126,7 +126,7 @@ export function Navbar({
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "border-b lg:hidden",
+              "border-b xl:hidden",
               dark
                 ? "glass-navy absolute inset-x-0 top-full border-white/10"
                 : "glass border-navy-100",

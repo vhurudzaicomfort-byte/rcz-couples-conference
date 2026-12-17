@@ -33,22 +33,30 @@ export function LogoLockup({
   className?: string;
 }) {
   const inner = (
-    <span className={cn("flex items-center gap-2.5", className)}>
-      <Seal size={38} className="drop-shadow-sm" />
+    <span className={cn("flex shrink-0 items-center gap-2.5", className)}>
+      <Seal size={38} className="shrink-0 drop-shadow-sm" />
       <span className="flex flex-col leading-none">
+        {/*
+          The full institutional name runs to 29 characters, which together
+          with eight nav links and two buttons does not fit a 1280px bar.
+          It is shown in full only from 2xl; below 1700px the seal carries the
+          institution and the line reads "RCI", which keeps the bar from
+          crowding the navigation.
+        */}
         <span
           className={cn(
-            // The full institutional name is long, so it sets a touch
-            // smaller and never wraps — the seal carries the weight.
             "whitespace-nowrap text-[12.5px] font-extrabold tracking-tight sm:text-[13.5px]",
             variant === "white" ? "text-white" : "text-navy-900",
           )}
         >
-          Reformed Church International
+          <span className="hidden min-[1700px]:inline">
+            Reformed Church International
+          </span>
+          <span className="min-[1700px]:hidden">RCI</span>
         </span>
         <span
           className={cn(
-            "mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]",
+            "mt-0.5 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]",
             variant === "white" ? "text-white/70" : "text-brand-600",
           )}
         >

@@ -38,12 +38,22 @@ export const metadata: Metadata = {
     description:
       "Worship, marriage enrichment, and fellowship — 9–11 July 2027 at Clevers Lakeside Resort, Masvingo.",
     siteName: "RCI Couples Conference 2027",
+    locale: "en_ZW",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Reformed Church International Annual Couples Conference 2027 — 9 to 11 July 2027, Clevers Lakeside Resort, Masvingo",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Reformed Church International Annual Couples Conference 2027",
     description:
       "Worship, marriage enrichment, and fellowship — 9–11 July 2027 at Clevers Lakeside Resort, Masvingo.",
+    images: ["/og.png"],
   },
   manifest: "/manifest.webmanifest",
 };

@@ -170,6 +170,9 @@ export function Footer() {
           <div className="flex gap-6">
             <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>
+            {/* One gallery photo is CC BY-SA, which obliges attribution. The
+                licence allows it to live here rather than under the image. */}
+            <Link href="/credits" className="hover:text-white">Image credits</Link>
             <Link href="/help" className="hover:text-white">Help Centre</Link>
           </div>
         </div>

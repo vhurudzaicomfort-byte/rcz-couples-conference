@@ -1,4 +1,6 @@
 import { Hero } from "@/components/landing/hero";
+import { ScanToRegister } from "@/components/landing/scan-to-register";
+import { Footer } from "@/components/site/footer";
 import { CONFERENCE } from "@/lib/conference";
 
 /**
@@ -30,7 +32,7 @@ const eventJsonLd = {
     price: CONFERENCE.priceUSD,
     priceCurrency: "USD",
     availability: "https://schema.org/InStock",
-    url: "https://rcz-couples-conference.vercel.app/register",
+    url: "https://rci-couplesconference2027.com/register",
   },
 };
 
@@ -44,7 +46,9 @@ export default function Home() {
       />
       <main id="main">
         <Hero />
+        <ScanToRegister />
       </main>
+      <Footer />
     </>
   );
 }
