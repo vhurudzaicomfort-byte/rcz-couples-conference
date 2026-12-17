@@ -33,3 +33,31 @@ export function initials(name: string) {
     .map((n) => n[0]?.toUpperCase() ?? "")
     .join("");
 }
+
+const TITLES = /^(mr|mrs|ms|miss|rev|dr|prof|pastor|elder)\.?$/i;
+
+/**
+ * Initials for a couple, e.g. "Tendai & Unesu Bingudza" -> "TU".
+ *
+ * The plain helper above takes the first two words, which for a couple gives
+ * "T&" — the ampersand read as somebody's initial. This splits on the "&",
+ * drops honorifics from each side and takes one letter per person, falling
+ * back to the shared surname when only one name is given
+ * ("Mr & Mrs Jecheche" -> "J").
+ */
+export function coupleInitials(name: string): string {
+  const sides = name.split(/\s*&\s*|\s+and\s+/i);
+
+  const letters = sides
+    .map((side) => side.split(/\s+/).filter((w) => w && !TITLES.test(w))[0])
+    .filter(Boolean)
+    .map((word) => word![0]!.toUpperCase());
+
+  // Both sides resolved to the same surname ("Mr & Mrs Jecheche"): one letter
+  // is honest, "JJ" is not.
+  const unique = letters.length === 2 && letters[0] === letters[1]
+    ? letters.slice(0, 1)
+    : letters;
+
+  return unique.slice(0, 2).join("") || initials(name);
+}

@@ -618,6 +618,22 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
  */
 export const PAYMENT_NOTE = "All payments are non-refundable.";
 
+/** The published address for questions, and where enquiry alerts are sent. */
+export const ENQUIRY_EMAIL = "info@rci-couplesconference2027.com";
+
+/**
+ * Enquiry subjects. Kept short on purpose: a long list makes someone think
+ * before they can ask, and a question filed under the wrong heading is worse
+ * than one filed under "something else".
+ */
+export const ENQUIRY_TOPICS = [
+  { value: "registration", label: "Registering" },
+  { value: "payment", label: "Payment or proof of payment" },
+  { value: "accommodation", label: "Accommodation" },
+  { value: "programme", label: "Programme and sessions" },
+  { value: "general", label: "Something else" },
+] as const;
+
 /** True once real payment destinations have been configured. */
 export const PAYMENT_DETAILS_CONFIRMED = PAYMENT_METHODS.some(
   (m) => m.details.length > 0,
@@ -632,6 +648,13 @@ export type Leader = {
   role: string;
   /** Short note on what this person or couple carries. */
   blurb: string;
+  /** Home congregation, where the church has supplied it. */
+  congregation?: string;
+  /**
+   * Portrait, served from /public/images/leadership. Optional: a card falls
+   * back to initials, so a committee is never held up waiting on photographs.
+   */
+  photo?: string;
   /** Optional contact, where it is already published elsewhere. */
   contact?: Contact;
   /**
@@ -651,17 +674,25 @@ export const LEADERSHIP: Leader[] = [
   {
     name: "Rev Jimmy & Dr Sithembiso Mandima-Jiri",
     role: "Chair Couple",
-    /* Describes the office rather than the people: nothing here claims
+    congregation: "Highfield",
+    /* Blurbs describe the office, not the people: nothing here claims
        anything about them that the church has not stated. */
     blurb:
       "Lead the conference committee and carry oversight of the gathering, from the programme to the welcome couples receive.",
   },
   {
-    name: "To be announced",
+    name: "Mr & Mrs Jecheche",
     role: "Vice Chair Couple",
-    namesPending: true,
+    congregation: "Mufakose",
     blurb:
-      "Support the Chair Couple in leading the committee and stand in for them across the conference.",
+      "Support the Chair Couple in leading the committee and stand in where needed.",
+  },
+  {
+    name: "Mr & Mrs Mutswakatira",
+    role: "Secretary Couple",
+    congregation: "Budiriro",
+    blurb:
+      "Keep the registration records and conference correspondence, and answer enquiries from congregations.",
   },
   {
     name: "Mr Rex & Mrs Yvonne Garatidye",
@@ -670,32 +701,23 @@ export const LEADERSHIP: Leader[] = [
       "Receive and verify every proof of payment before a registration is confirmed, and keep the conference accounts.",
   },
   {
-    name: "Mr & Mrs Jecheche",
-    role: "Vice Chair Couple",
-    blurb:
-      "Support the Chair Couple in leading the committee and stand in where needed.",
-  },
-  {
-    name: "Mr & Mrs Mutswakatira",
-    role: "Secretary Couple",
-    blurb:
-      "Keep the registration records and conference correspondence, and answer enquiries from congregations.",
-  },
-  {
     /* Titles are set down exactly as the conference team supplied them. */
     name: "Mrs & Mrs Manyuchi",
     role: "Organising Secretary Couple",
+    congregation: "Bulawayo City Centre",
     blurb:
       "Coordinate the practical arrangements — venue, programme logistics and the running order of the weekend.",
   },
   {
     name: "Mrs & Mrs Zivambiso",
     role: "Committee Member",
+    congregation: "Victoria Falls",
     blurb: "Serve on the conference organising committee.",
   },
   {
     name: "Tendai & Unesu Bingudza",
     role: "Committee Member",
+    congregation: "Pretoria",
     blurb: "Serve on the conference organising committee.",
   },
 ];

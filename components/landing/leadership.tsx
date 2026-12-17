@@ -8,7 +8,7 @@ import {
   SECRETARY_COUPLE,
   CONFERENCE,
 } from "@/lib/conference";
-import { initials } from "@/lib/utils";
+import { coupleInitials } from "@/lib/utils";
 
 /** Contact details already published elsewhere on the site, by name. */
 const DIRECTORY = [...CONTACTS, ...TREASURER_COUPLE, ...SECRETARY_COUPLE];
@@ -42,21 +42,31 @@ export function Leadership() {
                     {/* A seat whose names are not yet released shows a neutral
                         mark instead of initials — "TB" read as somebody's
                         actual initials, which is worse than no mark at all. */}
-                    <span
-                      className={
-                        l.namesPending
-                          ? "flex size-14 shrink-0 items-center justify-center rounded-2xl border border-dashed border-navy-200 bg-navy-50 text-navy-400"
-                          : "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-base font-extrabold text-white"
-                      }
-                    >
-                      {l.namesPending ? (
-                        <Users className="size-6" aria-hidden />
-                      ) : (
-                        initials(
-                          l.name.replace(/^(Mr|Mrs|Rev\.?|Dr\.?)\s+/i, ""),
-                        )
-                      )}
-                    </span>
+                    {l.photo ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={l.photo}
+                        alt={l.name}
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        className="size-14 shrink-0 rounded-2xl object-cover"
+                      />
+                    ) : (
+                      <span
+                        className={
+                          l.namesPending
+                            ? "flex size-14 shrink-0 items-center justify-center rounded-2xl border border-dashed border-navy-200 bg-navy-50 text-navy-400"
+                            : "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-base font-extrabold text-white"
+                        }
+                      >
+                        {l.namesPending ? (
+                          <Users className="size-6" aria-hidden />
+                        ) : (
+                          coupleInitials(l.name)
+                        )}
+                      </span>
+                    )}
                     <div className="min-w-0">
                       {/* The role leads when the names are pending: the office
                           is the news, not the placeholder. */}
@@ -77,6 +87,14 @@ export function Leadership() {
                           <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
                             {l.role}
                           </p>
+                          {/* Which congregation they come from. Couples
+                              recognise their own congregation before they
+                              recognise a name, so it earns its line. */}
+                          {l.congregation ? (
+                            <p className="mt-0.5 truncate text-xs font-semibold text-navy-400">
+                              {l.congregation}
+                            </p>
+                          ) : null}
                         </>
                       )}
                     </div>

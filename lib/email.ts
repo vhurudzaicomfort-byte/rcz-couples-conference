@@ -30,6 +30,9 @@ export type EmailTemplate =
   | "room-allocated"
   | "balance-reminder"
   | "joining-instructions"
+  | "enquiry-received"
+  | "enquiry-new"
+  | "enquiry-reply"
   | "schedule-published"
   | "conference-reminder"
   | "post-conference";
@@ -188,7 +191,30 @@ function bankingBlock(): string {
   );
 }
 
-export function render(
+export 
+/**
+ * Escapes text that someone else wrote before it goes into email HTML.
+ *
+ * Enquiry messages come from an unauthenticated public form. Interpolated
+ * raw, a message containing markup would render as markup in the team's
+ * inbox — and an <a> written by a stranger, in mail that looks like it came
+ * from the conference, is exactly the shape of a phishing link.
+ */
+function esc(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Someone else's words, set apart so they are never mistaken for ours. */
+function quoted(body: string): string {
+  return `<div style="border-left:3px solid ${BRAND.accent};background:${BRAND.soft};border-radius:0 10px 10px 0;padding:14px 16px;margin:0 0 20px;font-size:14px;line-height:1.65;white-space:pre-wrap">${esc(body)}</div>`;
+}
+
+function render(
   template: EmailTemplate,
   d: Record<string, unknown>,
 ): { html: string; text: string } {
@@ -374,6 +400,60 @@ export function render(
           "Photographs and recordings are in your portal",
         ),
         text: `Dear ${d.s1Name} and ${d.s2Name},\n\nThank you for joining us at ${CONFERENCE.venue}. Photographs and session recordings are now in your portal: ${SITE_URL}/dashboard`,
+      };
+
+
+    case "enquiry-received":
+      return {
+        html: shell(
+          "We have your message",
+          refBlock(ref) +
+            p(`Dear ${esc(d.name)},`) +
+            p(
+              `Thank you for getting in touch about <strong>${esc(d.topic)}</strong>. A member of the conference team will reply to this address.`,
+            ) +
+            p("This is what you sent us:") +
+            quoted(String(d.message ?? "")) +
+            p(
+              `Quote <strong>${ref}</strong> if you need to follow it up.`,
+            ),
+          "A member of the team will reply shortly",
+        ),
+        text: `Dear ${d.name},\n\nThank you for getting in touch about ${d.topic}. A member of the team will reply to this address.\n\nYour message:\n${d.message}\n\nReference: ${ref}`,
+      };
+
+    case "enquiry-new":
+      return {
+        html: shell(
+          "New enquiry",
+          refBlock(ref) +
+            detailRows([
+              { label: "From", value: esc(d.name) },
+              { label: "Email", value: esc(d.email) },
+              ...(d.phone ? [{ label: "Phone", value: esc(d.phone) }] : []),
+              { label: "Topic", value: esc(d.topic) },
+              { label: "Sent from", value: esc(d.source) },
+            ]) +
+            quoted(String(d.message ?? "")) +
+            button(`${SITE_URL}/admin/enquiries`, "Open in the console"),
+          `${d.topic} — from ${d.name}`,
+        ),
+        text: `New enquiry ${ref}\nFrom: ${d.name} <${d.email}>${d.phone ? ` / ${d.phone}` : ""}\nTopic: ${d.topic}\nSent from: ${d.source}\n\n${d.message}\n\nReply in the console: ${SITE_URL}/admin/enquiries`,
+      };
+
+    case "enquiry-reply":
+      return {
+        html: shell(
+          "A reply from the conference team",
+          refBlock(ref) +
+            p(`Dear ${esc(d.name)},`) +
+            quoted(String(d.reply ?? "")) +
+            p(
+              "If that answers it, there is nothing more to do. If not, reply to this email and it reaches the same team.",
+            ),
+          `Reply to your enquiry ${ref}`,
+        ),
+        text: `Dear ${d.name},\n\n${d.reply}\n\nReply to this email if you need anything further. Reference: ${ref}`,
       };
 
     case "room-allocated":
