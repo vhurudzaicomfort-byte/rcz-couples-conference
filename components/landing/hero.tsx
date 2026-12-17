@@ -96,51 +96,13 @@ export function Hero() {
               <span className="block text-xs font-bold uppercase tracking-[0.24em] text-brand-300 sm:text-sm">
                 {CONFERENCE.host}
               </span>
-
-              <span className="mt-1.5 block text-[0.65rem] font-bold uppercase tracking-[0.42em] text-white/70 sm:text-xs shortest:hidden">
-                Annual
-              </span>
-
-              {/*
-                The brand lockup, set as live text rather than an image: COUPLES
-                in the display serif with the script riding across its lower
-                half, exactly as the logo does.
-
-                The script is absolutely positioned so it can overlap the serif
-                without the two fighting for the same line box. It is marked
-                aria-hidden and the accessible name is supplied once on the
-                wrapper — otherwise a screen reader announces
-                "COUPLES Conference Conference 2027".
-              */}
-              {/*
-                inline-block so the wrapper hugs the width of COUPLES — that
-                is what lets the script centre on the word rather than on the
-                column, exactly as the logo sets it.
-              */}
-              <span
-                className="relative mt-1 inline-block"
-                aria-label="Annual Couples Conference 2027"
-              >
-                <span
-                  aria-hidden
-                  className="block font-[family-name:var(--font-display)] text-[clamp(2.9rem,9vw,6rem)] font-bold uppercase leading-[0.95] tracking-[0.02em] text-white short:text-[clamp(2.4rem,7vw,4.4rem)] shortest:text-[clamp(2rem,6vw,3.2rem)]"
-                >
-                  Couples
+              <span className="mt-2 block text-[clamp(2.1rem,6.2vw,4.15rem)] leading-[1.02] short:text-[clamp(1.9rem,5vw,3.2rem)] shortest:mt-1 shortest:text-[clamp(1.6rem,4.2vw,2.4rem)]">
+                Annual Couples
+                <br />
+                Conference{" "}
+                <span className="bg-gradient-to-r from-brand-300 to-brand-500 bg-clip-text text-transparent">
+                  {CONFERENCE.edition}
                 </span>
-
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-[58%] w-max -translate-x-1/2 -rotate-[5deg] font-[family-name:var(--font-script)] text-[clamp(1.6rem,4.95vw,3.3rem)] leading-none text-[#c58cc5] [text-shadow:0_2px_12px_rgba(10,20,40,0.65)] short:text-[clamp(1.35rem,3.9vw,2.45rem)] shortest:text-[clamp(1.1rem,3.2vw,1.8rem)]"
-                >
-                  Conference
-                </span>
-              </span>
-
-              <span
-                aria-hidden
-                className="mt-[0.45em] block font-[family-name:var(--font-display)] text-[clamp(1.6rem,4.4vw,2.9rem)] font-bold leading-none tracking-[0.08em] text-brand-300 short:text-[clamp(1.4rem,3.6vw,2.2rem)]"
-              >
-                {CONFERENCE.edition}
               </span>
             </motion.h1>
 

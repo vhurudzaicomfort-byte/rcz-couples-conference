@@ -8,8 +8,6 @@
    app/layout.tsx. The package registers the family as "Montserrat Variable". */
 :root {
   --font-montserrat: "Montserrat Variable", "Montserrat";
-  --font-playfair: "Playfair Display";
-  --font-kaushan: "Kaushan Script";
 }
 
 /* Dark mode is driven by a class on <html>, not by the media query alone.
@@ -20,11 +18,6 @@
 @theme {
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
-
-  /* The brand lockup. Used for the conference wordmark, not for body text —
-     everything else stays on Montserrat. */
-  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
-  --font-script: var(--font-kaushan), ui-serif, cursive;
 
   /* Primary Navy — #1A3459 */
   --color-navy-50: #eff3f9;
