@@ -367,7 +367,11 @@ export const SCHEDULE: ScheduleDay[] = [
     date: "Fri, 9 July",
     theme: "Loving — Arrival & Covenant",
     sessions: [
-      { time: "12:00", title: "Arrival, Registration & Check-in", track: "General" },
+      {
+        time: "12:00",
+        title: "Arrival, Registration & Check-in",
+        track: "General",
+      },
       { time: "16:00", title: "Camp Orientation", track: "General" },
       { time: "18:00", title: "Welcome Dinner", track: "Fellowship" },
       {
@@ -410,7 +414,11 @@ export const SCHEDULE: ScheduleDay[] = [
         track: "Plenary",
       },
       { time: "11:30", title: "Renewal of Vows", track: "Celebration" },
-      { time: "13:00", title: "Certificates & Farewell Lunch", track: "General" },
+      {
+        time: "13:00",
+        title: "Certificates & Farewell Lunch",
+        track: "General",
+      },
     ],
   },
 ];
@@ -626,6 +634,12 @@ export type Leader = {
   blurb: string;
   /** Optional contact, where it is already published elsewhere. */
   contact?: Contact;
+  /**
+   * The office is filled but the names are not yet released. The card shows
+   * the role with the names withheld rather than inventing them, and rather
+   * than leaving a committee seat looking vacant.
+   */
+  namesPending?: boolean;
 };
 
 /**
@@ -641,6 +655,13 @@ export const LEADERSHIP: Leader[] = [
        anything about them that the church has not stated. */
     blurb:
       "Lead the conference committee and carry oversight of the gathering, from the programme to the welcome couples receive.",
+  },
+  {
+    name: "To be announced",
+    role: "Vice Chair Couple",
+    namesPending: true,
+    blurb:
+      "Support the Chair Couple in leading the committee and stand in for them across the conference.",
   },
   {
     name: "Mr Rex & Mrs Yvonne Garatidye",

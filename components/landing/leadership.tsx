@@ -1,4 +1,4 @@
-import { Phone, MessageCircle } from "lucide-react";
+import { Users, Phone, MessageCircle } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section";
 import {
@@ -39,14 +39,46 @@ export function Leadership() {
               <Reveal key={l.name} delay={i}>
                 <article className="flex h-full flex-col rounded-2xl border border-navy-100 bg-white p-6 shadow-soft">
                   <div className="flex items-center gap-4">
-                    <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-base font-extrabold text-white">
-                      {initials(l.name.replace(/^(Mr|Mrs|Rev\.?|Dr\.?)\s+/i, ""))}
+                    {/* A seat whose names are not yet released shows a neutral
+                        mark instead of initials — "TB" read as somebody's
+                        actual initials, which is worse than no mark at all. */}
+                    <span
+                      className={
+                        l.namesPending
+                          ? "flex size-14 shrink-0 items-center justify-center rounded-2xl border border-dashed border-navy-200 bg-navy-50 text-navy-400"
+                          : "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-base font-extrabold text-white"
+                      }
+                    >
+                      {l.namesPending ? (
+                        <Users className="size-6" aria-hidden />
+                      ) : (
+                        initials(
+                          l.name.replace(/^(Mr|Mrs|Rev\.?|Dr\.?)\s+/i, ""),
+                        )
+                      )}
                     </span>
                     <div className="min-w-0">
-                      <h2 className="text-base font-bold text-navy-900">{l.name}</h2>
-                      <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                        {l.role}
-                      </p>
+                      {/* The role leads when the names are pending: the office
+                          is the news, not the placeholder. */}
+                      {l.namesPending ? (
+                        <>
+                          <h2 className="text-base font-bold text-navy-900">
+                            {l.role}
+                          </h2>
+                          <p className="text-xs font-bold uppercase tracking-wider text-navy-400">
+                            Names to be announced
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <h2 className="text-base font-bold text-navy-900">
+                            {l.name}
+                          </h2>
+                          <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                            {l.role}
+                          </p>
+                        </>
+                      )}
                     </div>
                   </div>
 
