@@ -3,6 +3,7 @@ import { Highlights2026 } from "@/components/landing/highlights-2026";
 import { ScanToRegister } from "@/components/landing/scan-to-register";
 import { Sponsors } from "@/components/landing/sponsors";
 import { Footer } from "@/components/site/footer";
+import { EnquiryWidget } from "@/components/site/enquiry-widget";
 import { CONFERENCE } from "@/lib/conference";
 
 /**
@@ -53,6 +54,7 @@ export default function Home() {
         <ScanToRegister />
       </main>
       <Footer />
+      <EnquiryWidget source="landing" />
     </>
   );
 }
