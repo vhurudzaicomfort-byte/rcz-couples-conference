@@ -29,7 +29,10 @@ export type EmailTemplate =
   | "payment-rejected"
   | "room-allocated"
   | "balance-reminder"
-  | "joining-instructions";
+  | "joining-instructions"
+  | "schedule-published"
+  | "conference-reminder"
+  | "post-conference";
 
 type QueueInput = {
   to: string;
@@ -307,6 +310,70 @@ export function render(
           `${CONFERENCE.dateLabel} at ${CONFERENCE.venue}`,
         ),
         text: `Dear ${d.s1Name} and ${d.s2Name},\n\nJoining details for ${ref}:\n${CONFERENCE.dateLabel}\n${CONFERENCE.venue}, ${CONFERENCE.venueRegion}\n\nYour tickets and schedule are at ${SITE_URL}/dashboard`,
+      };
+
+
+    case "schedule-published":
+      return {
+        html: shell(
+          "The conference programme is out",
+          p(`Dear ${d.s1Name} and ${d.s2Name},`) +
+            p(
+              `The full programme for ${CONFERENCE.dateLabel} is now published — sessions, workshops, worship and meal times, across all three days.`,
+            ) +
+            p(
+              "Workshops run in parallel, so it is worth looking through before you arrive and deciding together which ones you want.",
+            ) +
+            button(`${SITE_URL}/dashboard`, "See the programme"),
+          `Sessions and workshops for ${CONFERENCE.dateLabel}`,
+        ),
+        text: `Dear ${d.s1Name} and ${d.s2Name},\n\nThe programme for ${CONFERENCE.dateLabel} is published. Workshops run in parallel, so look through before you arrive.\n\n${SITE_URL}/dashboard`,
+      };
+
+    case "conference-reminder":
+      return {
+        html: shell(
+          `${d.daysToGo} days to go`,
+          refBlock(ref) +
+            p(`Dear ${d.s1Name} and ${d.s2Name},`) +
+            p(
+              `We gather at <strong>${CONFERENCE.venue}</strong> in ${d.daysToGo} days. Here is everything in one place.`,
+            ) +
+            detailRows([
+              { label: "Dates", value: CONFERENCE.dateLabel },
+              { label: "Venue", value: CONFERENCE.venue },
+              { label: "Where", value: CONFERENCE.venueRegion },
+              ...(d.venue && d.roomNumber
+                ? [{ label: "Your room", value: `${d.venue} &middot; ${d.roomNumber}` }]
+                : []),
+            ]) +
+            p(
+              "Bring your tickets — on your phone is fine — along with a Bible, a notebook and something warm for the evenings by the lake.",
+            ) +
+            button(`${SITE_URL}/dashboard`, "Open my tickets"),
+          `${CONFERENCE.venue}, ${CONFERENCE.dateLabel}`,
+        ),
+        text: `Dear ${d.s1Name} and ${d.s2Name},\n\n${d.daysToGo} days until ${CONFERENCE.venue}, ${CONFERENCE.dateLabel}.\nBring your tickets (on your phone is fine), a Bible, a notebook and something warm for the evenings.\n\n${SITE_URL}/dashboard`,
+      };
+
+    case "post-conference":
+      return {
+        html: shell(
+          "Thank you for being with us",
+          p(`Dear ${d.s1Name} and ${d.s2Name},`) +
+            p(
+              `Thank you for spending ${CONFERENCE.dateLabel} with us at ${CONFERENCE.venue}. It was a joy to have you.`,
+            ) +
+            p(
+              "Photographs and session recordings from the weekend are now in your portal, and they stay there — you can come back to them whenever you need.",
+            ) +
+            button(`${SITE_URL}/dashboard`, "View photos and recordings") +
+            p(
+              "If the weekend was good to you, tell another couple. Most of the couples who come have been invited by someone who went before them.",
+            ),
+          "Photographs and recordings are in your portal",
+        ),
+        text: `Dear ${d.s1Name} and ${d.s2Name},\n\nThank you for joining us at ${CONFERENCE.venue}. Photographs and session recordings are now in your portal: ${SITE_URL}/dashboard`,
       };
 
     case "room-allocated":

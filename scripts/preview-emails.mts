@@ -36,6 +36,7 @@ try {
     roomNumber: "214",
     roomType: "Twin",
     reason: "The slip was cut off and the amount was not visible.",
+    daysToGo: 14,
   };
 
   const templates = [
@@ -46,6 +47,9 @@ try {
     "balance-reminder",
     "room-allocated",
     "joining-instructions",
+    "schedule-published",
+    "conference-reminder",
+    "post-conference",
   ] as const;
 
   for (const t of templates) {
