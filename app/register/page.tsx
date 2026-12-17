@@ -127,6 +127,14 @@ export default function RegisterPage() {
   const [form, setForm] = useState<Form>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
+  /**
+   * The chosen file itself. Kept in a ref rather than form state because a
+   * File is not serialisable and must survive re-renders unchanged.
+   */
+  const popFileRef = useRef<File | null>(null);
 
   const set = (k: keyof Form, v: string | boolean) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -179,17 +187,110 @@ export default function RegisterPage() {
     return Object.keys(e).length === 0;
   }
 
+  /**
+   * Sends the registration and its proof of payment to the server.
+   *
+   * Nothing is shown as successful until the server has committed it — the
+   * couple should never see "registered" for a submission that was lost.
+   */
+  async function submit() {
+    if (submitting) return;
+    const file = popFileRef.current;
+    if (!file) {
+      setErrors({ popFileName: "Attach your proof of payment to continue" });
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const body = new FormData();
+      const fields: Array<[string, string]> = [
+        ["registeringFor", form.registeringFor],
+        ["submitterName", form.submitterName],
+        ["submitterPhone", form.submitterPhone],
+        ["email", form.email],
+        ["phone", form.phone],
+        ["password", form.password],
+        ["s1Name", form.s1Name],
+        ["s1Email", form.s1Email],
+        ["s1Phone", form.s1Phone],
+        ["s1Dietary", form.s1Dietary],
+        ["s2Name", form.s2Name],
+        ["s2Email", form.s2Email],
+        ["s2Phone", form.s2Phone],
+        ["s2Dietary", form.s2Dietary],
+        ["congregation", form.congregation],
+        ["city", form.city],
+        ["workshop", form.workshop],
+        ["accommodation", form.accommodation],
+        ["transport", form.transport],
+        ["transportDetail", form.transportDetail],
+        ["payOption", form.payOption],
+        ["paymentMethod", form.paymentMethod],
+        ["paymentReference", form.paymentReference],
+        ["agree", String(form.agree)],
+      ];
+      for (const [k, v] of fields) body.append(k, v ?? "");
+      body.append("pop", file, file.name);
+
+      const res = await fetch("/api/register", { method: "POST", body });
+      const payload = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        if (payload.fieldErrors) {
+          const fe = Object.fromEntries(
+            Object.entries(payload.fieldErrors as Record<string, string>)
+              .filter(([, v]) => v),
+          );
+          setErrors(fe);
+          // Jump back to the first step that has a problem.
+          const stepOf: Record<string, number> = {
+            email: 0, phone: 0, password: 0,
+            submitterName: 0, submitterPhone: 0,
+            s1Name: 1, s1Email: 1,
+            s2Name: 2,
+            congregation: 3, transportDetail: 3,
+            paymentReference: 4, pop: 4, popFileName: 4, agree: 4,
+          };
+          const first = Math.min(
+            ...Object.keys(fe).map((k) => stepOf[k] ?? 4),
+          );
+          if (Number.isFinite(first)) setStep(first);
+        }
+        setSubmitError(
+          payload.error ?? "We could not complete your registration.",
+        );
+        return;
+      }
+
+      setReference(payload.ref ?? null);
+      setDone(true);
+    } catch {
+      setSubmitError(
+        "We could not reach the server. Check your connection and try again — nothing was submitted.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   function next() {
     if (!validate(step)) return;
     if (step < STEPS.length - 1) setStep((s) => s + 1);
-    else setDone(true);
+    else void submit();
   }
   function back() {
     setErrors({});
+    setSubmitError(null);
     setStep((s) => Math.max(0, s - 1));
   }
 
-  if (done) return <SuccessView form={form} amountDue={amountDue} />;
+  if (done)
+    return (
+      <SuccessView form={form} amountDue={amountDue} reference={reference} />
+    );
 
   const registeringForOther = form.registeringFor === "other";
 
@@ -761,8 +862,14 @@ export default function RegisterPage() {
                   <PopUpload
                     fileName={form.popFileName}
                     error={errors.popFileName}
-                    onPick={(name) => set("popFileName", name)}
-                    onClear={() => set("popFileName", "")}
+                    onPick={(file) => {
+                      popFileRef.current = file;
+                      set("popFileName", file.name);
+                    }}
+                    onClear={() => {
+                      popFileRef.current = null;
+                      set("popFileName", "");
+                    }}
                     onError={(msg) =>
                       setErrors((prev) => ({ ...prev, popFileName: msg }))
                     }
@@ -811,17 +918,41 @@ export default function RegisterPage() {
             </motion.div>
           </AnimatePresence>
 
+          {submitError && (
+            <div
+              role="alert"
+              className="mt-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4"
+            >
+              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-red-500" />
+              <div>
+                <p className="text-sm font-semibold text-red-800">
+                  {submitError}
+                </p>
+                <p className="mt-1 text-xs text-red-700">
+                  Nothing has been submitted yet — your details are still here.
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="mt-8 flex items-center justify-between border-t border-navy-100 pt-6">
             <Button
               variant="ghost"
               onClick={back}
-              disabled={step === 0}
+              disabled={step === 0 || submitting}
               className={step === 0 ? "invisible" : ""}
             >
               <ArrowLeft className="size-4" /> Back
             </Button>
-            <Button variant="brand" size="lg" onClick={next}>
-              {step === STEPS.length - 1 ? (
+            <Button
+              variant="brand"
+              size="lg"
+              onClick={next}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <>Submitting…</>
+              ) : step === STEPS.length - 1 ? (
                 <>Submit registration</>
               ) : (
                 <>
@@ -1008,7 +1139,7 @@ function PopUpload({
 }: {
   fileName: string;
   error?: string;
-  onPick: (name: string) => void;
+  onPick: (file: File) => void;
   onClear: () => void;
   onError: (msg: string) => void;
 }) {
@@ -1030,7 +1161,7 @@ function PopUpload({
             e.target.value = "";
             return;
           }
-          onPick(file.name);
+          onPick(file);
         }}
       />
 
@@ -1082,7 +1213,15 @@ function PopUpload({
   );
 }
 
-function SuccessView({ form, amountDue }: { form: Form; amountDue: number }) {
+function SuccessView({
+  form,
+  amountDue,
+  reference,
+}: {
+  form: Form;
+  amountDue: number;
+  reference: string | null;
+}) {
   const balance = CONFERENCE.priceUSD - amountDue;
 
   return (
@@ -1118,6 +1257,20 @@ function SuccessView({ form, amountDue }: { form: Form; amountDue: number }) {
           payment. You will be notified at {form.email || "your email"} as soon
           as it is confirmed, and your ticket is issued then.
         </p>
+
+        {reference && (
+          <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50/60 p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy-500">
+              Your reference
+            </div>
+            <div className="mt-1 text-2xl font-extrabold tracking-wider text-navy-900">
+              {reference}
+            </div>
+            <p className="mt-1.5 text-xs text-navy-500">
+              Quote this in any message to the Treasurer Couple.
+            </p>
+          </div>
+        )}
 
         <div className="mt-6 rounded-2xl border border-navy-100 bg-navy-50/50 p-4 text-left">
           <div className="flex items-center justify-between text-sm">
