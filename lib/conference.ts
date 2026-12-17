@@ -482,6 +482,14 @@ export type AccommodationOption = {
   note?: string;
   /** Accommodation is arranged by the couple themselves. */
   selfArranged?: boolean;
+  /**
+   * Quoted rate, where the venue has confirmed one. Shown next to the
+   * option so a couple can budget before they choose, rather than
+   * discovering the cost after registering.
+   */
+  rateLabel?: string;
+  /** What the rate covers, in the venue's own terms. */
+  rateIncludes?: string;
 };
 
 /**
@@ -494,6 +502,8 @@ export const ACCOMMODATION_OPTIONS: AccommodationOption[] = [
     value: "clevers-lakeside",
     label: "Clevers Lakeside Resort",
     note: "On site — the conference venue",
+    rateLabel: "USD $230 per couple",
+    rateIncludes: "2 nights, bed and breakfast",
   },
   { value: "great-zimbabwe", label: "Great Zimbabwe Hotel" },
   { value: "ancient-city", label: "Ancient City Lodge" },

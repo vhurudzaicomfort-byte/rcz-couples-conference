@@ -726,10 +726,37 @@ export default function RegisterPage() {
                       {ACCOMMODATION_OPTIONS.map((o) => (
                         <option key={o.value} value={o.value}>
                           {o.label}
-                          {o.note ? ` — ${o.note}` : ""}
+                          {o.rateLabel ? ` — ${o.rateLabel}` : o.note ? ` — ${o.note}` : ""}
                         </option>
                       ))}
                     </Select>
+
+                    {/* The quoted rate, spelled out under the field. A price
+                        inside an <option> is easy to miss and cannot be
+                        styled, and this is money the couple pays on top of
+                        the conference fee. */}
+                    {(() => {
+                      const chosen = ACCOMMODATION_OPTIONS.find(
+                        (o) => o.value === form.accommodation,
+                      );
+                      if (!chosen?.rateLabel) return null;
+                      return (
+                        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
+                          <span className="font-bold text-navy-900">
+                            {chosen.rateLabel}
+                          </span>
+                          {chosen.rateIncludes ? (
+                            <span className="text-navy-500">
+                              {chosen.rateIncludes}
+                            </span>
+                          ) : null}
+                          <span className="w-full text-xs text-navy-400">
+                            Paid directly to the venue, separately from the
+                            conference fee.
+                          </span>
+                        </p>
+                      );
+                    })()}
                   </Field>
 
                   <div className="grid gap-4 sm:grid-cols-2">

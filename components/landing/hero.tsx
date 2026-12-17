@@ -83,9 +83,19 @@ export function Hero() {
           <div className="max-w-2xl">
             <motion.p
               {...rise(0)}
-              className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-200 sm:text-xs shorter:hidden"
+              /* The theme is the conference's own line of scripture and the
+                 thing it is named for. It used to hide below a 700px-tall
+                 window to help the one-viewport layout fit; the headline and
+                 pills already scale, so this stays. */
+              className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-orange-200 sm:text-xs"
             >
-              <span className="size-1.5 rounded-sm bg-orange-300" />
+              <motion.span
+                className="size-1.5 rounded-sm bg-orange-300"
+                animate={
+                  reduce ? undefined : { opacity: [1, 0.35, 1], scale: [1, 0.82, 1] }
+                }
+                transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+              />
               {CONFERENCE.theme}
             </motion.p>
 
@@ -96,13 +106,66 @@ export function Hero() {
               <span className="block text-xs font-bold uppercase tracking-[0.24em] text-brand-300 sm:text-sm">
                 {CONFERENCE.host}
               </span>
+              {/*
+                The headline arrives a word at a time. Each word is its own
+                inline-block so the transform does not disturb the line box,
+                and the whole thing collapses to a single fade when the
+                visitor has asked for reduced motion.
+              */}
               <span className="mt-2 block text-[clamp(2.1rem,6.2vw,4.15rem)] leading-[1.02] short:text-[clamp(1.9rem,5vw,3.2rem)] shortest:mt-1 shortest:text-[clamp(1.6rem,4.2vw,2.4rem)]">
-                Annual Couples
+                {["Annual", "Couples"].map((word, i) => (
+                  <motion.span
+                    key={word}
+                    className="mr-[0.25em] inline-block"
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: "0.4em" }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, ease, delay: 0.1 + i * 0.09 }}
+                  >
+                    {word}
+                  </motion.span>
+                ))}
                 <br />
-                Conference{" "}
-                <span className="bg-gradient-to-r from-brand-300 to-brand-500 bg-clip-text text-transparent">
-                  {CONFERENCE.edition}
-                </span>
+                <motion.span
+                  className="mr-[0.25em] inline-block"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: "0.4em" }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, ease, delay: 0.28 }}
+                >
+                  Conference
+                </motion.span>
+                <motion.span
+                  className="relative inline-block"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: "0.4em" }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, ease, delay: 0.37 }}
+                >
+                  <span className="bg-gradient-to-r from-brand-300 to-brand-500 bg-clip-text text-transparent">
+                    {CONFERENCE.edition}
+                  </span>
+                  {/*
+                    A light sweeps across the year every few seconds. It is
+                    masked to the text so it reads as the numerals catching
+                    the light rather than a bar moving over them.
+                  */}
+                  {!reduce && (
+                    <motion.span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent bg-clip-text text-transparent"
+                      style={{ backgroundSize: "220% 100%" }}
+                      initial={{ backgroundPosition: "180% 0" }}
+                      animate={{ backgroundPosition: ["180% 0", "-80% 0"] }}
+                      transition={{
+                        duration: 1.6,
+                        ease: "easeInOut",
+                        repeat: Infinity,
+                        repeatDelay: 4.5,
+                        delay: 1.4,
+                      }}
+                    >
+                      {CONFERENCE.edition}
+                    </motion.span>
+                  )}
+                </motion.span>
               </span>
             </motion.h1>
 
@@ -118,21 +181,28 @@ export function Hero() {
               {...rise(0.18)}
               className="mt-6 flex flex-wrap gap-2 short:mt-4 shortest:mt-3 shortest:gap-1.5"
             >
-              {facts.map((f) => (
-                <li
+              {facts.map((f, i) => (
+                <motion.li
                   key={f.label}
-                  className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur-md shortest:gap-2 shortest:rounded-lg shortest:px-2.5 shortest:py-1.5"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease, delay: 0.52 + i * 0.07 }}
+                  /* A small lift on hover, and the glass brightens. Kept
+                     behind motion-safe so it is a colour change only for
+                     anyone who has asked for less movement. */
+                  whileHover={reduce ? undefined : { y: -3 }}
+                  className="group/fact inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur-md transition-colors duration-300 hover:border-brand-300/60 hover:bg-white/20 shortest:gap-2 shortest:rounded-lg shortest:px-2.5 shortest:py-1.5"
                 >
-                  <f.icon className="size-4 shrink-0 text-brand-300" />
+                  <f.icon className="size-4 shrink-0 text-brand-300 transition-transform duration-300 group-hover/fact:scale-110" />
                   <span className="leading-tight">
                     <span className="block text-sm font-bold text-white shortest:text-xs">
                       {f.label}
                     </span>
-                    <span className="block text-[11px] font-medium text-navy-300 shorter:hidden">
+                    <span className="block text-[11px] font-medium text-navy-300 transition-colors duration-300 group-hover/fact:text-brand-200 shorter:hidden">
                       {f.hint}
                     </span>
                   </span>
-                </li>
+                </motion.li>
               ))}
             </motion.ul>
 

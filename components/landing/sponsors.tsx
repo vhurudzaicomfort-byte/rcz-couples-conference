@@ -62,7 +62,7 @@ export function Sponsors() {
                   like it is trying to be clicked.
                 */
                 const card = (
-                  <div className="group/card relative isolate h-full overflow-hidden rounded-3xl border border-navy-100 bg-white text-center shadow-soft transition-all duration-500 ease-out hover:border-navy-800 hover:shadow-lift motion-safe:hover:-translate-y-1 dark:border-navy-700 dark:bg-navy-900">
+                  <div className="group/card relative isolate h-full overflow-hidden rounded-3xl border border-navy-100 bg-white text-center shadow-soft transition-all duration-500 ease-out hover:border-navy-800 hover:shadow-lift motion-safe:hover:-translate-y-1">
                     {/*
                       Inverted surface, wiped up from the bottom on hover.
                       It sits at z-0 above the card's own white background —
@@ -71,7 +71,7 @@ export function Sponsors() {
                     */}
                     <span
                       aria-hidden
-                      className="absolute inset-0 z-0 origin-bottom scale-y-0 bg-gradient-to-br from-navy-900 to-navy-800 transition-transform duration-500 ease-out group-hover/card:scale-y-100 dark:scale-y-100"
+                      className="theme-fixed absolute inset-0 z-0 origin-bottom scale-y-0 bg-gradient-to-br from-navy-900 to-navy-800 transition-transform duration-500 ease-out group-hover/card:scale-y-100"
                     />
 
                     <div className="relative z-10 flex h-full flex-col items-center justify-center px-8 py-10">
@@ -100,13 +100,13 @@ export function Sponsors() {
                           ) : null}
                         </span>
                       ) : (
-                        <span className="text-2xl font-extrabold tracking-tight text-navy-900 transition-colors duration-500 group-hover/card:text-white sm:text-[1.75rem] dark:text-white">
+                        <span className="text-2xl font-extrabold tracking-tight text-navy-900 transition-colors duration-500 group-hover/card:text-white sm:text-[1.75rem]">
                           {s.name}
                         </span>
                       )}
 
                       {s.contribution ? (
-                        <span className="mt-3 text-sm text-navy-500 transition-colors duration-500 group-hover/card:text-navy-200 dark:text-navy-200">
+                        <span className="mt-3 text-sm text-navy-500 transition-colors duration-500 group-hover/card:text-white/75">
                           {s.contribution}
                         </span>
                       ) : null}
