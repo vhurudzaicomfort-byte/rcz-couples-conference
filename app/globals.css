@@ -141,6 +141,12 @@
 
   --background: #0b1626;
   --foreground: #eef4fb;
+
+  /* The admin console's page surface. A @theme token, so the ramp inversion
+     never reached it: in dark mode the canvas stayed near-white while the
+     headings on it inverted to near-white too, leaving them invisible.
+     Kept a shade darker than navy-50 so cards still lift off it. */
+  --color-canvas: #0a1524;
 }
 
 /* Restores the light ramp inside always-dark sections. */
@@ -156,6 +162,7 @@
   --color-navy-800: #1a3459;
   --color-navy-900: #142943;
   --color-navy-950: #0c1930;
+  --color-canvas: #f7f9fc;
 }
 
 /* `white` stays pure, because text-white and button labels rely on it. Only
