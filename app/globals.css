@@ -4,6 +4,12 @@
    RCZ International — Couples Conference 2027
    Design tokens (Tailwind v4 @theme)
    ============================================================ */
+/* Montserrat is self-hosted via @fontsource-variable/montserrat, imported in
+   app/layout.tsx. The package registers the family as "Montserrat Variable". */
+:root {
+  --font-montserrat: "Montserrat Variable", "Montserrat";
+}
+
 @theme {
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;

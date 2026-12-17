@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.1",
     "@hookform/resolvers": "^5.7.1",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",

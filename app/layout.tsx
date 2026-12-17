@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
+// Montserrat is self-hosted from npm rather than fetched from Google Fonts at
+// build time. next/font/google downloads the files during every build, which
+// made deployments depend on a third-party host being reachable — and that
+// dependency has already failed a production build. Shipping the font as a
+// package makes builds deterministic and removes a third-party request from
+// every page load.
+import "@fontsource-variable/montserrat";
 import "./globals.css";
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
-});
+const montserrat = { variable: "font-montserrat" };
 
-const SITE = "https://rcz-couples-conference.vercel.app";
+const SITE = "https://rci-couplesconference2027.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
