@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domain setup handover</title>
+<meta name="claude:search" content="Instructions for an administrator to put the Reformed Church International Couples Conference website on the domain rczcouples.com. Covers buying the domain at GoDaddy, the exact DNS records to add, connecting it in Vercel, and why the site is hosted at Vercel rather than GoDaddy. Includes a short status note on what is and is not finished.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f6f8fc;--panel:#fff;--panel2:#edf2f9;--fg:#101d33;--mut:#5b7290;
+  --line:#dce5f0;--brand:#1f7fb8;--green:#13884f;--orange:#b4610e;--red:#c62f2f;
+  --fh:"Montserrat",system-ui,sans-serif;--fb:"Inter",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1324;--panel:#121d33;--panel2:#16233f;--fg:#eaf1fa;--mut:#93a8c6;
+  --line:#22304d;--brand:#49bdee;--green:#35c07d;--orange:#f0a04a;--red:#ef6a6a;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0b1324;--panel:#121d33;--panel2:#16233f;--fg:#eaf1fa;--mut:#93a8c6;
+  --line:#22304d;--brand:#49bdee;--green:#35c07d;--orange:#f0a04a;--red:#ef6a6a;
+  color-scheme:dark;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--fb);line-height:1.6}
+.wrap{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+h1{font-family:var(--fh);font-weight:800;font-size:clamp(26px,5vw,38px);
+  line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--fh);font-weight:800;font-size:clamp(18px,2.8vw,23px);
+  letter-spacing:-.01em;margin-bottom:10px}
+.lede{color:var(--mut);margin-top:10px;font-size:clamp(15px,2vw,17px)}
+.eyebrow{font-family:var(--fh);font-size:11px;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--brand)}
+section{margin-top:36px}
+p+p{margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.note{border-left:3px solid var(--orange);background:var(--panel);border:1px solid var(--line);
+  border-left:3px solid var(--orange);border-radius:12px;padding:16px 18px}
+.stop{border:1px solid var(--line);border-left:3px solid var(--red);
+  background:var(--panel);border-radius:12px;padding:16px 18px}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:12px;margin-top:14px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:13px;
+  background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}
+ol.steps>li::before{content:counter(s);font-family:var(--fh);font-weight:800;font-size:14px;
+  color:#fff;background:var(--brand);border-radius:9px;width:28px;height:28px;
+  display:grid;place-items:center}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:12px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--fh);font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--mut)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;
+  background:var(--panel2);padding:2px 6px;border-radius:5px;word-break:break-all}
+.tbl-wrap{overflow-x:auto}
+ul.plain{margin-top:10px;padding-left:20px;color:var(--mut)}
+ul.plain li{margin-top:6px}
+ul.plain strong{color:var(--fg)}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--mut);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Reformed Church International</p>
+  <h1>Putting the conference site on rczcouples.com</h1>
+  <p class="lede">What to buy, what to set, and who does which part. Should take
+    about fifteen minutes of work, then up to a few hours of waiting.</p>
+</header>
+
+<section>
+  <h2>How this is set up</h2>
+  <div class="card">
+    <p><strong>GoDaddy owns the name. Vercel serves the site.</strong> These are two
+      separate things and that split is deliberate.</p>
+    <p>The site is a Next.js application. It needs a Node.js server to run, which
+      GoDaddy's standard web hosting (cPanel/PHP) does not provide — the site would
+      either not run there at all, or run badly. Vercel is built for exactly this
+      kind of application, already hosts the site, and costs nothing at our scale.</p>
+    <p>So please <strong>buy only the domain at GoDaddy</strong>. Do not buy their
+      Web Hosting, Website Builder, or WordPress plans. We don't need them and they
+      won't work for this.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Step one — buy the domain</h2>
+  <ol class="steps">
+    <li><div><strong>Register <code>rczcouples.com</code> at GoDaddy.</strong>
+      Add it to the basket and check out.</div></li>
+    <li><div><strong>Decline the add-ons.</strong> At checkout GoDaddy offers hosting,
+      email, website builders and SSL certificates. Decline all of them. The site's
+      SSL certificate is issued free by Vercel and renews itself.</div></li>
+    <li><div><strong>Keep domain privacy if it's offered free.</strong> It hides the
+      registrant's personal details from public WHOIS lookups. Worth having; don't
+      pay much for it.</div></li>
+    <li><div><strong>Register it for at least two years</strong> and turn on
+      auto-renew. A conference site that goes dark because a domain lapsed is a
+      painful way to learn this lesson.</div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Step two — point the domain at Vercel</h2>
+  <p class="lede" style="margin-bottom:4px">In GoDaddy, open
+    <strong>My Products → Domains → rczcouples.com → DNS</strong>, then add these
+    two records.</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Type</th><th>Name</th><th>Value</th><th>TTL</th></tr></thead>
+    <tbody>
+      <tr><td><code>A</code></td><td><code>@</code></td><td><code>76.76.21.21</code></td><td>1 hour</td></tr>
+      <tr><td><code>CNAME</code></td><td><code>www</code></td><td><code>cname.vercel-dns.com</code></td><td>1 hour</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note" style="margin-top:16px">
+    <p><strong>Check these values against Vercel before you rely on them.</strong>
+      Once the domain is added in Vercel (step three), Vercel displays the exact
+      records it wants for this project. If what it shows differs from the table
+      above, use Vercel's values — they are authoritative and can be
+      project-specific.</p>
+  </div>
+
+  <ul class="plain">
+    <li><strong>Delete any existing A record on <code>@</code></strong> first.
+      GoDaddy adds a parking-page record automatically; two A records on <code>@</code>
+      will send visitors to the wrong place at random.</li>
+    <li><strong>Leave the nameservers alone.</strong> They stay on GoDaddy's defaults.
+      We are changing records, not delegating the zone.</li>
+    <li><strong>Don't add records for email yet.</strong> If the church wants
+      <code>@rczcouples.com</code> addresses later, that's a separate set of MX
+      records and should be done deliberately.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Step three — connect it in Vercel</h2>
+  <ol class="steps">
+    <li><div>Open the Vercel project <code>rcz-couples-conference</code> →
+      <strong>Settings → Domains</strong>.</div></li>
+    <li><div>Click <strong>Add Existing</strong>, enter <code>rczcouples.com</code>,
+      and add it.</div></li>
+    <li><div>Vercel shows the DNS records it expects. Confirm they match what was
+      entered at GoDaddy, and correct GoDaddy if not.</div></li>
+    <li><div>Wait for Vercel to show <strong>Valid Configuration</strong>. DNS changes
+      usually take ten to thirty minutes but can take up to 48 hours. The SSL
+      certificate is issued automatically once the records resolve — nothing to buy
+      or install.</div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Before you point anyone at the new address</h2>
+  <div class="stop">
+    <p><strong>The registration form does not yet save anything.</strong> The site
+      has no database behind it. A couple can complete the whole form, attach their
+      proof of payment, and press submit — and nothing is stored. Nobody would know
+      they had registered.</p>
+    <p>Three things are needed before registration can genuinely open: a database, a
+      login for the admin console, and the church's confirmed bank account and
+      EcoCash number. Until those are in place, the site should be shown as a
+      preview, and couples should still register through the WhatsApp contacts.</p>
+  </div>
+  <div class="note" style="margin-top:14px">
+    <p><strong>The admin console has no login.</strong> Anyone who has the
+      <code>/admin</code> address can open it. Please don't circulate that link
+      until authentication is added.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What to send back</h2>
+  <ul class="plain">
+    <li>Confirmation that <code>rczcouples.com</code> is registered, and in whose
+      name and account it sits.</li>
+    <li>A screenshot of the GoDaddy DNS records once saved.</li>
+    <li>Whether the church wants email on this domain, so it can be planned rather
+      than retrofitted.</li>
+  </ul>
+</section>
+
+<footer>
+  Site currently at <code>rcz-couples-conference.vercel.app</code> ·
+  Repository <code>vhurudzaicomfort-byte/rcz-couples-conference</code> ·
+  Conference 9–11 July 2027, Clevers Lakeside Resort
+</footer>
+
+</div>
+</body>
+</html>
