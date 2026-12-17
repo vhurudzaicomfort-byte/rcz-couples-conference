@@ -57,13 +57,32 @@ export type Contact = {
  */
 export type Sponsor = {
   name: string;
-  /** Path under /public, e.g. /images/sponsors/acme.svg */
-  logo: string;
+  /**
+   * Path under /public, e.g. /images/sponsors/acme.svg
+   *
+   * Optional on purpose. A partner is often confirmed before their artwork
+   * arrives, and the section renders their name as a wordmark until it does.
+   * Drawing a stand-in logo would be inventing someone else's brand mark, so
+   * the name is set in our own type instead and swapped for the real file
+   * when they send it.
+   */
+  logo?: string;
   url?: string;
   tier?: "principal" | "supporting" | "partner";
+  /** How they are credited, e.g. "Digital Partner". */
+  role?: string;
+  /** One short line on what they gave. */
+  contribution?: string;
 };
 
-export const SPONSORS: Sponsor[] = [];
+export const SPONSORS: Sponsor[] = [
+  {
+    name: "Mono Digital",
+    role: "Digital Partner",
+    contribution: "Donated the conference platform",
+    tier: "principal",
+  },
+];
 
 /**
  * The previous conference, used as social proof for 2027.

@@ -3,6 +3,7 @@ import { Handshake, Mail } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SPONSORS, SECRETARY_COUPLE_LABEL } from "@/lib/conference";
 
 /**
@@ -36,18 +37,76 @@ export function Sponsors() {
 
         {hasSponsors ? (
           <Reveal delay={1}>
-            <ul className="mt-12 grid grid-cols-2 items-center gap-8 sm:grid-cols-3 lg:grid-cols-4">
-              {SPONSORS.map((s) => (
-                <li key={s.name} className="flex justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={s.logo}
-                    alt={s.name}
-                    className="h-14 w-auto object-contain opacity-80 transition-opacity hover:opacity-100"
-                  />
-                </li>
-              ))}
+            <ul
+              className={cn(
+                "mx-auto mt-12 grid gap-6",
+                // One partner centred reads as deliberate; a lone logo stranded
+                // in a four-column grid reads as three missing ones.
+                SPONSORS.length === 1
+                  ? "max-w-md grid-cols-1"
+                  : SPONSORS.length === 2
+                    ? "max-w-2xl grid-cols-1 sm:grid-cols-2"
+                    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+              )}
+            >
+              {SPONSORS.map((s) => {
+                const card = (
+                  <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-navy-100 bg-white px-8 py-10 text-center shadow-soft transition-shadow hover:shadow-lift">
+                    {s.role ? (
+                      <span className="mb-5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-brand-600">
+                        {s.role}
+                      </span>
+                    ) : null}
+
+                    {s.logo ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={s.logo}
+                        alt={s.name}
+                        className="h-14 w-auto object-contain"
+                      />
+                    ) : (
+                      <span className="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-[1.75rem]">
+                        {s.name}
+                      </span>
+                    )}
+
+                    {s.contribution ? (
+                      <span className="mt-3 text-sm text-navy-500">
+                        {s.contribution}
+                      </span>
+                    ) : null}
+                  </div>
+                );
+
+                return (
+                  <li key={s.name}>
+                    {s.url ? (
+                      <a
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block h-full rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+                      >
+                        {card}
+                      </a>
+                    ) : (
+                      card
+                    )}
+                  </li>
+                );
+              })}
             </ul>
+
+            <p className="mt-10 text-center text-sm text-navy-400">
+              Would your organisation like to stand with couples in 2027?{" "}
+              <Link
+                href="/sponsor"
+                className="font-semibold text-brand-600 hover:text-brand-700"
+              >
+                Become a sponsor
+              </Link>
+            </p>
           </Reveal>
         ) : (
           <Reveal delay={1}>
