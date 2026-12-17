@@ -112,17 +112,25 @@ export function Hero() {
                 wrapper — otherwise a screen reader announces
                 "COUPLES Conference Conference 2027".
               */}
-              <span className="relative mt-1 block" aria-label="Annual Couples Conference 2027">
+              {/*
+                inline-block so the wrapper hugs the width of COUPLES — that
+                is what lets the script centre on the word rather than on the
+                column, exactly as the logo sets it.
+              */}
+              <span
+                className="relative mt-1 inline-block"
+                aria-label="Annual Couples Conference 2027"
+              >
                 <span
                   aria-hidden
-                  className="block font-[family-name:var(--font-display)] text-[clamp(2.9rem,9vw,6rem)] font-black uppercase leading-[0.95] tracking-[0.02em] text-white short:text-[clamp(2.4rem,7vw,4.4rem)] shortest:text-[clamp(2rem,6vw,3.2rem)]"
+                  className="block font-[family-name:var(--font-display)] text-[clamp(2.9rem,9vw,6rem)] font-bold uppercase leading-[0.95] tracking-[0.02em] text-white short:text-[clamp(2.4rem,7vw,4.4rem)] shortest:text-[clamp(2rem,6vw,3.2rem)]"
                 >
                   Couples
                 </span>
 
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute left-[0.1em] top-[0.52em] -rotate-[4deg] font-[family-name:var(--font-script)] text-[clamp(1.9rem,5.9vw,3.9rem)] leading-none text-brand-300 drop-shadow-[0_2px_10px_rgba(10,20,40,0.55)] short:text-[clamp(1.6rem,4.6vw,2.9rem)] shortest:text-[clamp(1.3rem,3.9vw,2.1rem)]"
+                  className="pointer-events-none absolute left-1/2 top-[48%] w-max -translate-x-1/2 -rotate-[5deg] font-[family-name:var(--font-script)] text-[clamp(1.25rem,3.85vw,2.6rem)] leading-none text-[#c58cc5] [text-shadow:0_2px_12px_rgba(10,20,40,0.65)] short:text-[clamp(1.05rem,3vw,1.9rem)] shortest:text-[clamp(0.9rem,2.5vw,1.4rem)]"
                 >
                   Conference
                 </span>
