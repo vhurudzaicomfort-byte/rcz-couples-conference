@@ -67,6 +67,8 @@ export type Sponsor = {
    * when they send it.
    */
   logo?: string;
+  /** Light-on-dark version, shown when the card's contrast inverts. */
+  logoDark?: string;
   url?: string;
   tier?: "principal" | "supporting" | "partner";
   /** How they are credited, e.g. "Digital Partner". */
@@ -81,6 +83,8 @@ export const SPONSORS: Sponsor[] = [
     role: "Digital Partner",
     contribution: "Donated the conference platform",
     tier: "principal",
+    logo: "/images/sponsors/mono-digital.png",
+    logoDark: "/images/sponsors/mono-digital-white.png",
   },
 ];
 

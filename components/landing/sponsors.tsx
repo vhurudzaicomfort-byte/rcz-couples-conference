@@ -50,29 +50,57 @@ export function Sponsors() {
               )}
             >
               {SPONSORS.map((s) => {
+                /*
+                  The card inverts its contrast on hover: light with the
+                  colour mark at rest, deep navy with the white mark raised.
+                  Both logo files are rendered and cross-faded rather than
+                  swapped on a src, so neither flickers while the second one
+                  downloads.
+
+                  Everything is gated behind motion-safe and the lift is only
+                  a few pixels — a partner credit should feel considered, not
+                  like it is trying to be clicked.
+                */
                 const card = (
-                  <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-navy-100 bg-white px-8 py-10 text-center shadow-soft transition-shadow hover:shadow-lift">
+                  <div className="group/card relative isolate flex h-full flex-col items-center justify-center overflow-hidden rounded-3xl border border-navy-100 bg-white px-8 py-10 text-center shadow-soft transition-all duration-500 ease-out hover:border-navy-800 hover:shadow-lift motion-safe:hover:-translate-y-1 dark:border-navy-700 dark:bg-navy-900">
+                    {/* Inverted surface, wiped in from the bottom on hover. */}
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-gradient-to-br from-navy-900 to-navy-800 transition-transform duration-500 ease-out group-hover/card:scale-y-100 dark:scale-y-100"
+                    />
+
                     {s.role ? (
-                      <span className="mb-5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-brand-600">
+                      <span className="mb-5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-brand-600 transition-colors duration-500 group-hover/card:text-brand-300 dark:text-brand-300">
                         {s.role}
                       </span>
                     ) : null}
 
                     {s.logo ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={s.logo}
-                        alt={s.name}
-                        className="h-14 w-auto object-contain"
-                      />
+                      <span className="relative block h-14">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={s.logo}
+                          alt={s.name}
+                          className="h-14 w-auto object-contain transition-opacity duration-500 group-hover/card:opacity-0 dark:opacity-0"
+                        />
+                        {s.logoDark ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={s.logoDark}
+                            alt=""
+                            aria-hidden
+                            className="absolute inset-0 h-14 w-auto object-contain opacity-0 transition-opacity duration-500 group-hover/card:opacity-100 dark:opacity-100"
+                          />
+                        ) : null}
+                      </span>
                     ) : (
-                      <span className="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-[1.75rem]">
+                      <span className="text-2xl font-extrabold tracking-tight text-navy-900 transition-colors duration-500 group-hover/card:text-white sm:text-[1.75rem] dark:text-white">
                         {s.name}
                       </span>
                     )}
 
                     {s.contribution ? (
-                      <span className="mt-3 text-sm text-navy-500">
+                      <span className="mt-3 text-sm text-navy-500 transition-colors duration-500 group-hover/card:text-navy-200 dark:text-navy-200">
                         {s.contribution}
                       </span>
                     ) : null}

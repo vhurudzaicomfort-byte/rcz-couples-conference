@@ -6,6 +6,12 @@ import type { Metadata, Viewport } from "next";
 // package makes builds deterministic and removes a third-party request from
 // every page load.
 import "@fontsource-variable/montserrat";
+// The brand lockup: a high-contrast serif for COUPLES and a brush script for
+// "Conference". Self-hosted for the same reason as Montserrat — next/font/google
+// cannot reach Google's servers from the build.
+import "@fontsource/playfair-display/700.css";
+import "@fontsource/playfair-display/900.css";
+import "@fontsource/kaushan-script/400.css";
 import "./globals.css";
 
 const montserrat = { variable: "font-montserrat" };
