@@ -570,7 +570,19 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     label: "Bank transfer",
     description:
       "Transfer the amount to the conference account, then attach your bank confirmation.",
-    details: [],
+    /*
+      Transcribed from the official banking slip supplied by the conference
+      team. The account name is held by the bank as "RCZ NATIONAL COUPLES" —
+      it reads RCZ, not RCI, and is deliberately left exactly as the bank has
+      it, because a transfer to a name that does not match the account can be
+      rejected or delayed.
+    */
+    details: [
+      { label: "Bank", value: "ZB Bank" },
+      { label: "Account name", value: "RCZ NATIONAL COUPLES" },
+      { label: "Branch", value: "Masvingo" },
+      { label: "Account number", value: "4564 788246 405" },
+    ],
   },
   {
     value: "ecocash",
@@ -580,6 +592,13 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     details: [],
   },
 ];
+
+/**
+ * Stated on the church's official banking slip. Shown at the moment of
+ * payment rather than only in the terms page — someone about to transfer
+ * $200 should not have to go looking for it.
+ */
+export const PAYMENT_NOTE = "All payments are non-refundable.";
 
 /** True once real payment destinations have been configured. */
 export const PAYMENT_DETAILS_CONFIRMED = PAYMENT_METHODS.some(

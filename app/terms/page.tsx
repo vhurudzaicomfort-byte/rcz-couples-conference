@@ -16,7 +16,7 @@ const sections = [
   },
   {
     h: "3. Cancellation and refunds",
-    p: "Cancellations made more than 60 days before the conference are eligible for a refund less the non-refundable deposit. Cancellations within 60 days are non-refundable but may, at the organisers' discretion, be transferred to another couple.",
+    p: "All payments towards the conference are non-refundable. A registration may, at the organisers' discretion, be transferred to another couple. If your circumstances change, please contact the conference team as early as possible.",
   },
   {
     h: "4. Code of conduct",

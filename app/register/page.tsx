@@ -30,6 +30,7 @@ import {
   TRANSPORT_OPTIONS,
   PAYMENT_METHODS,
   PAYMENT_DETAILS_CONFIRMED,
+  PAYMENT_NOTE,
   TREASURER_COUPLE,
   TREASURER_COUPLE_LABEL,
   SECRETARY_COUPLE,
@@ -1161,6 +1162,10 @@ function PaymentDestination({ method }: { method: string }) {
           </div>
         ))}
       </dl>
+
+      <p className="mt-3 border-t border-navy-100 pt-3 text-xs font-semibold text-navy-500">
+        {PAYMENT_NOTE}
+      </p>
     </div>
   );
 }
