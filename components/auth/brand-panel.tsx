@@ -32,7 +32,16 @@ export function BrandPanel() {
         <div className="mt-8 flex flex-col gap-3">
           <Feature icon={CalendarDays} text={CONFERENCE.dateLabel} />
           <Feature icon={MapPin} text={`${CONFERENCE.venue}, ${CONFERENCE.venueRegion}`} />
-          <Feature icon={ShieldCheck} text="Secure payments · Bank-grade encryption" />
+          {/*
+            This said "Secure payments · Bank-grade encryption", which claimed
+            card processing the site does not do. Payment is by bank transfer
+            or EcoCash, with a proof of payment uploaded here and checked by
+            the Treasurer Couple — so that is what it says.
+          */}
+          <Feature
+            icon={ShieldCheck}
+            text="Bank transfer or EcoCash · Proof checked by the Treasurer"
+          />
         </div>
       </div>
 

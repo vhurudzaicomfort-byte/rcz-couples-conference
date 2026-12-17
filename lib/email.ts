@@ -2,7 +2,12 @@ import "server-only";
 
 import nodemailer, { type Transporter } from "nodemailer";
 import { query } from "./db/client";
-import { CONFERENCE, TREASURER_COUPLE_LABEL } from "./conference";
+import {
+  CONFERENCE,
+  TREASURER_COUPLE_LABEL,
+  PAYMENT_METHODS,
+  PAYMENT_NOTE,
+} from "./conference";
 
 /**
  * Outbound notifications.
@@ -22,7 +27,9 @@ export type EmailTemplate =
   | "treasurer-new-pop"
   | "payment-verified"
   | "payment-rejected"
-  | "room-allocated";
+  | "room-allocated"
+  | "balance-reminder"
+  | "joining-instructions";
 
 type QueueInput = {
   to: string;
@@ -62,40 +69,109 @@ export function isEmailConfigured(): boolean {
    Templates
    ============================================================ */
 
+/**
+ * The site's own palette. These were a maroon and cream that appear nowhere
+ * on the site; mail that looks like a different organisation is mail people
+ * hesitate over, and these messages carry payment instructions.
+ */
 const BRAND = {
-  ink: "#1a1a2e",
-  accent: "#8b1e3f",
-  soft: "#f7f4ef",
+  ink: "#142943", // navy-900
+  deep: "#0c1930", // navy-950
+  accent: "#129ac9", // brand-600
+  accentSoft: "#eef9fe", // brand-50
+  soft: "#eff3f9", // navy-50
+  muted: "#47648f", // navy-500
+  line: "#dbe4f0", // navy-100
 };
 
-function shell(title: string, body: string): string {
-  return `<!doctype html><html><body style="margin:0;padding:0;background:${BRAND.soft};font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND.ink}">
+const SITE_URL = "https://rci-couplesconference2027.com";
+
+/**
+ * Email HTML is not web HTML. Tables, inline styles and no shorthand that
+ * Outlook will drop — the layout is built the way it is because the clients
+ * that matter here (Gmail on Android, Outlook on desktop) still require it.
+ */
+function shell(title: string, body: string, preheader?: string): string {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title></head>
+<body style="margin:0;padding:0;background:${BRAND.soft};font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND.ink}">
+${
+  // The preview line in the inbox. Without it clients lift the first words of
+  // the body, which is usually "Dear ..." and tells the reader nothing.
+  preheader
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${preheader}</div>`
+    : ""
+}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.soft};padding:32px 16px">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 18px rgba(26,26,46,.08)">
-<tr><td style="background:${BRAND.ink};padding:26px 30px">
-<div style="color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75">${CONFERENCE.host}</div>
-<div style="color:#fff;font-size:20px;font-weight:600;margin-top:6px">${title}</div>
-<div style="color:#fff;opacity:.72;font-size:13px;margin-top:6px">${CONFERENCE.theme} &middot; ${CONFERENCE.dateLabel}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid ${BRAND.line}">
+
+<tr><td style="background:${BRAND.deep};padding:28px 32px">
+<div style="color:#ffffff;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7">${CONFERENCE.host}</div>
+<div style="color:#ffffff;font-size:23px;font-weight:700;margin-top:10px;line-height:1.25">${title}</div>
+<div style="color:${BRAND.accent};font-size:13px;font-weight:600;margin-top:10px">${CONFERENCE.theme}</div>
 </td></tr>
-<tr><td style="padding:30px">${body}</td></tr>
-<tr><td style="padding:18px 30px 26px;border-top:1px solid #eee;font-size:12px;color:#7a7a8c">
+
+<tr><td style="height:4px;background:${BRAND.accent};font-size:0;line-height:0">&nbsp;</td></tr>
+
+<tr><td style="padding:32px">${body}</td></tr>
+
+<tr><td style="padding:22px 32px 28px;border-top:1px solid ${BRAND.line};font-size:12px;line-height:1.7;color:${BRAND.muted}">
+<strong style="color:${BRAND.ink}">${CONFERENCE.dateLabel}</strong><br>
 ${CONFERENCE.venue}, ${CONFERENCE.venueRegion}<br>
+<a href="${SITE_URL}" style="color:${BRAND.accent};text-decoration:none">rci-couplesconference2027.com</a>
+<div style="margin-top:14px;color:${BRAND.muted};opacity:.8">
+&copy; ${CONFERENCE.year} ${CONFERENCE.host}. Thy Will Be Done.<br>
 This is an automated message from the conference registration system.
+</div>
 </td></tr>
+
 </table></td></tr></table></body></html>`;
+}
+
+/** A primary action, drawn as a button that survives Outlook. */
+function button(href: string, label: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 20px"><tr>
+<td style="background:${BRAND.accent};border-radius:10px">
+<a href="${href}" style="display:inline-block;padding:13px 26px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none">${label}</a>
+</td></tr></table>`;
 }
 
 const p = (t: string) =>
   `<p style="margin:0 0 14px;font-size:15px;line-height:1.6">${t}</p>`;
 
 function refBlock(ref: string): string {
-  return `<div style="background:${BRAND.soft};border-radius:10px;padding:16px;margin:0 0 18px;text-align:center">
-<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a7a8c">Your reference</div>
-<div style="font-size:22px;font-weight:700;letter-spacing:.06em;margin-top:4px">${ref}</div></div>`;
+  return `<div style="background:${BRAND.accentSoft};border:1px solid ${BRAND.line};border-radius:12px;padding:18px;margin:0 0 22px;text-align:center">
+<div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${BRAND.muted}">Your reference</div>
+<div style="font-size:24px;font-weight:700;letter-spacing:.06em;margin-top:6px;color:${BRAND.ink}">${ref}</div></div>`;
 }
 
-function render(
+/** Label/value rows — used for banking details and room allocation. */
+function detailRows(rows: { label: string; value: string }[]): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border:1px solid ${BRAND.line};border-radius:12px;overflow:hidden">
+${rows
+  .map(
+    (r, i) =>
+      `<tr${i % 2 ? ` style="background:${BRAND.soft}"` : ""}>
+<td style="padding:11px 16px;font-size:13px;color:${BRAND.muted}">${r.label}</td>
+<td style="padding:11px 16px;font-size:14px;font-weight:700;color:${BRAND.ink};text-align:right">${r.value}</td></tr>`,
+  )
+  .join("")}
+</table>`;
+}
+
+
+/** The bank destination, so a couple paying a balance need not hunt for it. */
+function bankingBlock(): string {
+  const bank = PAYMENT_METHODS.find((m) => m.value === "bank-transfer");
+  if (!bank || bank.details.length === 0) return "";
+  return (
+    `<p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${BRAND.muted}">Where to pay</p>` +
+    detailRows(bank.details.map((d) => ({ label: d.label, value: d.value }))) +
+    `<p style="margin:-10px 0 20px;font-size:12px;color:${BRAND.muted}">${PAYMENT_NOTE}</p>`
+  );
+}
+
+export function render(
   template: EmailTemplate,
   d: Record<string, unknown>,
 ): { html: string; text: string } {
@@ -114,7 +190,10 @@ function render(
               `<strong>Status: awaiting verification.</strong> You will receive another email the moment your payment is confirmed. Your tickets are issued once the full fee of USD $${d.totalUSD} is settled.`,
             ) +
             p(`Amount submitted: <strong>USD $${d.amountUSD}</strong>`) +
-            p("We look forward to welcoming you."),
+            bankingBlock() +
+            p("We look forward to welcoming you.") +
+            button(`${SITE_URL}/login`, "Open my portal"),
+          `Reference ${ref} — awaiting verification`,
         ),
         text: `Dear ${d.s1Name} and ${d.s2Name},\n\nYour registration is in. Reference: ${ref}.\nAmount submitted: USD $${d.amountUSD} of USD $${d.totalUSD}.\nStatus: awaiting verification by ${TREASURER_COUPLE_LABEL}.\n\nYou will be emailed when your payment is confirmed.`,
       };
@@ -170,6 +249,50 @@ function render(
             p("Sign in to your portal to upload a new proof of payment."),
         ),
         text: `We could not verify the proof of payment for ${ref}. Reason: ${d.reason}. Please sign in and upload a replacement.`,
+      };
+
+
+    case "balance-reminder":
+      return {
+        html: shell(
+          "Your balance is still outstanding",
+          refBlock(ref) +
+            p(`Dear ${d.s1Name} and ${d.s2Name},`) +
+            p(
+              `Thank you for your deposit. A balance of <strong>USD $${d.balanceUSD}</strong> remains on your registration, and your tickets are issued once the full fee of USD $${d.totalUSD} is settled.`,
+            ) +
+            bankingBlock() +
+            p(
+              "Once you have paid, sign in and upload your proof of payment — the Treasurer Couple will verify it and your tickets will appear in your portal.",
+            ) +
+            button(`${SITE_URL}/login`, "Upload proof of payment"),
+          `USD $${d.balanceUSD} remains on ${ref}`,
+        ),
+        text: `Dear ${d.s1Name} and ${d.s2Name},\n\nA balance of USD $${d.balanceUSD} remains on registration ${ref} (total USD $${d.totalUSD}). Tickets are issued once the full fee is settled.\n\n${PAYMENT_NOTE}\n\nUpload your proof of payment at ${SITE_URL}/login`,
+      };
+
+    case "joining-instructions":
+      return {
+        html: shell(
+          "Your conference joining details",
+          refBlock(ref) +
+            p(`Dear ${d.s1Name} and ${d.s2Name},`) +
+            p(
+              `We are looking forward to welcoming you to ${CONFERENCE.venue}. Here are the details you will need.`,
+            ) +
+            detailRows([
+              { label: "Dates", value: CONFERENCE.dateLabel },
+              { label: "Venue", value: CONFERENCE.venue },
+              { label: "Where", value: CONFERENCE.venueRegion },
+              ...(d.venue && d.roomNumber
+                ? [{ label: "Your room", value: `${d.venue} &middot; ${d.roomNumber}` }]
+                : []),
+            ]) +
+            p("Your tickets and full schedule are in your portal.") +
+            button(`${SITE_URL}/dashboard`, "Open my portal"),
+          `${CONFERENCE.dateLabel} at ${CONFERENCE.venue}`,
+        ),
+        text: `Dear ${d.s1Name} and ${d.s2Name},\n\nJoining details for ${ref}:\n${CONFERENCE.dateLabel}\n${CONFERENCE.venue}, ${CONFERENCE.venueRegion}\n\nYour tickets and schedule are at ${SITE_URL}/dashboard`,
       };
 
     case "room-allocated":
