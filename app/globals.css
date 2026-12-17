@@ -257,6 +257,16 @@ body {
   -webkit-backdrop-filter: saturate(180%) blur(14px);
 }
 
+/*
+  The glass bar hardcoded `white`, which is a literal and so untouched by the
+  ramp inversion: in dark mode the navigation stayed near-white while its
+  links inverted to light, leaving light text on a light bar. It follows the
+  theme now. Sections that opt out of inversion keep the white glass.
+*/
+.dark .glass:not(.theme-fixed *) {
+  background: color-mix(in oklab, var(--color-navy-50) 82%, transparent);
+}
+
 .glass-navy {
   background: color-mix(in oklab, var(--color-navy-950) 55%, transparent);
   backdrop-filter: saturate(160%) blur(16px);
