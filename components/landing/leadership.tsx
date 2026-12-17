@@ -118,8 +118,11 @@ export function Leadership() {
                               recognise their own congregation before they
                               recognise a name, so it earns its line. */}
                           {l.congregation ? (
+                            /* The word is appended here rather than stored in
+                               the data, so the names stay clean for reuse
+                               elsewhere and no entry can be missed. */
                             <p className="mt-0.5 truncate text-xs font-semibold text-navy-400">
-                              {l.congregation}
+                              {l.congregation} Congregation
                             </p>
                           ) : null}
                         </>
