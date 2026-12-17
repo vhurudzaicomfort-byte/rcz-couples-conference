@@ -635,6 +635,14 @@ export type Leader = {
  */
 export const LEADERSHIP: Leader[] = [
   {
+    name: "Rev Jimmy & Dr Sithembiso Mandima-Jiri",
+    role: "Chair Couple",
+    /* Describes the office rather than the people: nothing here claims
+       anything about them that the church has not stated. */
+    blurb:
+      "Lead the conference committee and carry oversight of the gathering, from the programme to the welcome couples receive.",
+  },
+  {
     name: "Mr Rex & Mrs Yvonne Garatidye",
     role: "Treasurer Couple",
     blurb:
