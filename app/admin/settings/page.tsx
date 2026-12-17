@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Save, Check, AlertTriangle } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
+import { ChangePassword } from "@/components/admin/change-password";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,10 @@ export default function AdminSettingsPage() {
           </Button>
         }
       />
+
+      <div className="mb-6">
+        <ChangePassword />
+      </div>
 
       {!PAYMENT_DETAILS_CONFIRMED && (
         <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-orange-200 bg-orange-50/70 p-4 text-sm text-navy-700">
