@@ -36,6 +36,30 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 # ---------------------------------------------------------------
+say "Checking what is already running on this server"
+# ---------------------------------------------------------------
+# This box may not be idle. Report what is here before changing anything,
+# and stop if PostgreSQL is already serving another application.
+echo "--- listening sockets ---"
+ss -ltnp 2>/dev/null | awk 'NR==1 || $4 !~ /127\.0\.0\.1|::1/' | head -20 || true
+echo "--- memory / disk ---"
+free -h | head -2 || true
+df -h / | tail -1 || true
+
+if systemctl is-active --quiet postgresql 2>/dev/null; then
+  warn "PostgreSQL is ALREADY RUNNING on this server."
+  warn "This script would add a database to it, not replace it — but check"
+  warn "that nothing else depends on its configuration first."
+  read -r -p "Continue? [y/N] " ok </dev/tty || ok=n
+  [[ "$ok" =~ ^[Yy]$ ]] || { echo "Stopped. Nothing was changed."; exit 0; }
+fi
+
+if ss -ltn 2>/dev/null | grep -qE ':(80|443)\s'; then
+  warn "Something is serving HTTP(S) on this box — it is NOT idle."
+  warn "This script does not touch ports 80/443 and leaves ufw as it found it."
+fi
+
+# ---------------------------------------------------------------
 say "Installing PostgreSQL ${PGVER}"
 # ---------------------------------------------------------------
 export DEBIAN_FRONTEND=noninteractive
@@ -165,9 +189,19 @@ fi
 # ---------------------------------------------------------------
 say "Firewall and brute-force protection"
 # ---------------------------------------------------------------
-ufw allow 22/tcp    >/dev/null
-ufw allow 5432/tcp  >/dev/null
-ufw --force enable  >/dev/null
+# Add rules; never replace an existing ruleset. This server may be running
+# something else, and enabling a default-deny firewall with only these two
+# ports open would cut it off. If ufw is already active we only add 5432;
+# if it is inactive we leave it inactive rather than switching it on and
+# silently blocking a service nobody told us about.
+ufw allow 22/tcp   >/dev/null 2>&1 || true
+ufw allow 5432/tcp >/dev/null 2>&1 || true
+if ufw status 2>/dev/null | head -1 | grep -qi "Status: active"; then
+  echo "ufw already active — added 5432, left the rest of the ruleset alone"
+else
+  warn "ufw is inactive and was left that way. Nothing else was changed."
+  warn "To enable it later:  sudo ufw allow 22/tcp && sudo ufw allow 5432/tcp && sudo ufw enable"
+fi
 
 cat > /etc/fail2ban/jail.d/postgresql.conf <<'JAIL'
 [postgresql]
