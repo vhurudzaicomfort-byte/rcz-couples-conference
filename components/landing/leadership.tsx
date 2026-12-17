@@ -43,15 +43,42 @@ export function Leadership() {
                         mark instead of initials — "TB" read as somebody's
                         actual initials, which is worse than no mark at all. */}
                     {l.photo ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={l.photo}
-                        alt={l.name}
-                        width={56}
-                        height={56}
-                        loading="lazy"
-                        className="size-14 shrink-0 rounded-2xl object-cover"
-                      />
+                      /*
+                        Hovering lifts a larger copy of the portrait above the
+                        card. The thumbnail is 56px, which is enough to
+                        recognise a couple you know and not enough to see one
+                        you don't.
+
+                        The large copy is rendered at all times and revealed
+                        with opacity rather than mounted on hover, so it never
+                        arrives half-loaded, and it is pointer-events-none so
+                        it cannot swallow the hover that summoned it.
+                      */
+                      <span className="group/photo relative shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={l.photo}
+                          alt={l.name}
+                          width={56}
+                          height={56}
+                          loading="lazy"
+                          className="size-14 rounded-2xl object-cover ring-1 ring-navy-900/10 transition-transform duration-300 motion-safe:group-hover/photo:scale-105"
+                        />
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute -top-2 left-0 z-20 origin-top-left scale-75 opacity-0 transition-all duration-300 ease-out group-hover/photo:scale-100 group-hover/photo:opacity-100"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={l.photo}
+                            alt=""
+                            width={224}
+                            height={224}
+                            loading="lazy"
+                            className="size-56 max-w-none rounded-2xl object-cover shadow-lift ring-1 ring-navy-900/10"
+                          />
+                        </span>
+                      </span>
                     ) : (
                       <span
                         className={

@@ -718,6 +718,7 @@ export const LEADERSHIP: Leader[] = [
     name: "Tendai & Unesu Bingudza",
     role: "Committee Member",
     congregation: "Pretoria",
+    photo: "/images/leadership/bingudza.jpg",
     blurb: "Serve on the conference organising committee.",
   },
 ];
