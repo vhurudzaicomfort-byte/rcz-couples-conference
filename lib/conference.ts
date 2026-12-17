@@ -715,7 +715,7 @@ export const LEADERSHIP: Leader[] = [
     blurb: "Serve on the conference organising committee.",
   },
   {
-    name: "Tendai & Unesu Bingudza",
+    name: "Mr Unesu & Mrs Tendai Jane Bingudza",
     role: "Committee Member",
     congregation: "Pretoria",
     photo: "/images/leadership/bingudza.jpg",
