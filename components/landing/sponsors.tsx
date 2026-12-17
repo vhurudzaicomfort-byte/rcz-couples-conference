@@ -62,48 +62,55 @@ export function Sponsors() {
                   like it is trying to be clicked.
                 */
                 const card = (
-                  <div className="group/card relative isolate flex h-full flex-col items-center justify-center overflow-hidden rounded-3xl border border-navy-100 bg-white px-8 py-10 text-center shadow-soft transition-all duration-500 ease-out hover:border-navy-800 hover:shadow-lift motion-safe:hover:-translate-y-1 dark:border-navy-700 dark:bg-navy-900">
-                    {/* Inverted surface, wiped in from the bottom on hover. */}
+                  <div className="group/card relative isolate h-full overflow-hidden rounded-3xl border border-navy-100 bg-white text-center shadow-soft transition-all duration-500 ease-out hover:border-navy-800 hover:shadow-lift motion-safe:hover:-translate-y-1 dark:border-navy-700 dark:bg-navy-900">
+                    {/*
+                      Inverted surface, wiped up from the bottom on hover.
+                      It sits at z-0 above the card's own white background —
+                      a negative z-index would paint it behind that background
+                      and it would never be seen.
+                    */}
                     <span
                       aria-hidden
-                      className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-gradient-to-br from-navy-900 to-navy-800 transition-transform duration-500 ease-out group-hover/card:scale-y-100 dark:scale-y-100"
+                      className="absolute inset-0 z-0 origin-bottom scale-y-0 bg-gradient-to-br from-navy-900 to-navy-800 transition-transform duration-500 ease-out group-hover/card:scale-y-100 dark:scale-y-100"
                     />
 
-                    {s.role ? (
-                      <span className="mb-5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-brand-600 transition-colors duration-500 group-hover/card:text-brand-300 dark:text-brand-300">
-                        {s.role}
-                      </span>
-                    ) : null}
+                    <div className="relative z-10 flex h-full flex-col items-center justify-center px-8 py-10">
+                      {s.role ? (
+                        <span className="mb-5 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-brand-600 transition-colors duration-500 group-hover/card:text-brand-300 dark:text-brand-300">
+                          {s.role}
+                        </span>
+                      ) : null}
 
-                    {s.logo ? (
-                      <span className="relative block h-14">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={s.logo}
-                          alt={s.name}
-                          className="h-14 w-auto object-contain transition-opacity duration-500 group-hover/card:opacity-0 dark:opacity-0"
-                        />
-                        {s.logoDark ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
+                      {s.logo ? (
+                        <span className="relative block h-14">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={s.logoDark}
-                            alt=""
-                            aria-hidden
-                            className="absolute inset-0 h-14 w-auto object-contain opacity-0 transition-opacity duration-500 group-hover/card:opacity-100 dark:opacity-100"
+                            src={s.logo}
+                            alt={s.name}
+                            className="h-14 w-auto object-contain transition-opacity duration-500 group-hover/card:opacity-0 dark:opacity-0"
                           />
-                        ) : null}
-                      </span>
-                    ) : (
-                      <span className="text-2xl font-extrabold tracking-tight text-navy-900 transition-colors duration-500 group-hover/card:text-white sm:text-[1.75rem] dark:text-white">
-                        {s.name}
-                      </span>
-                    )}
+                          {s.logoDark ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={s.logoDark}
+                              alt=""
+                              aria-hidden
+                              className="absolute inset-0 h-14 w-auto object-contain opacity-0 transition-opacity duration-500 group-hover/card:opacity-100 dark:opacity-100"
+                            />
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span className="text-2xl font-extrabold tracking-tight text-navy-900 transition-colors duration-500 group-hover/card:text-white sm:text-[1.75rem] dark:text-white">
+                          {s.name}
+                        </span>
+                      )}
 
-                    {s.contribution ? (
-                      <span className="mt-3 text-sm text-navy-500 transition-colors duration-500 group-hover/card:text-navy-200 dark:text-navy-200">
-                        {s.contribution}
-                      </span>
-                    ) : null}
+                      {s.contribution ? (
+                        <span className="mt-3 text-sm text-navy-500 transition-colors duration-500 group-hover/card:text-navy-200 dark:text-navy-200">
+                          {s.contribution}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                 );
 
