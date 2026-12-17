@@ -105,10 +105,24 @@ ${
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid ${BRAND.line}">
 
-<tr><td style="background:${BRAND.deep};padding:28px 32px">
-<div style="color:#ffffff;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7">${CONFERENCE.host}</div>
-<div style="color:#ffffff;font-size:23px;font-weight:700;margin-top:10px;line-height:1.25">${title}</div>
-<div style="color:${BRAND.accent};font-size:13px;font-weight:600;margin-top:10px">${CONFERENCE.theme}</div>
+<tr><td bgcolor="${BRAND.deep}" align="center" style="background:${BRAND.deep};padding:26px 32px 22px">
+${
+  /*
+    The lockup, as a PNG with the header navy baked in rather than a
+    transparent SVG: Outlook does not render SVG at all, and a transparent
+    white wordmark disappears in any client that falls back to a white
+    backdrop. The alt text carries the full name because most clients block
+    images until the reader allows them.
+  */ ""
+}
+<img src="${SITE_URL}/images/email/logo.png"
+     width="278" alt="${CONFERENCE.host} — Annual Couples Conference ${CONFERENCE.edition}"
+     style="display:block;width:278px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none">
+</td></tr>
+
+<tr><td bgcolor="${BRAND.deep}" style="background:${BRAND.deep};padding:0 32px 26px">
+<div style="color:#ffffff;font-size:22px;font-weight:700;line-height:1.3">${title}</div>
+<div style="color:${BRAND.accent};font-size:13px;font-weight:600;margin-top:8px">${CONFERENCE.theme}</div>
 </td></tr>
 
 <tr><td style="height:4px;background:${BRAND.accent};font-size:0;line-height:0">&nbsp;</td></tr>
