@@ -670,9 +670,32 @@ export const LEADERSHIP: Leader[] = [
       "Receive and verify every proof of payment before a registration is confirmed, and keep the conference accounts.",
   },
   {
+    name: "Mr & Mrs Jecheche",
+    role: "Vice Chair Couple",
+    blurb:
+      "Support the Chair Couple in leading the committee and stand in where needed.",
+  },
+  {
     name: "Mr & Mrs Mutswakatira",
     role: "Secretary Couple",
     blurb:
       "Keep the registration records and conference correspondence, and answer enquiries from congregations.",
+  },
+  {
+    /* Titles are set down exactly as the conference team supplied them. */
+    name: "Mrs & Mrs Manyuchi",
+    role: "Organising Secretary Couple",
+    blurb:
+      "Coordinate the practical arrangements — venue, programme logistics and the running order of the weekend.",
+  },
+  {
+    name: "Mrs & Mrs Zivambiso",
+    role: "Committee Member",
+    blurb: "Serve on the conference organising committee.",
+  },
+  {
+    name: "Tendai & Unesu Bingudza",
+    role: "Committee Member",
+    blurb: "Serve on the conference organising committee.",
   },
 ];
