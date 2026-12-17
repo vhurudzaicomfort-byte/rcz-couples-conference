@@ -1,7 +1,7 @@
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { ContactLinks } from "@/components/site/contact-links";
-import { CONFERENCE } from "@/lib/conference";
+import { CONFERENCE, SECRETARY_COUPLE } from "@/lib/conference";
 
 export const metadata = { title: "Terms & Conditions" };
 
@@ -65,7 +65,7 @@ export default function TermsPage() {
                 For any questions about these terms, get in touch with our team &mdash;
                 tap to call or message on WhatsApp.
               </p>
-              <ContactLinks className="mt-4" />
+              <ContactLinks contacts={SECRETARY_COUPLE} className="mt-4" />
             </section>
           </div>
         </div>

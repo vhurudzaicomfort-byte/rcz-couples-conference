@@ -26,6 +26,10 @@ export function ContactLinks({
 }) {
   const dark = tone === "dark";
 
+  // Render nothing at all rather than an empty list, so a caller that
+  // passes no contacts does not leave a stray heading on the page.
+  if (contacts.length === 0) return null;
+
   return (
     <ul className={cn("space-y-3", className)}>
       {contacts.map((c) => (

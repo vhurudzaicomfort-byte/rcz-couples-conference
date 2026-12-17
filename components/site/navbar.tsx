@@ -67,7 +67,9 @@ export function Navbar({
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
+                  // whitespace-nowrap keeps multi-word items such as
+                  // "How it works" on a single line.
+                  "rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
                   dark
                     ? active
                       ? "bg-white/15 text-white"

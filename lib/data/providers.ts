@@ -177,9 +177,9 @@ export type ProviderMessage = {
 };
 
 export const PROVIDER_MESSAGES: ProviderMessage[] = [
-  { id: "MSG-1", from: "Unesu N. Bingudza", role: "Conference Administrator", sentAt: "2027-06-18 09:12", body: "Good morning. The confirmed rooming list for the conference block is attached to WO-1041. Please check the room numbers against your own system and confirm.", fromProvider: false },
+  { id: "MSG-1", from: "Conference Office", role: "Conference Administrator", sentAt: "2027-06-18 09:12", body: "Good morning. The confirmed rooming list for the conference block is attached to WO-1041. Please check the room numbers against your own system and confirm.", fromProvider: false },
   { id: "MSG-2", from: "Clevers Lakeside Resort", role: "Accommodation partner", sentAt: "2027-06-18 11:40", body: "Received, thank you. We have matched all but two allocations — rooms 114 and 118 are being serviced that week. We will propose alternatives today.", fromProvider: true },
-  { id: "MSG-3", from: "Unesu N. Bingudza", role: "Conference Administrator", sentAt: "2027-06-18 14:02", body: "Understood. Please keep the two couples on the same floor if you can — they are travelling together from Bulawayo.", fromProvider: false },
+  { id: "MSG-3", from: "Conference Office", role: "Conference Administrator", sentAt: "2027-06-18 14:02", body: "Understood. Please keep the two couples on the same floor if you can — they are travelling together from Bulawayo.", fromProvider: false },
   { id: "MSG-4", from: "Clevers Lakeside Resort", role: "Accommodation partner", sentAt: "2027-06-19 08:05", body: "Done — both moved to 121 and 122, same floor, lake side. Updated confirmation uploaded to the work order.", fromProvider: true },
   { id: "MSG-5", from: "Mr Rex Garatidye", role: "Treasurer", sentAt: "2027-06-30 16:20", body: "Invoice CLR/2027/10 has been queried. Our record shows hall hire was included in the agreed room-block rate. Please confirm or withdraw that line.", fromProvider: false },
 ];

@@ -264,19 +264,23 @@ export function Hero() {
         className="relative border-t border-white/10 bg-navy-950/40 backdrop-blur-md short:hidden"
       >
         <div className="container-page flex h-14 items-center justify-between gap-6 text-xs">
-          <p className="hidden items-center gap-2 font-medium text-navy-300 sm:flex">
-            <Phone className="size-3.5 text-brand-300" />
-            Enquiries
-            {CONTACTS.map((c) => (
-              <a
-                key={c.tel}
-                href={`tel:${c.tel}`}
-                className="font-semibold text-white transition-colors hover:text-brand-300"
-              >
-                {c.display}
-              </a>
-            ))}
-          </p>
+          {/* Hidden entirely when no enquiry number is published — a bare
+              "Enquiries" label with nothing after it reads as broken. */}
+          {CONTACTS.length > 0 && (
+            <p className="hidden items-center gap-2 font-medium text-navy-300 sm:flex">
+              <Phone className="size-3.5 text-brand-300" />
+              Enquiries
+              {CONTACTS.map((c) => (
+                <a
+                  key={c.tel}
+                  href={`tel:${c.tel}`}
+                  className="font-semibold text-white transition-colors hover:text-brand-300"
+                >
+                  {c.display}
+                </a>
+              ))}
+            </p>
+          )}
           <nav
             aria-label="Secondary"
             className="flex items-center gap-5 font-medium text-navy-300"

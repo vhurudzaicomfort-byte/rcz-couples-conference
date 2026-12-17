@@ -4,7 +4,7 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { ContactLinks } from "@/components/site/contact-links";
 import { buttonVariants } from "@/components/ui/button";
-import { FAQS } from "@/lib/conference";
+import { FAQS, SECRETARY_COUPLE } from "@/lib/conference";
 
 export const metadata = { title: "Help Centre" };
 
@@ -43,7 +43,7 @@ export default function HelpPage() {
               Contact our team for enquiries and registration support. Tap to call or
               message on WhatsApp.
             </p>
-            <ContactLinks className="mt-4" />
+            <ContactLinks contacts={SECRETARY_COUPLE} className="mt-4" />
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">

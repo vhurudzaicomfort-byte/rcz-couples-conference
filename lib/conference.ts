@@ -47,22 +47,43 @@ export type Contact = {
   wa?: string;
 };
 
-export const CONTACTS: Contact[] = [
-  {
-    name: "Unesu N. Bingudza",
-    role: "Enquiries & Registration",
-    display: "+27 71 367 3002",
-    tel: "+27713673002",
-    wa: "27713673002",
-  },
-  {
-    name: "Tendai J. Bingudza",
-    role: "Enquiries & Registration",
-    display: "+27 73 165 5338",
-    tel: "+27731655338",
-    wa: "27731655338",
-  },
+/**
+ * Official Reformed Church International social accounts.
+ *
+ * A link is published only when its `href` is set. An entry left empty is
+ * hidden rather than rendered as a dead "#" link, and a guessed URL is
+ * worse than none: sending a congregation to an account that is not the
+ * church's own is a real harm, so these are filled in only from addresses
+ * the church has confirmed.
+ */
+export type SocialLink = {
+  key: "facebook" | "instagram" | "youtube" | "tiktok" | "x";
+  label: string;
+  /** The full https:// URL of the official account. Empty = not published. */
+  href: string;
+};
+
+export const SOCIAL_LINKS: SocialLink[] = [
+  { key: "facebook", label: "Facebook", href: "" },
+  { key: "instagram", label: "Instagram", href: "" },
+  { key: "youtube", label: "YouTube", href: "" },
+  { key: "tiktok", label: "TikTok", href: "" },
+  { key: "x", label: "X", href: "" },
 ];
+
+/** Only the accounts that have actually been published. */
+export const PUBLISHED_SOCIAL_LINKS = SOCIAL_LINKS.filter((s) =>
+  s.href.trim().startsWith("https://"),
+);
+
+/**
+ * General enquiry contacts.
+ *
+ * Empty until a number is officially published. Everything that renders
+ * this list hides itself when it is empty rather than showing an empty
+ * "Enquiries" heading, so the site stays tidy with no contacts set.
+ */
+export const CONTACTS: Contact[] = [];
 
 /**
  * Mr Rex & Mrs Yvonne Garatidye serve as the Treasurer Couple — they
@@ -331,26 +352,32 @@ export const SPONSORS = [
 
 /**
  * Venue gallery. Images are stored locally (see scripts/fetch-photos.mjs).
- * `credit` is only set where the licence requires attribution — the Pexels
- * photos do not, the Wikimedia Commons one does.
+ *
+ * Every image here is Pexels-licensed, which is free for commercial use and
+ * requires no attribution, so no credit line is rendered. The `credit` field
+ * remains because it is a licence condition for any image that does require
+ * one: set it, and the credit appears automatically. Do not add an image
+ * that needs attribution without filling it in.
  */
-export const GALLERY: { src: string; alt: string; credit?: string }[] = [
-  {
-    src: "/images/gallery/couple-hands.webp",
-    alt: "Couple in traditional attire holding hands",
-  },
-  {
-    src: "/images/gallery/congregation.webp",
-    alt: "A couple seated among the congregation at a church service",
-  },
+export const GALLERY: {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+}[] = [
   {
     src: "/images/gallery/great-zimbabwe.webp",
-    alt: "The stone walls of the Great Zimbabwe hill complex at golden hour",
-    credit: "Great Zimbabwe photo by Andrew Moore, CC BY-SA 2.0, via Wikimedia Commons",
+    alt: "The stone walls of the Great Zimbabwe hill complex",
+    caption: "Great Zimbabwe",
+    // CC BY-SA 2.0 requires attribution. It is rendered on /credits rather
+    // than beneath the photo, which the licence permits.
+    credit:
+      "Great Zimbabwe photo by Andrew Moore, CC BY-SA 2.0, via Wikimedia Commons",
   },
   {
-    src: "/images/gallery/worship.webp",
-    alt: "A minister preaching from the pulpit during a service",
+    src: "/images/lodge.webp",
+    alt: "Lakeside lodge accommodation near Lake Mutirikwi",
+    caption: "Lakeside lodges",
   },
 ];
 
@@ -520,17 +547,5 @@ export const LEADERSHIP: Leader[] = [
     role: "Secretary Couple",
     blurb:
       "Keep the registration records and conference correspondence, and answer enquiries from congregations.",
-  },
-  {
-    name: "Unesu N. Bingudza",
-    role: "Enquiries & Registration",
-    blurb:
-      "First point of contact for couples registering, and for congregations booking as a group.",
-  },
-  {
-    name: "Tendai J. Bingudza",
-    role: "Enquiries & Registration",
-    blurb:
-      "Supports registration on the ground and at the conference desk.",
   },
 ];

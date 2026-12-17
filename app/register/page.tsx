@@ -412,14 +412,6 @@ export default function RegisterPage() {
 
           <div className="mt-4 rounded-2xl border border-navy-100 bg-navy-50/50 p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
-              Need help registering?
-            </p>
-            <p className="mt-1 text-sm text-navy-500">
-              Contact our team &mdash; tap to call or message on WhatsApp.
-            </p>
-            <ContactLinks className="mt-3" />
-
-            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
               Payment verification
             </p>
             <p className="mt-1 text-sm text-navy-500">

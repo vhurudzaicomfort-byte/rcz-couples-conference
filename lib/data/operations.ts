@@ -307,8 +307,6 @@ export const TEAM: TeamMember[] = [
   { name: "Mr Rex Garatidye", email: "rex.garatidye@example.org", role: "treasurer", status: "Active", lastActive: "Today" },
   { name: "Mrs Yvonne Garatidye", email: "yvonne.garatidye@example.org", role: "treasurer", status: "Active", lastActive: "Today" },
   { name: "Mr & Mrs Mutswakatira", email: "secretary@example.org", role: "secretary", status: "Active", lastActive: "Yesterday" },
-  { name: "Unesu N. Bingudza", email: "unesu.bingudza@example.org", role: "conference_admin", status: "Active", lastActive: "2 hours ago" },
-  { name: "Tendai J. Bingudza", email: "tendai.bingudza@example.org", role: "registration", status: "Active", lastActive: "3 days ago" },
   { name: "Chef Lloyd Manjoro", email: "catering@example.org", role: "catering", status: "Invited", lastActive: "—" },
 ];
 

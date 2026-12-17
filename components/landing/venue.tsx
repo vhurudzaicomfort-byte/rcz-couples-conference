@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { MapPin, Navigation, Sun, Thermometer, BedDouble } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section";
@@ -30,28 +31,34 @@ export function Venue() {
                 className="h-[300px] w-full border-0 sm:h-[360px]"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {GALLERY.map((g) => (
-                <div
+                <figure
                   key={g.src}
-                  className="relative aspect-square overflow-hidden rounded-xl border border-navy-100"
+                  className="relative aspect-4/3 overflow-hidden rounded-xl border border-navy-100"
                 >
                   <Image
                     src={g.src}
                     alt={g.alt}
                     fill
-                    sizes="(max-width: 640px) 50vw, 20vw"
+                    sizes="(max-width: 640px) 50vw, 26vw"
                     className="object-cover transition-transform duration-500 hover:scale-110"
                   />
-                </div>
+                  {g.caption && (
+                    <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-navy-950/80 to-transparent px-3 pb-2 pt-6 text-xs font-semibold text-white">
+                      {g.caption}
+                    </figcaption>
+                  )}
+                </figure>
               ))}
             </div>
-            {/* Attribution is a licence condition for any gallery image carrying a credit. */}
+            {/* Where a licence requires attribution it is given on /credits,
+                which the CC BY-SA terms permit, rather than under the photo. */}
             {GALLERY.some((g) => g.credit) && (
               <p className="mt-3 text-xs text-navy-400">
-                {GALLERY.filter((g) => g.credit)
-                  .map((g) => g.credit)
-                  .join(" · ")}
+                <Link href="/credits" className="hover:text-navy-600 hover:underline">
+                  Image credits
+                </Link>
               </p>
             )}
           </Reveal>

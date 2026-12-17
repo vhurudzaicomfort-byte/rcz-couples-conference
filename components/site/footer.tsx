@@ -6,6 +6,7 @@ import {
   NAV_LINKS,
   TREASURER_COUPLE,
   SECRETARY_COUPLE,
+  PUBLISHED_SOCIAL_LINKS,
 } from "@/lib/conference";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -35,11 +36,28 @@ function IconYouTube(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-const social = [
-  { icon: IconFacebook, label: "Facebook", href: "#" },
-  { icon: IconInstagram, label: "Instagram", href: "#" },
-  { icon: IconYouTube, label: "YouTube", href: "#" },
-];
+function IconTikTok(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 1 1 .77-5.06V9.69a5.67 5.67 0 0 0-.77-.05A5.68 5.68 0 1 0 15.54 15.4V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48Z" />
+    </svg>
+  );
+}
+function IconX(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M17.53 3h3.04l-6.64 7.59L21.75 21h-6.11l-4.79-6.26L5.37 21H2.32l7.1-8.12L2.25 3h6.27l4.33 5.72L17.53 3Zm-1.07 16.17h1.69L7.62 4.74H5.81l10.65 14.43Z" />
+    </svg>
+  );
+}
+
+const SOCIAL_ICONS = {
+  facebook: IconFacebook,
+  instagram: IconInstagram,
+  youtube: IconYouTube,
+  tiktok: IconTikTok,
+  x: IconX,
+} as const;
 
 export function Footer() {
   return (
@@ -59,18 +77,27 @@ export function Footer() {
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-navy-300">
               {CONFERENCE.tagline}
             </p>
-            <div className="mt-6 flex gap-2.5">
-              {social.map(({ icon: Icon, label, href }) => (
-                <Link
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="inline-flex size-10 items-center justify-center rounded-xl bg-white/5 text-navy-200 ring-1 ring-white/10 transition-colors hover:bg-brand-500 hover:text-white"
-                >
-                  <Icon className="size-4.5" width={18} height={18} />
-                </Link>
-              ))}
-            </div>
+            {/* Only accounts with a confirmed URL are shown, so there is
+                never an icon that leads nowhere. */}
+            {PUBLISHED_SOCIAL_LINKS.length > 0 && (
+              <div className="mt-6 flex gap-2.5">
+                {PUBLISHED_SOCIAL_LINKS.map(({ key, label, href }) => {
+                  const Icon = SOCIAL_ICONS[key];
+                  return (
+                    <a
+                      key={key}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${label} — Reformed Church International`}
+                      className="inline-flex size-10 items-center justify-center rounded-xl bg-white/5 text-navy-200 ring-1 ring-white/10 transition-colors hover:bg-brand-500 hover:text-white"
+                    >
+                      <Icon className="size-4.5" width={18} height={18} />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div>
@@ -97,11 +124,6 @@ export function Footer() {
               <MapPin className="mt-0.5 size-4 shrink-0 text-brand-300" />
               <span>{CONFERENCE.venue}, {CONFERENCE.venueRegion}</span>
             </p>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-navy-400">
-              Enquiries &amp; registration
-            </p>
-            <ContactLinks tone="dark" className="mt-2" />
-
             <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
               Treasurer couple
             </p>
