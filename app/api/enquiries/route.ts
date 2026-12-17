@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { readCoupleSession } from "@/lib/auth";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { isDatabaseConfigured, queryOne } from "@/lib/db/client";
 import { createEnquiry } from "@/lib/db/enquiries";
 import { queueEmail } from "@/lib/email";
 import { ENQUIRY_EMAIL, ENQUIRY_TOPICS } from "@/lib/conference";
@@ -74,7 +74,21 @@ export async function POST(request: Request) {
 
   // If they are signed in, attach the registration so staff see who is asking
   // without matching email addresses by eye.
+  //
+  // The session is a signed cookie with a 30-day life, so it can outlive the
+  // registration it names — a cancelled booking, or a record removed during
+  // setup. Trusting it blindly turns a stale cookie in somebody's browser
+  // into a foreign-key violation and a 500 on the public enquiry form, so
+  // the registration is confirmed to still exist before it is attached.
   const couple = await readCoupleSession().catch(() => null);
+  let registrationId: string | null = null;
+  if (couple?.sub) {
+    const stillThere = await queryOne<{ id: string }>(
+      "SELECT id FROM registration WHERE id = $1",
+      [couple.sub],
+    ).catch(() => null);
+    registrationId = stillThere?.id ?? null;
+  }
 
   const topic =
     ENQUIRY_TOPICS.find((t) => t.value === d.topic)?.value ?? "general";
@@ -86,7 +100,7 @@ export async function POST(request: Request) {
     topic,
     message: d.message,
     source: d.source,
-    registrationId: couple?.sub ?? null,
+    registrationId,
   });
 
   const topicLabel =
