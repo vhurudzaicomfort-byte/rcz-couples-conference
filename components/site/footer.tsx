@@ -61,7 +61,7 @@ const SOCIAL_ICONS = {
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-navy-950 text-navy-200">
+    <footer className="theme-fixed mt-24 bg-navy-950 text-navy-200">
       <div className="container-page py-16">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>

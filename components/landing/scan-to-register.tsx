@@ -51,7 +51,7 @@ export function ScanToRegister() {
   }
 
   return (
-    <section className="bg-navy-950 py-20 sm:py-24">
+    <section className="theme-fixed bg-navy-950 py-20 sm:py-24">
       <div className="container-page">
         <Reveal>
           <div className="mx-auto grid max-w-5xl items-center gap-10 rounded-3xl border border-white/10 bg-white/5 p-8 sm:p-12 lg:grid-cols-[auto_1fr] lg:gap-14">

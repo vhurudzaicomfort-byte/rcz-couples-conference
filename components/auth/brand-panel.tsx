@@ -5,7 +5,7 @@ import { CONFERENCE } from "@/lib/conference";
 
 export function BrandPanel() {
   return (
-    <div className="relative hidden overflow-hidden bg-navy-950 lg:flex lg:flex-col lg:justify-between lg:p-12">
+    <div className="theme-fixed relative hidden overflow-hidden bg-navy-950 lg:flex lg:flex-col lg:justify-between lg:p-12">
       <div aria-hidden className="absolute inset-0 bg-grid opacity-[0.12]" />
       <div aria-hidden className="absolute -left-24 top-1/3 size-96 rounded-full bg-brand-500/20 blur-3xl" />
       <div aria-hidden className="absolute -bottom-20 right-0 size-80 rounded-full bg-brand-700/20 blur-3xl" />

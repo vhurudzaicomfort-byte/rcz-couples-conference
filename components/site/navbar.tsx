@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { LogoLockup } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/site/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { NAV_LINKS } from "@/lib/conference";
 import { cn } from "@/lib/utils";
@@ -86,6 +87,7 @@ export function Navbar({
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          <ThemeToggle tone={dark ? "dark" : "light"} />
           <Link
             href="/login"
             className={buttonVariants({
@@ -101,6 +103,11 @@ export function Navbar({
             <ArrowRight className="size-4" />
           </Link>
         </div>
+
+        <ThemeToggle
+          tone={dark ? "dark" : "light"}
+          className="ml-auto mr-2 size-11 xl:hidden"
+        />
 
         <button
           type="button"

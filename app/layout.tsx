@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from "next";
 // dependency has already failed a production build. Shipping the font as a
 // package makes builds deterministic and removes a third-party request from
 // every page load.
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "@fontsource-variable/montserrat";
 // The brand lockup: a high-contrast serif for COUPLES and a brush script for
 // "Conference". Self-hosted for the same reason as Montserrat — next/font/google
@@ -72,8 +73,19 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${montserrat.variable} h-full`}>
-      <body className="min-h-full flex flex-col bg-white text-navy-900 antialiased">
+    <html lang="en" className={`${montserrat.variable} h-full`} suppressHydrationWarning>
+      <head>
+        {/*
+          Applies the theme class before first paint. Without this the page
+          renders light and then corrects itself after hydration, which a
+          dark-mode visitor sees as a white flash on every navigation.
+
+          suppressHydrationWarning above is required precisely because this
+          script mutates <html> before React compares server and client.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-white text-navy-900 antialiased dark:bg-navy-50">
         {children}
       </body>
     </html>

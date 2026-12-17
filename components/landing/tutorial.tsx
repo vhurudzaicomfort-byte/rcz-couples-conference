@@ -195,7 +195,7 @@ export function Tutorial() {
         </div>
 
         <Reveal>
-          <div className="mx-auto mt-16 max-w-2xl rounded-3xl bg-navy-900 p-8 text-center text-white sm:p-10">
+          <div className="theme-fixed mx-auto mt-16 max-w-2xl rounded-3xl bg-navy-900 p-8 text-center text-white sm:p-10">
             <h2 className="text-2xl font-extrabold tracking-tight">
               Ready when you are
             </h2>

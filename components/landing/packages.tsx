@@ -22,7 +22,7 @@ export function Packages() {
         <div className="mx-auto mt-14 grid max-w-5xl gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           {/* Price card */}
           <Reveal>
-            <div className="relative overflow-hidden rounded-3xl bg-navy-900 p-8 text-white shadow-lift sm:p-10">
+            <div className="theme-fixed relative overflow-hidden rounded-3xl bg-navy-900 p-8 text-white shadow-lift sm:p-10">
               <div aria-hidden className="absolute -right-16 -top-16 size-56 rounded-full bg-brand-500/25 blur-3xl" />
               <div aria-hidden className="absolute -bottom-20 -left-10 size-56 rounded-full bg-brand-600/20 blur-3xl" />
               <div className="relative">

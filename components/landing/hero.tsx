@@ -56,7 +56,7 @@ export function Hero() {
         };
 
   return (
-    <section className="relative isolate flex h-[100dvh] flex-col overflow-hidden bg-navy-950 text-white">
+    <section className="theme-fixed relative isolate flex h-[100dvh] flex-col overflow-hidden bg-navy-950 text-white">
       {/* Backdrop photograph */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <Image

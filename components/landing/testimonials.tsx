@@ -21,7 +21,7 @@ export function Testimonials() {
   const t = TESTIMONIALS[i];
 
   return (
-    <section className="bg-navy-900 py-20 text-white sm:py-28">
+    <section className="theme-fixed bg-navy-900 py-20 text-white sm:py-28">
       <div className="container-page">
         <Reveal>
           <SectionHeading

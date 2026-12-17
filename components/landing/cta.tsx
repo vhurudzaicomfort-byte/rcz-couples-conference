@@ -10,7 +10,7 @@ export function CtaBand() {
     <section className="py-20 sm:py-28">
       <div className="container-page">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-brand-800 px-6 py-14 text-center text-white shadow-lift sm:px-12 sm:py-20">
+          <div className="theme-fixed relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-brand-800 px-6 py-14 text-center text-white shadow-lift sm:px-12 sm:py-20">
             <div aria-hidden className="absolute inset-0 bg-grid opacity-20" />
             <div aria-hidden className="absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-brand-500/30 blur-3xl" />
             <div className="relative mx-auto max-w-2xl">
