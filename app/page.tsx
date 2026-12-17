@@ -1,5 +1,7 @@
 import { Hero } from "@/components/landing/hero";
+import { Highlights2026 } from "@/components/landing/highlights-2026";
 import { ScanToRegister } from "@/components/landing/scan-to-register";
+import { Sponsors } from "@/components/landing/sponsors";
 import { Footer } from "@/components/site/footer";
 import { CONFERENCE } from "@/lib/conference";
 
@@ -46,6 +48,8 @@ export default function Home() {
       />
       <main id="main">
         <Hero />
+        <Highlights2026 />
+        <Sponsors />
         <ScanToRegister />
       </main>
       <Footer />

@@ -48,6 +48,57 @@ export type Contact = {
 };
 
 /**
+ * Conference sponsors and partners.
+ *
+ * Empty until an organisation has actually confirmed. The sponsors section
+ * reads this list: while it is empty it shows a "coming soon" panel and an
+ * invitation to enquire, and it switches to real logos the moment entries
+ * are added. Never add a name here that has not agreed to appear.
+ */
+export type Sponsor = {
+  name: string;
+  /** Path under /public, e.g. /images/sponsors/acme.svg */
+  logo: string;
+  url?: string;
+  tier?: "principal" | "supporting" | "partner";
+};
+
+export const SPONSORS: Sponsor[] = [];
+
+/**
+ * The previous conference, used as social proof for 2027.
+ *
+ * The photographs are the church's own, taken at the 2026 gathering, which
+ * is why nothing here is described in terms the church has not confirmed:
+ * no attendance figures, no quotes attributed to anyone, no claims about
+ * what the weekend achieved. Captions say only what the picture shows.
+ */
+export const PAST_EDITION = {
+  year: 2026,
+  venue: "Montclair Resort & Conference",
+  region: "Nyanga, Zimbabwe",
+  invitation:
+    "The couples in these photographs were strangers to one another on the Friday. Come and see what three days together can do.",
+  gallery: [
+    {
+      src: "/images/highlights-2026/couple-banner.webp",
+      alt: "A couple at the 2026 Couples Conference at Montclair Resort, Nyanga",
+      caption: "Arrivals — Montclair Resort, Nyanga",
+    },
+    {
+      src: "/images/highlights-2026/group-six.webp",
+      alt: "Six delegates together at the 2026 Couples Conference",
+      caption: "Friendships that outlasted the weekend",
+    },
+    {
+      src: "/images/highlights-2026/group-four.webp",
+      alt: "Two couples together at the 2026 Couples Conference",
+      caption: "Two couples, one table, three days",
+    },
+  ],
+} as const;
+
+/**
  * Official Reformed Church International social accounts.
  *
  * A link is published only when its `href` is set. An entry left empty is
@@ -341,14 +392,9 @@ export const SCHEDULE: ScheduleDay[] = [
   },
 ];
 
-export const SPONSORS = [
-  "Reformed Church International",
-  "RCZ Harare",
-  "Great Zimbabwe Lodges",
-  "Covenant Media",
-  "Masvingo Hospitality",
-  "Grace Publishers",
-];
+// The sponsor list that stood here named organisations that had not agreed
+// to appear — invented placeholders. Sponsors are declared once, above, in
+// the typed SPONSORS array, which starts empty.
 
 /**
  * Venue gallery. Images are stored locally (see scripts/fetch-photos.mjs).

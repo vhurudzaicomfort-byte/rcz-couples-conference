@@ -188,96 +188,125 @@ def build_og():
 # ----------------------------------------------------------------------
 # Flyer — 1080x1350
 # ----------------------------------------------------------------------
+def duotone(im, shadow=(0x0A, 0x16, 0x2C), light=(0x7F, 0xC9, 0xE8)):
+    """Map a photo onto the brand's two tones so type sits on it cleanly."""
+    g = im.convert("L")
+    lut = []
+    for ch in range(3):
+        lut += [int(shadow[ch] + (light[ch] - shadow[ch]) * (i / 255)) for i in range(256)]
+    return g.convert("RGB").point(lut).convert("RGBA")
+
+
+def cover(im, w, h, focus_y=0.42, zoom=1.0):
+    """Scale-and-crop to fill, keeping the chosen horizontal band of faces."""
+    sw, sh = im.size
+    scale = max(w / sw, h / sh) * zoom
+    im = im.resize((int(sw * scale) + 1, int(sh * scale) + 1), Image.LANCZOS)
+    sw, sh = im.size
+    top = max(0, min(sh - h, int(sh * focus_y - h / 2)))
+    left = max(0, (sw - w) // 2)
+    return im.crop((left, top, left + w, top + h))
+
+
 def build_flyer():
     W, H = 1080, 1350
-    img = backdrop(W, H)
+    M = 76
+    PHOTO_H = 880
+
+    img = Image.new("RGBA", (W, H), NAVY_950 + (255,))
+
+    # --- Photography, full bleed across the top -----------------------
+    photo = Image.open(
+        os.path.join(ROOT, "public/images/highlights-2026/group-six.webp")
+    ).convert("RGB")
+    shot = duotone(cover(photo, W, PHOTO_H, focus_y=0.40, zoom=1.22))
+    # a touch of real colour back, so faces stay human
+    shot = Image.blend(shot, cover(photo, W, PHOTO_H, focus_y=0.40, zoom=1.22).convert("RGBA"), 0.34)
+    img.paste(shot, (0, 0))
+
+    # Scrim: clear at the top, solid navy by the time type begins.
+    scrim = Image.new("RGBA", (W, PHOTO_H), (0, 0, 0, 0))
+    sp = scrim.load()
+    for y in range(PHOTO_H):
+        t = y / (PHOTO_H - 1)
+        # gentle at first, then hard — keeps the faces visible
+        a = int(255 * min(1.0, max(0.0, (t - 0.26) / 0.62) ** 1.35))
+        top_a = int(150 * max(0.0, 1 - t / 0.30))
+        for x in range(W):
+            sp[x, y] = NAVY_950 + (max(a, top_a),)
+    img.alpha_composite(scrim)
+
     d = ImageDraw.Draw(img)
-    M = 84
 
+    # --- Masthead -----------------------------------------------------
     seal = Image.open(os.path.join(ROOT, "public/brand/seal-512.png")).convert("RGBA")
-    s = 104
-    img.alpha_composite(seal.resize((s, s), Image.LANCZOS), ((W - s) // 2, 76))
+    ss = 62
+    img.alpha_composite(seal.resize((ss, ss), Image.LANCZOS), (M, 62))
+    f_org = font(19, "Bold")
+    f_tag = font(12, "SemiBold")
+    d.text((M + ss + 16, 70), "REFORMED CHURCH INTERNATIONAL", font=f_org, fill=WHITE)
+    d.text((M + ss + 17, 96), "T H Y   W I L L   B E   D O N E", font=f_tag, fill=BRAND)
 
-    f_org = font(25, "Bold")
-    t = "REFORMED CHURCH INTERNATIONAL"
-    d.text(((W - text_w(d, t, f_org)) / 2, 198), t, font=f_org, fill=WHITE)
+    # Registration-open flag, top right
+    f_flag = font(14, "ExtraBold")
+    flag = "REGISTRATION OPEN"
+    fw = text_w(d, flag, f_flag)
+    d.rounded_rectangle([W - M - fw - 36, 70, W - M, 112], radius=21, fill=GOLD)
+    d.text((W - M - fw - 18, 83), flag, font=f_flag, fill=NAVY_950)
 
-    f_sub = font(16, "SemiBold")
-    t2 = "T H Y   W I L L   B E   D O N E"
-    d.text(((W - text_w(d, t2, f_sub)) / 2, 234), t2, font=f_sub, fill=BRAND)
+    # --- Hero type, left aligned, overlapping the photograph ----------
+    f_kick = font(21, "ExtraBold")
+    d.text((M, 606), "ANNUAL COUPLES CONFERENCE  ·  2027", font=f_kick, fill=BRAND)
 
-    # urgency strip
-    f_u = font(19, "Bold")
-    u = "REGISTRATION IS NOW OPEN · PLACES ARE LIMITED"
-    uw = text_w(d, u, f_u)
-    d.rounded_rectangle([(W - uw) / 2 - 26, 288, (W + uw) / 2 + 26, 338],
-                        radius=25, fill=GOLD)
-    d.text(((W - uw) / 2, 301), u, font=f_u, fill=NAVY_950)
+    f_hero = font(126, "ExtraBold")
+    lines = [("LOVING,", WHITE), ("LEAVING", WHITE), ("& CLEAVING", GOLD)]
+    y = 648
+    for text, colour in lines:
+        d.text((M - 7, y), text, font=f_hero, fill=colour)
+        y += 118
 
-    # headline
-    f_kick = font(27, "Bold")
-    k = "ANNUAL COUPLES CONFERENCE"
-    d.text(((W - text_w(d, k, f_kick)) / 2, 392), k, font=f_kick, fill=BRAND)
+    # --- Facts rail ---------------------------------------------------
+    rail_y = 1036
+    d.line([(M, rail_y), (W - M, rail_y)], fill=(*BRAND, 110), width=2)
 
-    f_big = font(190, "ExtraBold")
-    d.text(((W - text_w(d, "2027", f_big)) / 2, 424), "2027", font=f_big, fill=WHITE)
+    f_lab = font(14, "SemiBold")
+    f_val = font(30, "Bold")
+    d.text((M, rail_y + 24), "WHEN", font=f_lab, fill=(0x8F, 0xA8, 0xC4))
+    d.text((M, rail_y + 46), "9 – 11 July 2027", font=f_val, fill=WHITE)
 
-    f_theme = font(50, "SemiBold")
-    d.text(((W - text_w(d, "Loving, Leaving", f_theme)) / 2, 648),
-           "Loving, Leaving", font=f_theme, fill=WHITE)
-    d.text(((W - text_w(d, "and Cleaving", f_theme)) / 2, 706),
-           "and Cleaving", font=f_theme, fill=GOLD)
+    cx = M + 388
+    d.text((cx, rail_y + 24), "WHERE", font=f_lab, fill=(0x8F, 0xA8, 0xC4))
+    d.text((cx, rail_y + 46), "Clevers Lakeside Resort", font=f_val, fill=WHITE)
+    d.text((cx, rail_y + 82), "Masvingo, Zimbabwe", font=f_lab, fill=(0x8F, 0xA8, 0xC4))
 
-    rule(d, (W - 110) / 2, 768, 110)
+    # --- Price + QR ---------------------------------------------------
+    f_price = font(76, "ExtraBold")
+    f_psub = font(19, "SemiBold")
+    py = 1176
+    d.text((M - 4, py), "USD $200", font=f_price, fill=WHITE)
+    d.text((M, py + 82), "per couple  ·  ", font=f_psub, fill=(0xB8, 0xCC, 0xE2))
+    off = text_w(d, "per couple  ·  ", f_psub)
+    d.text((M + off, py + 82), "$100 secures your place", font=f_psub, fill=GOLD)
 
-    # Facts
-    f_fact = font(34, "Bold")
-    f_lab = font(16, "SemiBold")
-    y = 806
-    for val, lab in (("9 – 11 JULY 2027", "THREE DAYS OF WORSHIP & FELLOWSHIP"),
-                     ("Clevers Lakeside Resort", "MASVINGO, ZIMBABWE")):
-        d.text(((W - text_w(d, lab, f_lab)) / 2, y), lab, font=f_lab,
-               fill=(0x8F, 0xA8, 0xC4))
-        d.text(((W - text_w(d, val, f_fact)) / 2, y + 24), val, font=f_fact,
-               fill=WHITE)
-        y += 86
-
-    # Price — a single strip rather than a tall card, so the call to action
-    # below it has room. The earlier card overlapped the QR block.
-    f_price = font(54, "ExtraBold")
-    f_sub = font(19, "SemiBold")
-    pw, ph = 620, 112
-    px0, py0 = (W - pw) / 2, 962
-    translucent(img, lambda dd: dd.rounded_rectangle(
-        [px0, py0, px0 + pw, py0 + ph], radius=26,
-        fill=(255, 255, 255, 22), outline=(*BRAND, 150), width=3))
-    d.text(((W - text_w(d, "USD $200", f_price)) / 2, py0 + 14), "USD $200",
-           font=f_price, fill=WHITE)
-    sub = "per couple  ·  $100 secures your place"
-    d.text(((W - text_w(d, sub, f_sub)) / 2, py0 + 76), sub, font=f_sub,
-           fill=GOLD)
-
-    # QR + call to action, along the foot
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_Q,
                        box_size=10, border=2)
     qr.add_data(f"https://{SITE}/register")
     qr.make(fit=True)
+    qs = 150
     qim = qr.make_image(fill_color=NAVY_950, back_color="white").convert("RGBA")
-    qs = 176
     qim = qim.resize((qs, qs), Image.NEAREST)
-    qx, qy = M, H - qs - 72
-    d.rounded_rectangle([qx - 14, qy - 14, qx + qs + 14, qy + qs + 14],
-                        radius=20, fill=WHITE)
+    qx, qy = W - M - qs, py + 12
+    d.rounded_rectangle([qx - 12, qy - 12, qx + qs + 12, qy + qs + 12],
+                        radius=18, fill=WHITE)
     img.alpha_composite(qim, (qx, qy))
+    f_scan = font(13, "ExtraBold")
+    sc = "SCAN TO REGISTER"
+    d.text((qx + (qs - text_w(d, sc, f_scan)) / 2, qy - 36), sc,
+           font=f_scan, fill=GOLD)
 
-    f_scan = font(34, "ExtraBold")
-    f_url = font(24, "Bold")
-    f_small = font(19, "SemiBold")
-    tx = qx + qs + 46
-    d.text((tx, qy + 20), "SCAN TO REGISTER", font=f_scan, fill=GOLD)
-    d.text((tx, qy + 68), SITE, font=f_url, fill=WHITE)
-    d.text((tx, qy + 106), "Places are limited — register today",
-           font=f_small, fill=(0xB8, 0xCC, 0xE2))
+    # --- Foot ---------------------------------------------------------
+    f_url = font(22, "Bold")
+    d.text((M, H - 62), SITE, font=f_url, fill=(0xB8, 0xCC, 0xE2))
 
     out = os.path.join(ROOT, "public/flyer-1080x1350.png")
     img.convert("RGB").save(out)
