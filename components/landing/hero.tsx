@@ -130,7 +130,7 @@ export function Hero() {
 
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-[48%] w-max -translate-x-1/2 -rotate-[5deg] font-[family-name:var(--font-script)] text-[clamp(1.25rem,3.85vw,2.6rem)] leading-none text-[#c58cc5] [text-shadow:0_2px_12px_rgba(10,20,40,0.65)] short:text-[clamp(1.05rem,3vw,1.9rem)] shortest:text-[clamp(0.9rem,2.5vw,1.4rem)]"
+                  className="pointer-events-none absolute left-1/2 top-[58%] w-max -translate-x-1/2 -rotate-[5deg] font-[family-name:var(--font-script)] text-[clamp(1.6rem,4.95vw,3.3rem)] leading-none text-[#c58cc5] [text-shadow:0_2px_12px_rgba(10,20,40,0.65)] short:text-[clamp(1.35rem,3.9vw,2.45rem)] shortest:text-[clamp(1.1rem,3.2vw,1.8rem)]"
                 >
                   Conference
                 </span>
