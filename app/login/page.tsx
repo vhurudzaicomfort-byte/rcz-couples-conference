@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
-import { BrandPanel } from "@/components/auth/brand-panel";
+import { BrandPanel, GoogleButton } from "@/components/auth/brand-panel";
 import { Seal } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Input, Field } from "@/components/ui/input";
@@ -19,6 +19,20 @@ import { Input, Field } from "@/components/ui/input";
  * server-side, so there is nothing to store here — on success we simply
  * navigate, and the proxy sees the new session.
  */
+const GOOGLE_ERRORS: Record<string, string> = {
+  "google-unavailable": "Google sign-in is not available yet. Please use your email and password.",
+  "google-cancelled": "Google sign-in was cancelled.",
+  "google-failed": "We could not complete Google sign-in. Please try again.",
+  "google-unverified":
+    "That Google account's email address is not verified, so we cannot use it to sign you in.",
+  "google-no-staff-account":
+    "That Google account is not on the conference team. Ask an administrator to add it.",
+  "google-no-registration":
+    "We have no registration under that Google address. Register your couple first, or sign in with the email you registered with.",
+  "google-cancelled-registration":
+    "That registration has been cancelled. Please get in touch with us.",
+};
+
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -29,6 +43,19 @@ function LoginForm() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // The Google callback cannot render a message itself — it can only redirect
+  // — so it reports failures as a code in the URL, translated here.
+  const googleError = GOOGLE_ERRORS[params.get("error") ?? ""] ?? null;
+  const shownError = error ?? googleError;
+
+  const googleHref = (() => {
+    const q = new URLSearchParams();
+    if (staff) q.set("as", "staff");
+    if (next) q.set("next", next);
+    const s = q.toString();
+    return s ? `/api/auth/google/start?${s}` : "/api/auth/google/start";
+  })();
 
   const endpoint = staff ? "/api/admin/login" : "/api/portal/login";
   const fallback = staff ? "/admin" : "/dashboard";
@@ -94,14 +121,26 @@ function LoginForm() {
               : "Sign in to manage your conference registration."}
           </p>
 
-          <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
-            {error ? (
+          <div className="mt-8">
+            <GoogleButton href={googleHref} />
+          </div>
+
+          <div className="my-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-navy-100" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+              or continue with email
+            </span>
+            <div className="h-px flex-1 bg-navy-100" />
+          </div>
+
+          <form className="space-y-4" onSubmit={onSubmit} noValidate>
+            {shownError ? (
               <div
                 role="alert"
                 className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
               >
                 <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                <span>{error}</span>
+                <span>{shownError}</span>
               </div>
             ) : null}
 

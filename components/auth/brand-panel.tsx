@@ -54,10 +54,16 @@ function Feature({ icon: Icon, text }: { icon: typeof MapPin; text: string }) {
   );
 }
 
-export function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
+export function GoogleButton({
+  label = "Continue with Google",
+  href = "/api/auth/google/start",
+}: {
+  label?: string;
+  href?: string;
+}) {
   return (
     <a
-      href="/dashboard"
+      href={href}
       className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-navy-200 bg-white text-sm font-semibold text-navy-800 shadow-soft transition-colors hover:bg-navy-50"
     >
       <svg className="size-5" viewBox="0 0 24 24" aria-hidden>
