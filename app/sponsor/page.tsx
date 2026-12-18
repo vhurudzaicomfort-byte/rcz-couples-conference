@@ -1,148 +1,152 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Download, Check } from "lucide-react";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { ContactLinks } from "@/components/site/contact-links";
 import { SponsorForm } from "@/components/site/sponsor-form";
-import { Button } from "@/components/ui/button";
-import {
-  CONFERENCE,
-  SECRETARY_COUPLE,
-  SPONSOR_TIERS,
-} from "@/lib/conference";
-import { cn } from "@/lib/utils";
+import { SponsorPackages } from "@/components/site/sponsor-packages";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { CONFERENCE, SECRETARY_COUPLE } from "@/lib/conference";
+import { ITEMISED, SPONSOR_PACKAGES, SPONSOR_TERMS } from "@/lib/sponsorship";
 
 export const metadata: Metadata = {
-  title: "Become a sponsor",
+  title: "Sponsorship opportunities",
   description: `Partner with the ${CONFERENCE.host} Annual Couples Conference — ${CONFERENCE.dateLabel} at ${CONFERENCE.venue}.`,
 };
 
 /**
  * Sponsorship.
  *
- * The tiers describe what the conference can actually deliver — a website,
- * a delegate pack, a platform, a programme. Every amount reads TBA, which is
- * the honest state: the committee has set no figures, and publishing
- * invented prices would commit the church to terms it has not agreed.
+ * Every amount reads TBA, which is the honest state: the committee has set
+ * no figures. The benefits are concrete anyway, so a sponsor can see exactly
+ * what a partnership includes and the only open question is the cost.
  */
-
-// Platinum carries the most weight on the page, Bronze the least, which is
-// the whole point of a tier: you should be able to see the order.
-const TIER_STYLE: Record<string, { ring: string; chip: string; rail: string }> = {
-  platinum: {
-    ring: "border-brand-300 shadow-soft ring-1 ring-brand-200",
-    chip: "bg-brand-600 text-white",
-    rail: "bg-gradient-to-r from-brand-500 to-brand-300",
-  },
-  gold: {
-    ring: "border-navy-200",
-    chip: "bg-navy-900 text-white",
-    rail: "bg-gradient-to-r from-navy-700 to-navy-400",
-  },
-  silver: {
-    ring: "border-navy-100",
-    chip: "bg-navy-100 text-navy-800",
-    rail: "bg-navy-300",
-  },
-  bronze: {
-    ring: "border-navy-100",
-    chip: "bg-navy-100 text-navy-800",
-    rail: "bg-navy-200",
-  },
-};
-
 export default function SponsorPage() {
   return (
     <>
       <Navbar />
       <main className="container-page py-20 sm:py-28">
-        <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
-              Partners
+        <div className="mx-auto max-w-6xl">
+          {/* ---- Opening ---- */}
+          <div className="overflow-hidden rounded-3xl bg-navy-900 p-8 text-white theme-fixed sm:p-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-300">
+              {CONFERENCE.host} · {CONFERENCE.edition}
             </p>
-            <h1 className="mt-2 text-4xl font-extrabold leading-tight text-navy-900 sm:text-5xl">
-              Stand with couples at the {CONFERENCE.edition} conference
+            <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-tight sm:text-5xl">
+              Sponsorship opportunities
             </h1>
-            <p className="mt-5 text-lg text-navy-600">
-              Each year the Annual Couples Conference brings couples from
-              congregations across the country together for three days of
-              worship, teaching and fellowship. Sponsorship helps keep it
-              within reach of couples who would otherwise not be able to come.
-            </p>
-          </div>
-
-          {/* ---- Tiers ---- */}
-          <section className="mt-14">
-            <h2 className="text-center text-2xl font-extrabold text-navy-900">
-              Sponsorship tiers
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-center text-navy-600">
-              Amounts for {CONFERENCE.edition} are still being set. Tell us the
-              tier you have in mind and the executive will discuss the detail
-              with you.
+            <p className="mt-5 max-w-2xl text-lg text-navy-200">
+              Five packages, plus itemised sponsorship of any single part of
+              the conference. Amounts are being set by the committee; the
+              benefits below are already fixed. Sponsorship is confirmed on a
+              first-come, first-served basis.
             </p>
 
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {SPONSOR_TIERS.map((tier) => {
-                const s = TIER_STYLE[tier.id]!;
-                return (
-                  <div
-                    key={tier.id}
-                    className={cn(
-                      "flex flex-col overflow-hidden rounded-3xl border bg-white",
-                      s.ring,
-                    )}
-                  >
-                    <div className={cn("h-1.5 w-full", s.rail)} />
-                    <div className="flex flex-1 flex-col p-6">
-                      <span
-                        className={cn(
-                          "self-start rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider",
-                          s.chip,
-                        )}
-                      >
-                        {tier.name}
-                      </span>
-
-                      <p className="mt-4 text-3xl font-extrabold text-navy-900">
-                        {tier.amount}
-                      </p>
-                      <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-navy-400">
-                        Amount to be announced
-                      </p>
-
-                      <p className="mt-3 text-sm text-navy-600">{tier.summary}</p>
-
-                      <ul className="mt-5 flex-1 space-y-2.5">
-                        {tier.benefits.map((b) => (
-                          <li key={b} className="flex gap-2.5 text-sm text-navy-700">
-                            <Check className="mt-0.5 size-4 shrink-0 text-brand-600" />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {SPONSOR_PACKAGES.map((p) => (
+                <div
+                  key={p.id}
+                  className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3"
+                >
+                  <p className="text-sm text-navy-300">{p.name}</p>
+                  <p className="mt-0.5 text-xl font-extrabold">{p.amount}</p>
+                </div>
+              ))}
             </div>
 
-            <p className="mt-6 text-center text-sm text-navy-500">
-              Partnerships can also be arranged in kind — goods, services or
-              sponsored places for couples who cannot meet the fee.
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="#enquire" className={buttonVariants({ variant: "brand", size: "lg" })}>
+                Enquire about sponsoring
+              </Link>
+              <a
+                href="/sponsor/prospectus"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "border-white/25 bg-white/5 text-white hover:bg-white/10",
+                })}
+              >
+                <Download className="size-4.5" /> Full prospectus
+              </a>
+            </div>
+          </div>
+
+          {/* ---- Packages and comparison ---- */}
+          <SponsorPackages />
+
+          {/* ---- Itemised ---- */}
+          <section className="mt-20">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
+              Itemised sponsorship
             </p>
+            <h2 className="mt-2 text-2xl font-extrabold text-navy-900 sm:text-3xl">
+              Sponsor one part of the conference
+            </h2>
+            <p className="mt-2 max-w-2xl text-navy-600">
+              Sponsors usually want their name on the part of the conference
+              closest to what they do. Each item can be taken on its own, or
+              added to a package.
+            </p>
+
+            <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {ITEMISED.map((group) => (
+                <div
+                  key={group.id}
+                  className="flex flex-col rounded-3xl border border-navy-100 bg-white p-6"
+                >
+                  <h3 className="text-lg font-bold text-navy-900">{group.name}</h3>
+                  <p className="mt-1.5 text-sm text-navy-500">{group.blurb}</p>
+
+                  <ul className="mt-5 flex-1 divide-y divide-navy-100 border-t border-navy-100">
+                    {group.items.map((item) => (
+                      <li key={item.name} className="py-3">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="text-sm font-semibold text-navy-800">
+                            {item.name}
+                          </span>
+                          <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-brand-600">
+                            TBA
+                          </span>
+                        </div>
+                        {item.detail ? (
+                          <p className="mt-1 text-xs leading-relaxed text-navy-500">
+                            {item.detail}
+                          </p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </section>
 
           {/* ---- Form ---- */}
-          <section className="mt-16 scroll-mt-24" id="enquire">
+          <section className="mt-20 scroll-mt-24" id="enquire">
             <div className="mx-auto max-w-2xl">
               <SponsorForm />
             </div>
           </section>
 
-          <div className="mx-auto mt-14 max-w-2xl rounded-3xl border border-navy-100 bg-navy-50/60 p-8">
+          {/* ---- Terms ---- */}
+          <section className="mt-16">
+            <div className="mx-auto max-w-2xl rounded-3xl border border-navy-100 bg-navy-50/60 p-7">
+              <h2 className="text-lg font-bold text-navy-900">
+                Conditions of sponsorship
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {SPONSOR_TERMS.map((t) => (
+                  <li key={t} className="flex gap-2.5 text-sm text-navy-700">
+                    <Check className="mt-0.5 size-4 shrink-0 text-brand-600" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <div className="mx-auto mt-10 max-w-2xl rounded-3xl border border-navy-100 p-7">
             <h2 className="text-lg font-bold text-navy-900">
               Would you rather talk first?
             </h2>
