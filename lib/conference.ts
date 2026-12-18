@@ -672,7 +672,7 @@ export type Leader = {
  */
 export const LEADERSHIP: Leader[] = [
   {
-    name: "Rev Jimmy & Dr Sithembiso Mandima-Jiri",
+    name: "Rev. Excellent Jimmy & Dr. Thembiso Mandima-Jiri",
     role: "Chair Couple",
     congregation: "Highfield",
     /* Blurbs describe the office, not the people: nothing here claims
@@ -681,41 +681,41 @@ export const LEADERSHIP: Leader[] = [
       "Lead the conference committee and carry oversight of the gathering, from the programme to the welcome couples receive.",
   },
   {
-    name: "Mr & Mrs Jecheche",
+    name: "Mr. Tapiwa & Mrs. Lovejoy Jecheche",
     role: "Vice Chair Couple",
     congregation: "Mufakose",
     blurb:
       "Support the Chair Couple in leading the committee and stand in where needed.",
   },
   {
-    name: "Mr & Mrs Mutswakatira",
+    name: "Mr. Freeman & Mrs. Flowrence Mutswakatira",
     role: "Secretary Couple",
     congregation: "Budiriro",
     blurb:
       "Keep the registration records and conference correspondence, and answer enquiries from congregations.",
   },
   {
-    name: "Mr Rex & Mrs Yvonne Garatidye",
+    name: "Mr. Rex & Mrs. Yvonne Garatidye",
     role: "Treasurer Couple",
     blurb:
       "Receive and verify every proof of payment before a registration is confirmed, and keep the conference accounts.",
   },
   {
     /* Titles are set down exactly as the conference team supplied them. */
-    name: "Mrs & Mrs Manyuchi",
+    name: "Mr. George & Mrs. Elizabeth Manyuchi",
     role: "Organising Secretary Couple",
     congregation: "Bulawayo City Centre",
     blurb:
       "Coordinate the practical arrangements — venue, programme logistics and the running order of the weekend.",
   },
   {
-    name: "Mrs & Mrs Zivambiso",
+    name: "Mr. Haruzivishe & Mrs. Cynthia Zivambiso",
     role: "Committee Member",
     congregation: "Victoria Falls",
     blurb: "Serve on the conference organising committee.",
   },
   {
-    name: "Mr Unesu & Mrs Tendai Jane Bingudza",
+    name: "Mr. Unesu & Mrs. Tendai Jane Bingudza",
     role: "Committee Member",
     congregation: "Pretoria",
     photo: "/images/leadership/bingudza.jpg",

@@ -48,16 +48,18 @@ const TITLES = /^(mr|mrs|ms|miss|rev|dr|prof|pastor|elder)\.?$/i;
 export function coupleInitials(name: string): string {
   const sides = name.split(/\s*&\s*|\s+and\s+/i);
 
-  const letters = sides
+  const words = sides
     .map((side) => side.split(/\s+/).filter((w) => w && !TITLES.test(w))[0])
-    .filter(Boolean)
-    .map((word) => word![0]!.toUpperCase());
+    .filter(Boolean) as string[];
 
-  // Both sides resolved to the same surname ("Mr & Mrs Jecheche"): one letter
-  // is honest, "JJ" is not.
-  const unique = letters.length === 2 && letters[0] === letters[1]
-    ? letters.slice(0, 1)
-    : letters;
+  // Both sides resolved to the SAME WORD ("Mr & Mrs Jecheche" -> Jecheche
+  // twice): one letter is honest, "JJ" is not. Compared on the word, not the
+  // letter — "Freeman & Flowrence" are two people who happen to share an
+  // initial, and they get FF.
+  const unique =
+    words.length === 2 && words[0].toLowerCase() === words[1].toLowerCase()
+      ? words.slice(0, 1)
+      : words;
 
-  return unique.slice(0, 2).join("") || initials(name);
+  return unique.slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || initials(name);
 }
