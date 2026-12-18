@@ -91,7 +91,7 @@ export function ContactLinks({
             <p
               className={cn(
                 "mt-1 text-xs",
-                dark ? "text-navy-400" : "text-navy-500",
+                dark ? "text-navy-300" : "text-navy-500",
               )}
             >
               Contact number to be confirmed

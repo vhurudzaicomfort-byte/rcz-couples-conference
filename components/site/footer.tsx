@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, ArrowRight } from "lucide-react";
+import { MapPin, ArrowRight, Handshake } from "lucide-react";
 import { Seal } from "@/components/brand/logo";
 import {
   CONFERENCE,
@@ -77,6 +77,27 @@ export function Footer() {
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-navy-300">
               {CONFERENCE.tagline}
             </p>
+            {/* Sponsorship sits here rather than in the link list: it asks
+                something of the reader, and a request needs more weight than
+                a navigation item. */}
+            <Link
+              href="/sponsor"
+              className="group mt-7 flex max-w-sm items-center gap-4 rounded-2xl border border-brand-400/30 bg-brand-500/10 p-4 transition-colors hover:border-brand-400/60 hover:bg-brand-500/20"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+                <Handshake className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold text-white">
+                  Become a sponsor
+                </span>
+                <span className="mt-0.5 block text-xs text-navy-300">
+                  Stand with couples at the {CONFERENCE.edition} conference
+                </span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-brand-300 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+
             {/* Only accounts with a confirmed URL are shown, so there is
                 never an icon that leads nowhere. */}
             {PUBLISHED_SOCIAL_LINKS.length > 0 && (
@@ -124,7 +145,7 @@ export function Footer() {
               <MapPin className="mt-0.5 size-4 shrink-0 text-brand-300" />
               <span>{CONFERENCE.venue}, {CONFERENCE.venueRegion}</span>
             </p>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-300">
               Treasurer couple
             </p>
             <ContactLinks
@@ -133,7 +154,7 @@ export function Footer() {
               className="mt-2"
             />
 
-            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-400">
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-navy-300">
               Secretary couple
             </p>
             <ContactLinks
@@ -153,7 +174,7 @@ export function Footer() {
                 type="email"
                 required
                 placeholder="you@email.com"
-                className="border-white/15 bg-white/5 text-white placeholder:text-navy-400"
+                className="border-white/15 bg-white/5 text-white placeholder:text-navy-300"
                 aria-label="Email address"
               />
               <Button type="submit" variant="brand" size="icon" aria-label="Subscribe">
@@ -163,7 +184,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-navy-400 sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-navy-300 sm:flex-row">
           <p>
             © {CONFERENCE.year} {CONFERENCE.host}. All rights reserved. Thy Will Be Done.
           </p>

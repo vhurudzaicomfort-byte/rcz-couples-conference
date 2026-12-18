@@ -26,7 +26,9 @@
   --color-navy-100: #dbe4f0;
   --color-navy-200: #bccce0;
   --color-navy-300: #93accb;
-  --color-navy-400: #6683ac;
+  /* 4.52:1 on white. Was #6683ac at 3.88:1 — below AA for body text,
+     and it is the muted token used across the whole site. */
+  --color-navy-400: #5c78a0;
   --color-navy-500: #47648f;
   --color-navy-600: #364e73;
   --color-navy-700: #2b3f60;
@@ -133,7 +135,8 @@
   --color-navy-100: #142943;
   --color-navy-200: #1d3453;
   --color-navy-300: #2b4164;
-  --color-navy-400: #5a749b;
+  /* 4.64:1 on the dark surface. Was #5a749b at 3.09:1. */
+  --color-navy-400: #7b92b5;
   --color-navy-500: #8ba2c2;
   --color-navy-600: #a9bdd7;
   --color-navy-700: #c6d5e7;
@@ -215,6 +218,23 @@
    clear 4.5:1 against the backgrounds set just above. */
 .dark :is(.text-brand-700, .text-brand-800):not(.theme-fixed *) {
   color: #7cc9ec;
+}
+
+/* ---------------------------------------------------------------
+   Brand text.
+
+   --color-brand-600 (#129ac9) is the identity colour and stays exactly
+   that for fills, borders and icons. As small text on white it measures
+   3.24:1, below AA, and it is used for every eyebrow label on the site.
+   Only the text utilities are redefined, so the brand is unchanged while
+   brand-coloured words become readable: 4.74:1 on white, 7.25:1 on the
+   dark surface.
+   --------------------------------------------------------------- */
+.text-brand-600:not(.theme-fixed *) {
+  color: #0d7ca3;
+}
+.dark .text-brand-600:not(.theme-fixed *) {
+  color: #4cc3ee;
 }
 .dark :is(.text-green-700, .text-green-800, .text-emerald-700, .text-emerald-800):not(
     .theme-fixed *

@@ -53,7 +53,7 @@ export function Certificate({
 }: CertificateProps) {
   return (
     <article
-      className="certificate credential-item relative bg-white"
+      className="certificate credential-item theme-fixed relative bg-white"
       style={{
         width: `${CERTIFICATE_MM.w}mm`,
         height: `${CERTIFICATE_MM.h}mm`,

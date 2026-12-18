@@ -350,7 +350,7 @@ export default function ProspectusPage() {
 function Sheet({ children }: { children: React.ReactNode }) {
   return (
     <section
-      className="sheet bg-white shadow-soft print:shadow-none"
+      className="sheet theme-fixed bg-white shadow-soft print:shadow-none"
       style={{
         width: "210mm",
         minHeight: "297mm",

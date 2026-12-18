@@ -182,7 +182,7 @@ export function DocumentPage({
 }) {
   return (
     <article
-      className="document-page credential-item bg-white"
+      className="document-page credential-item theme-fixed bg-white"
       style={{
         width: `${DOC_MM.w}mm`,
         minHeight: `${DOC_MM.h}mm`,
