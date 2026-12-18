@@ -156,6 +156,31 @@ export const MIGRATIONS: Migration[] = [
     `,
   },
   {
+    id: "007_staff_invites",
+    sql: `
+      -- Staff accounts are created without a usable password. The person
+      -- named sets their own through a single-use link, so no one else ever
+      -- types, sees or stores their password — including whoever created
+      -- the account.
+      CREATE TABLE IF NOT EXISTS admin_invite (
+        id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        admin_user_id uuid NOT NULL REFERENCES admin_user (id) ON DELETE CASCADE,
+        -- The token itself is never stored. A leaked table must not be a
+        -- set of working links into the console.
+        token_hash    text NOT NULL UNIQUE,
+        expires_at    timestamptz NOT NULL,
+        used_at       timestamptz,
+        created_by    uuid REFERENCES admin_user (id) ON DELETE SET NULL,
+        created_at    timestamptz NOT NULL DEFAULT now()
+      );
+
+      CREATE INDEX IF NOT EXISTS admin_invite_user_idx
+        ON admin_invite (admin_user_id);
+      CREATE INDEX IF NOT EXISTS admin_invite_live_idx
+        ON admin_invite (expires_at) WHERE used_at IS NULL;
+    `,
+  },
+  {
     id: "006_site_content",
     sql: `
       -- Text the committee can change without a deploy. The key is a fixed

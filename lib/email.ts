@@ -37,7 +37,8 @@ export type EmailTemplate =
   | "sponsor-enquiry-new"
   | "schedule-published"
   | "conference-reminder"
-  | "post-conference";
+  | "post-conference"
+  | "staff-invite";
 
 type QueueInput = {
   to: string;
@@ -514,6 +515,37 @@ function render(
         ),
         text: `Room allocated for ${ref}: ${d.venue}, room ${d.roomNumber}.`,
       };
+
+    case "staff-invite": {
+      // No password is ever sent, because none exists yet. The link is the
+      // only secret here, it works once, and it dies in 72 hours.
+      const expires = d.expiresAt
+        ? new Date(String(d.expiresAt)).toLocaleString("en-GB", {
+            dateStyle: "full",
+            timeStyle: "short",
+          })
+        : "72 hours from now";
+      return {
+        html: shell(
+          "Set up your console account",
+          p(`Dear ${d.name},`) +
+            p(
+              `You have been given a <strong>${d.role}</strong> account on the ${CONFERENCE.shortName} Couples Conference ${CONFERENCE.edition} console.`,
+            ) +
+            p(
+              "Choose your own password using the link below. Nobody else knows it or can see it — not even whoever set up the account.",
+            ) +
+            button(String(d.inviteUrl), "Set my password") +
+            p(
+              `<small>The link works once and expires on ${expires}. If it lapses, ask for a new one — it cannot be recovered.</small>`,
+            ) +
+            p(
+              "<small>If you were not expecting this, ignore it and tell the conference office.</small>",
+            ),
+        ),
+        text: `You have a ${d.role} account on the Couples Conference console. Set your password: ${d.inviteUrl} (works once, expires ${expires}).`,
+      };
+    }
   }
 }
 

@@ -23,6 +23,7 @@ import {
   PROVIDER_NAV,
   type NavSection,
 } from "@/components/app/nav-config";
+import { InstallApp } from "@/components/pwa/install-app";
 import { useIdentity } from "@/lib/use-identity";
 import { coupleInitials } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -286,7 +287,26 @@ export function AppShell({
         </header>
 
         <main className="px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <div className="mx-auto max-w-7xl">
+            {/* The portal and the console are the app, not just the public
+                site, so the offer belongs wherever someone is actually
+                working. It hides itself once installed, and for good once
+                dismissed. */}
+            <InstallApp
+              variant="banner"
+              headline={
+                role === "admin"
+                  ? "Install the console"
+                  : "Install the conference app"
+              }
+              blurb={
+                role === "admin"
+                  ? "Opens full screen from your home screen or desktop — no browser, no bookmarks."
+                  : "Your ticket, programme and notices in one tap."
+              }
+            />
+            {children}
+          </div>
         </main>
       </div>
     </div>

@@ -25,12 +25,20 @@ export const COUPLE_COOKIE = "rci_couple";
 const STAFF_MAX_AGE = 60 * 60 * 8; // 8 hours
 const COUPLE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-export type AdminRole =
-  | "SUPER_ADMIN"
-  | "TREASURER"
-  | "SECRETARY"
-  | "LOGISTICS"
-  | "VIEWER";
+/**
+ * The roles, in descending order of reach. Kept as a const array rather
+ * than a bare union so the API can validate against it and the console can
+ * render it without either drifting from the other.
+ */
+export const ADMIN_ROLES = [
+  "SUPER_ADMIN",
+  "TREASURER",
+  "SECRETARY",
+  "LOGISTICS",
+  "VIEWER",
+] as const;
+
+export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 export type StaffSession = {
   sub: string;

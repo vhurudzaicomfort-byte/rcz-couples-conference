@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallApp } from "@/components/pwa/install-app";
 import { MapPin, ArrowRight, Handshake } from "lucide-react";
 import { Seal } from "@/components/brand/logo";
 import {
@@ -188,7 +189,18 @@ export function Footer() {
           <p>
             © {CONFERENCE.year} {CONFERENCE.host}. All rights reserved. Thy Will Be Done.
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap items-center gap-6">
+            {/* The app is the same site; this is just the shortest route to
+                having it on a home screen. Renders nothing where the browser
+                offers no install route at all. */}
+            <InstallApp
+              variant="button"
+              // The outline variant is white-on-navy by design, which is
+              // invisible against a navy footer. Overriding the text colour
+              // alone left a white button with white text — the background
+              // and hover have to go too.
+              className="[&_button]:border-white/30 [&_button]:bg-transparent [&_button]:text-white [&_button]:hover:border-white/50 [&_button]:hover:bg-white/10 [&_button]:hover:text-white"
+            />
             <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>
             {/* One gallery photo is CC BY-SA, which obliges attribution. The

@@ -35,7 +35,7 @@ export function InstallApp({
   headline = "Keep the conference on your home screen",
   blurb = "Install the app for your ticket, programme and notices — it opens full screen and works even where the signal does not.",
 }: {
-  variant?: "card" | "inline";
+  variant?: "card" | "inline" | "banner" | "button";
   className?: string;
   headline?: string;
   blurb?: string;
@@ -45,6 +45,7 @@ export function InstallApp({
   const [installed, setInstalled] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
 
   useEffect(() => {
     // Already running as an installed app — there is nothing to offer.
@@ -114,6 +115,8 @@ export function InstallApp({
   }
 
   if (installed) {
+    // Worth confirming once on the success screen; just noise in a shell
+    // the person opens every day.
     return variant === "card" ? (
       <div
         className={cn(
@@ -129,7 +132,9 @@ export function InstallApp({
   // Nothing to offer: no browser event and not an iPhone. Firefox on desktop
   // and Chrome on iOS both land here, and a dead button helps nobody.
   if (!offer && !ios) return null;
-  if (dismissed) return null;
+  // Dismissal silences the prompts, not the footer control someone went
+  // looking for.
+  if (dismissed && variant !== "button") return null;
 
   const body = (
     <>
@@ -189,7 +194,69 @@ export function InstallApp({
     </>
   );
 
+  // A bare button, for the site footer and anywhere a card would be too
+  // much. On iPhone it reveals the two steps rather than pretending to
+  // install, because tapping it there can do nothing.
+  if (variant === "button") {
+    return (
+      <div className={className}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          onClick={() => (ios ? setShowSteps((v) => !v) : install())}
+          aria-expanded={ios ? showSteps : undefined}
+        >
+          <Download className="size-4" aria-hidden />
+          {busy ? "Opening…" : "Install app"}
+        </Button>
+        {ios && showSteps ? (
+          <p className="mt-2 text-xs leading-relaxed">
+            In Safari: tap <span className="font-semibold">Share</span>, then{" "}
+            <span className="font-semibold">Add to Home Screen</span>.
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
   if (variant === "inline") return <div className={className}>{body}</div>;
+
+  // A slim strip for the signed-in shells, where a full card would push the
+  // actual work down the page every time someone opens the console.
+  if (variant === "banner") {
+    return (
+      <div
+        className={cn(
+          "mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3 dark:border-brand-500/30 dark:bg-brand-500/10",
+          className,
+        )}
+      >
+        <Download className="size-4 shrink-0 text-brand-600" aria-hidden />
+        <p className="min-w-0 flex-1 text-sm text-navy-700">
+          <span className="font-semibold text-navy-900">{headline}</span>{" "}
+          <span className="text-navy-500">{blurb}</span>
+        </p>
+        {ios ? (
+          <span className="text-sm font-semibold text-navy-700">
+            Share → Add to Home Screen
+          </span>
+        ) : (
+          <Button variant="brand" size="sm" onClick={install} disabled={busy}>
+            {busy ? "Opening…" : "Install"}
+          </Button>
+        )}
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Not now"
+          className="rounded-lg p-1.5 text-navy-400 transition hover:bg-white/60 hover:text-navy-700 dark:hover:bg-white/10"
+        >
+          <X className="size-4" aria-hidden />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div
