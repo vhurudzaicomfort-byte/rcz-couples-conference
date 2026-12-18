@@ -79,6 +79,17 @@ export default function SponsorPage() {
                 Enquire about sponsoring
               </Link>
               <a
+                href="/prospectus.pdf"
+                download
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "border-white/25 bg-white/5 text-white hover:bg-white/10",
+                })}
+              >
+                <Download className="size-4.5" /> Prospectus (PDF)
+              </a>
+              <Link
                 href="/sponsor/prospectus"
                 className={buttonVariants({
                   variant: "outline",
@@ -86,8 +97,8 @@ export default function SponsorPage() {
                   className: "border-white/25 bg-white/5 text-white hover:bg-white/10",
                 })}
               >
-                <Download className="size-4.5" /> Full prospectus
-              </a>
+                View online
+              </Link>
             </div>
           </div>
 
