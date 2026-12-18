@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Database,
   Handshake,
+  Trophy,
   IdCard,
   type LucideIcon,
 } from "lucide-react";
@@ -52,6 +53,7 @@ export const ATTENDEE_NAV: NavSection[] = [
       { label: "Bookings", href: "/dashboard/bookings", icon: BedDouble },
       { label: "Payments", href: "/dashboard/payments", icon: CreditCard },
       { label: "Meals", href: "/dashboard/meals", icon: UtensilsCrossed },
+      { label: "Couples Awards", href: "/dashboard/awards", icon: Trophy },
       { label: "Schedule", href: "/dashboard/schedule", icon: CalendarDays },
       { label: "Notifications", href: "/dashboard/notifications", icon: Bell, badge: "2" },
     ],
@@ -98,6 +100,7 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       { label: "Enquiries", href: "/admin/enquiries", icon: Inbox },
       { label: "Sponsors", href: "/admin/sponsors", icon: Handshake },
+      { label: "Couples Awards", href: "/admin/awards", icon: Trophy },
       { label: "Communications", href: "/admin/communications", icon: MessageSquare },
       { label: "Service Providers", href: "/providers", icon: Building2 },
     ],
