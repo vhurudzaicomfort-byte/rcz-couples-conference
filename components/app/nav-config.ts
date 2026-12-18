@@ -96,6 +96,7 @@ export const ADMIN_NAV: NavSection[] = [
     title: "Engagement",
     items: [
       { label: "Enquiries", href: "/admin/enquiries", icon: Inbox },
+      { label: "Sponsors", href: "/admin/sponsors", icon: Handshake },
       { label: "Communications", href: "/admin/communications", icon: MessageSquare },
       { label: "Service Providers", href: "/providers", icon: Building2 },
     ],
