@@ -77,6 +77,79 @@ export type Sponsor = {
   contribution?: string;
 };
 
+/**
+ * Sponsorship tiers.
+ *
+ * Every amount is TBA, and that is the honest state: the committee has not
+ * set figures. Publishing invented prices would commit the church to terms
+ * it has not agreed, and a sponsor who later saw different numbers would
+ * rightly feel misled. The benefits below describe what the conference can
+ * actually deliver — a website, a delegate pack, a platform, a programme —
+ * and nothing that depends on a venue or print run not yet booked.
+ *
+ * Order is deliberate: highest tier first, because that is how the public
+ * page and the admin summary both group them.
+ */
+export type SponsorTierId = "platinum" | "gold" | "silver" | "bronze";
+
+export type SponsorTier = {
+  id: SponsorTierId;
+  name: string;
+  /** Kept as a string: there is no figure yet, and 0 would be a lie. */
+  amount: string;
+  summary: string;
+  benefits: string[];
+};
+
+export const SPONSOR_TIERS: SponsorTier[] = [
+  {
+    id: "platinum",
+    name: "Platinum",
+    amount: "TBA",
+    summary: "Principal partner of the conference.",
+    benefits: [
+      "Top billing on this website, the programme and the delegate pack",
+      "Acknowledgement from the platform at every main session",
+      "Your logo on conference banners and backdrops",
+      "A speaking moment during the opening or closing session",
+      "Sponsored places for couples who cannot meet the fee",
+    ],
+  },
+  {
+    id: "gold",
+    name: "Gold",
+    amount: "TBA",
+    summary: "Major partner, prominently credited throughout.",
+    benefits: [
+      "Prominent placement on this website and in the delegate pack",
+      "Acknowledgement from the platform at main sessions",
+      "Your logo on conference banners",
+      "Sponsored places for couples who cannot meet the fee",
+    ],
+  },
+  {
+    id: "silver",
+    name: "Silver",
+    amount: "TBA",
+    summary: "Supporting partner of the 2027 gathering.",
+    benefits: [
+      "Your name and logo on this website",
+      "Listing in the conference programme",
+      "Acknowledgement from the platform",
+    ],
+  },
+  {
+    id: "bronze",
+    name: "Bronze",
+    amount: "TBA",
+    summary: "Friend of the conference.",
+    benefits: [
+      "Your name and logo on this website",
+      "Listing in the conference programme",
+    ],
+  },
+];
+
 export const SPONSORS: Sponsor[] = [
   {
     name: "Mono Digital",

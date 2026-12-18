@@ -33,6 +33,8 @@ export type EmailTemplate =
   | "enquiry-received"
   | "enquiry-new"
   | "enquiry-reply"
+  | "sponsor-enquiry-received"
+  | "sponsor-enquiry-new"
   | "schedule-published"
   | "conference-reminder"
   | "post-conference";
@@ -439,6 +441,47 @@ function render(
           `${d.topic} — from ${d.name}`,
         ),
         text: `New enquiry ${ref}\nFrom: ${d.name} <${d.email}>${d.phone ? ` / ${d.phone}` : ""}\nTopic: ${d.topic}\nSent from: ${d.source}\n\n${d.message}\n\nReply in the console: ${SITE_URL}/admin/enquiries`,
+      };
+
+    case "sponsor-enquiry-received":
+      return {
+        html: shell(
+          "Thank you for your interest",
+          refBlock(ref) +
+            p(`Dear ${esc(d.contactName)},`) +
+            p(
+              `Thank you for your interest in partnering with the ${esc(CONFERENCE.name)} ${CONFERENCE.edition} on behalf of <strong>${esc(d.organisation)}</strong>.`,
+            ) +
+            p(
+              `We have recorded your enquiry at the <strong>${esc(String(d.tier ?? "")).replace(/^./, (c) => c.toUpperCase())}</strong> tier. <strong>A member of the executive will contact you</strong> to discuss what a partnership would look like and agree the detail.`,
+            ) +
+            p(
+              `Quote <strong>${ref}</strong> if you need to follow it up in the meantime.`,
+            ),
+          "A member of the executive will contact you",
+        ),
+        text: `Dear ${d.contactName},\n\nThank you for your interest in partnering with the ${CONFERENCE.name} ${CONFERENCE.edition} on behalf of ${d.organisation}.\n\nWe have recorded your enquiry at the ${d.tier} tier. A member of the executive will contact you to discuss what a partnership would look like.\n\nReference: ${ref}`,
+      };
+
+    case "sponsor-enquiry-new":
+      return {
+        html: shell(
+          "New sponsorship enquiry",
+          refBlock(ref) +
+            detailRows([
+              { label: "Organisation", value: esc(d.organisation) },
+              { label: "Contact", value: esc(d.contactName) },
+              { label: "Email", value: esc(d.email) },
+              ...(d.phone ? [{ label: "Phone", value: esc(d.phone) }] : []),
+              ...(d.website ? [{ label: "Website", value: esc(d.website) }] : []),
+              { label: "Tier", value: esc(d.tier) },
+              { label: "Logo supplied", value: esc(d.hasLogo) },
+            ]) +
+            (d.intent ? quoted(String(d.intent)) : "") +
+            button(`${SITE_URL}/admin/sponsors`, "Open in the console"),
+          `${d.organisation} — ${d.tier} tier`,
+        ),
+        text: `New sponsorship enquiry ${ref}\nOrganisation: ${d.organisation}\nContact: ${d.contactName} <${d.email}>${d.phone ? ` / ${d.phone}` : ""}\nTier: ${d.tier}\nLogo supplied: ${d.hasLogo}\n\n${d.intent ?? ""}\n\nOpen in the console: ${SITE_URL}/admin/sponsors`,
       };
 
     case "enquiry-reply":

@@ -40,39 +40,50 @@ export async function buildReportWorkbook(report: ReportResult) {
   const span = (row: number) => `A${row}:${colLetter(lastCol)}${row}`;
 
   // ---- Letterhead -------------------------------------------------------
+  // Brand on the left, document name on the right, on one line. The stacked
+  // lockup it replaces cost four rows of every printed page before a single
+  // figure appeared; this costs one.
   try {
-    // The transparent, navy-on-nothing cut of the mark: a navy plate would
-    // sit on the sheet as a dark block and print as a slab of ink.
-    const logo = await readFile(
-      path.join(process.cwd(), "public", "images", "brand", "logo-onwhite.png"),
+    // Navy-on-transparent: a navy plate would sit on the sheet as a dark
+    // block and print as a slab of ink.
+    const header = await readFile(
+      path.join(process.cwd(), "public", "images", "brand", "doc-header-ink.png"),
     );
-    const imageId = wb.addImage({ buffer: logo as unknown as ExcelJS.Buffer, extension: "png" });
-    // 1800x870 master, held to its aspect ratio so the type never distorts.
-    ws.addImage(imageId, { tl: { col: 0.2, row: 0.2 }, ext: { width: 252, height: 122 } });
+    const imageId = wb.addImage({
+      buffer: header as unknown as ExcelJS.Buffer,
+      extension: "png",
+    });
+    // 2049x288 master, held to its aspect ratio so the type never distorts.
+    ws.addImage(imageId, { tl: { col: 0.15, row: 0.22 }, ext: { width: 341, height: 48 } });
   } catch {
-    // A missing logo must not cost the treasurer their report.
+    // A missing header must not cost the treasurer their report.
   }
 
+  // The document name shares row 1 with the brand, right-aligned away from it.
   ws.mergeCells(span(1));
-  ws.getCell("A1").value = "";
-  // Points, while the image is sized in pixels: 122px / 1.333 = 92pt, plus a
-  // little clearance so the mark never touches the report title below it.
-  ws.getRow(1).height = 98;
-
-  ws.mergeCells(span(2));
-  const title = ws.getCell("A2");
+  const title = ws.getCell("A1");
   title.value = report.name;
   title.font = { size: 15, bold: true, color: { argb: NAVY } };
+  title.alignment = { horizontal: "right", vertical: "middle" };
+  // Points, while the image is sized in pixels: 48px / 1.333 = 36pt, plus
+  // clearance so the mark never touches the rule beneath it.
+  ws.getRow(1).height = 46;
+
+  ws.mergeCells(span(2));
+  const sub = ws.getCell("A2");
+  sub.value = `${CONFERENCE.name} ${CONFERENCE.edition} · ${CONFERENCE.dateLabel} · ${CONFERENCE.venue}, ${CONFERENCE.venueRegion}`;
+  // 4.6:1 on white — readable at 10pt, where the old lighter blue was not.
+  sub.font = { size: 10, color: { argb: "FF2F567F" } };
 
   ws.mergeCells(span(3));
-  const sub = ws.getCell("A3");
-  sub.value = `${CONFERENCE.name} ${CONFERENCE.edition} · ${CONFERENCE.dateLabel} · ${CONFERENCE.venue}, ${CONFERENCE.venueRegion}`;
-  sub.font = { size: 10, color: { argb: "FF47648F" } };
-
-  ws.mergeCells(span(4));
-  const meta = ws.getCell("A4");
+  const meta = ws.getCell("A3");
   meta.value = `${report.description}   |   Generated ${new Date().toLocaleString("en-GB")}   |   ${report.rows.length} row${report.rows.length === 1 ? "" : "s"}`;
-  meta.font = { size: 9, italic: true, color: { argb: "FF6683AC" } };
+  // 4.5:1 on white. The old #6683AC was 3.2:1 and failed at 9pt italic.
+  meta.font = { size: 9, italic: true, color: { argb: "FF4A6B91" } };
+
+  // A thin spacer so the headings do not collide with the meta line.
+  ws.mergeCells(span(4));
+  ws.getRow(4).height = 6;
 
   // ---- Headings ---------------------------------------------------------
   const headerRow = ws.getRow(5);
@@ -140,41 +151,6 @@ export async function buildReportWorkbook(report: ReportResult) {
     );
     ws.getColumn(i + 1).width = Math.min(42, Math.max(11, longest + 3));
   });
-
-  // ---- Church seal, flush right on the letterhead ------------------------
-  // Placed after the widths are known: an image anchor is a column plus a
-  // fraction of it, so the only way to land flush with the right edge of the
-  // table is to walk the finished widths and work out where that edge falls.
-  try {
-    const seal = await readFile(
-      path.join(process.cwd(), "public", "brand", "seal.png"),
-    );
-    const sealId = wb.addImage({
-      buffer: seal as unknown as ExcelJS.Buffer,
-      extension: "png",
-    });
-
-    const SEAL = 86; // square, and shorter than row 1 so it cannot overlap
-    // Excel's own character-width-to-pixels conversion for the default font.
-    const pxOf = (w: number) => Math.round(w * 7) + 5;
-    const widths = report.columns.map((_, i) => ws.getColumn(i + 1).width ?? 11);
-    const tableWidth = widths.reduce((sum, w) => sum + pxOf(w), 0);
-
-    let remaining = Math.max(0, tableWidth - SEAL - 8);
-    let col = 0;
-    while (col < widths.length && remaining >= pxOf(widths[col]!)) {
-      remaining -= pxOf(widths[col]!);
-      col += 1;
-    }
-    const fraction = col < widths.length ? remaining / pxOf(widths[col]!) : 0;
-
-    ws.addImage(sealId, {
-      tl: { col: col + fraction, row: 0.12 },
-      ext: { width: SEAL, height: SEAL },
-    });
-  } catch {
-    // A missing seal must not cost the treasurer their report.
-  }
 
   // Filters on the heading row, so a treasurer can narrow the sheet.
   if (report.rows.length > 0) {

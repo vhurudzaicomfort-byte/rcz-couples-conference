@@ -93,39 +93,44 @@ export function ScanToRegister() {
                     Register now <ArrowRight className="size-4.5" />
                   </Button>
                 </Link>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={copyLink}
-                  className="border-white/25 bg-white/5 text-white hover:bg-white/10"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="size-4.5" /> Link copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-4.5" /> Copy link
-                    </>
-                  )}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  onClick={share}
-                  className="border-white/25 bg-white/5 text-white hover:bg-white/10"
-                >
-                  <Share2 className="size-4.5" /> Share
-                </Button>
-                <a href="/flyer-1080x1350.png" download>
+                {/* The three share actions are one group, so when the row is
+                    too narrow they move to the next line together instead of
+                    stranding Flyer on its own beneath Share. */}
+                <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
                   <Button
                     variant="outline"
                     size="lg"
+                    onClick={copyLink}
                     className="border-white/25 bg-white/5 text-white hover:bg-white/10"
                   >
-                    <Download className="size-4.5" /> Flyer
+                    {copied ? (
+                      <>
+                        <Check className="size-4.5" /> Link copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-4.5" /> Copy link
+                      </>
+                    )}
                   </Button>
-                </a>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={share}
+                    className="border-white/25 bg-white/5 text-white hover:bg-white/10"
+                  >
+                    <Share2 className="size-4.5" /> Share
+                  </Button>
+                  <a href="/flyer-1080x1350.png" download>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="border-white/25 bg-white/5 text-white hover:bg-white/10"
+                    >
+                      <Download className="size-4.5" /> Flyer
+                    </Button>
+                  </a>
+                </div>
               </div>
 
               <p className="mt-5 font-mono text-sm text-navy-400">
