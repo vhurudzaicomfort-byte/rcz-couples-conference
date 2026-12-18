@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "scripts/preview-emails.mts"]
+  "exclude": ["node_modules", "scripts/preview-emails.mts", "scripts/preview-report.mts"]
 }

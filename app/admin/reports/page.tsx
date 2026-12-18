@@ -1,239 +1,166 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { FileBarChart, Download, Search, FileSpreadsheet, Printer } from "lucide-react";
-import * as XLSX from "xlsx";
+import { useEffect, useMemo, useState } from "react";
+import {
+  FileBarChart,
+  Download,
+  Search,
+  FileSpreadsheet,
+  Printer,
+  Loader2,
+  AlertCircle,
+  Info,
+} from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  reportCatalogue,
-  PAYMENTS,
-  AWAITING_PAYMENT,
-  ROOMS,
-  occupancyByVenue,
-  SELF_ARRANGED,
-  MEAL_PERIODS,
-  DIETARY_TALLY,
-  METHOD_LABELS,
-  paymentsByMethod,
-  registrationById,
-  type ReportDefinition,
-} from "@/lib/data/operations";
-import { DEMO_REGISTRATIONS } from "@/lib/demo";
-import { issueCredentials } from "@/lib/credentials";
-import { toCredentialRegistration, isCredentialEligible } from "@/lib/demo";
+import { CONFERENCE } from "@/lib/conference";
 import { cn } from "@/lib/utils";
 
-/** Rows for each report, generated from the same records the UI shows. */
-function buildRows(id: string): Record<string, string | number>[] {
-  switch (id) {
-    case "R01":
-      return DEMO_REGISTRATIONS.map((r) => ({
-        couple_id: r.coupleId,
-        couple: r.name,
-        congregation: r.congregation,
-        city: r.city,
-        status: r.status,
-        paid: r.paid,
-        total: r.total,
-        accommodation: r.accommodation,
-      }));
-    case "R02": {
-      const by = new Map<string, { congregation: string; city: string; couples: number }>();
-      for (const r of DEMO_REGISTRATIONS) {
-        const e = by.get(r.congregation) ?? { congregation: r.congregation, city: r.city, couples: 0 };
-        e.couples += 1;
-        by.set(r.congregation, e);
-      }
-      return [...by.values()];
-    }
-    case "R03":
-      return AWAITING_PAYMENT.map((r) => ({
-        couple_id: r.coupleId,
-        couple: r.name,
-        congregation: r.congregation,
-        amount_due: r.total,
-        status: r.status,
-      }));
-    case "R04":
-      return PAYMENTS.map((p) => ({
-        payment_id: p.id,
-        couple_id: p.coupleId,
-        couple: p.coupleName,
-        method: METHOD_LABELS[p.method],
-        reference: p.reference,
-        amount: p.amount,
-        paid_on: p.paidOn,
-        status: p.status,
-      }));
-    case "R05":
-      return DEMO_REGISTRATIONS.filter((r) => r.paid < r.total)
-        .map((r) => ({
-          couple_id: r.coupleId,
-          couple: r.name,
-          paid: r.paid,
-          total: r.total,
-          balance: r.total - r.paid,
-        }))
-        .sort((a, b) => b.balance - a.balance);
-    case "R06": {
-      const m = paymentsByMethod();
-      return (Object.keys(m) as (keyof typeof m)[]).map((k) => ({
-        method: METHOD_LABELS[k],
-        payments: m[k].count,
-        amount: m[k].amount,
-      }));
-    }
-    case "R07":
-      return ROOMS.filter((r) => r.occupiedBy).map((r) => {
-        const reg = registrationById(r.occupiedBy!);
-        return {
-          venue: r.venue,
-          room: r.number,
-          type: r.type,
-          couple_id: reg?.coupleId ?? "",
-          couple: reg?.name ?? "",
-          congregation: reg?.congregation ?? "",
-        };
-      });
-    case "R08":
-      return occupancyByVenue().map((v) => ({
-        venue: v.venue,
-        total_rooms: v.total,
-        occupied: v.occupied,
-        available: v.available,
-        out_of_service: v.outOfService,
-        occupancy_rate: `${v.rate}%`,
-      }));
-    case "R09":
-      return SELF_ARRANGED.map((r) => ({
-        couple_id: r.coupleId,
-        couple: r.name,
-        congregation: r.congregation,
-        city: r.city,
-      }));
-    case "R10":
-      return MEAL_PERIODS.map((m) => ({
-        day: m.day,
-        date: m.date,
-        service: m.service,
-        serves_at: m.servesAt,
-        entitled: m.entitled,
-        redeemed: m.redeemed,
-      }));
-    case "R11":
-      return DIETARY_TALLY.map((d) => ({
-        requirement: d.requirement,
-        heads: d.heads,
-        severity: d.severity,
-      }));
-    case "R12":
-      return DEMO_REGISTRATIONS.filter(isCredentialEligible).flatMap((r) =>
-        issueCredentials(toCredentialRegistration(r)).map((c) => ({
-          couple_id: r.coupleId,
-          person: c.fullName,
-          credential_code: c.code,
-          role: c.role,
-          congregation: c.congregation,
-        })),
-      );
-    default:
-      return [];
+/**
+ * Reports.
+ *
+ * Every report here was previously built from DEMO_REGISTRATIONS, so a
+ * treasurer could export a finance reconciliation to Excel, see plausible
+ * couples and totals, and take it to a committee. It was fiction in a real
+ * .xlsx — worse than a wrong number on screen, because a spreadsheet gets
+ * forwarded.
+ *
+ * The catalogue and every row now come from /api/admin/reports. Excel is
+ * generated server-side so the conference logo can be embedded; PDF is the
+ * browser's own print, against a stylesheet built for it.
+ */
+
+type ReportDefinition = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  columns: { key: string; label: string; type?: string }[];
+  unavailable?: string;
+};
+
+type Loaded = ReportDefinition & {
+  rows: Record<string, string | number | null>[];
+};
+
+function fmt(value: string | number | null, type?: string) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (type === "money") {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(Number(value));
   }
+  if (type === "number") return new Intl.NumberFormat().format(Number(value));
+  return String(value);
 }
 
-function toCsv(rows: Record<string, string | number>[]): string {
-  if (rows.length === 0) return "";
-  const headers = Object.keys(rows[0]);
-  const escape = (v: string | number) => {
-    const s = String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  return [
-    headers.join(","),
-    ...rows.map((r) => headers.map((h) => escape(r[h] ?? "")).join(",")),
-  ].join("\n");
-}
+export default function ReportsPage() {
+  const [catalogue, setCatalogue] = useState<ReportDefinition[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-const CATEGORIES = [
-  "All",
-  "Registrations",
-  "Finance",
-  "Accommodation",
-  "Catering",
-  "Attendance",
-] as const;
-
-export default function AdminReportsPage() {
-  const catalogue = reportCatalogue();
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
+  const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
-  const [preview, setPreview] = useState<ReportDefinition | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return catalogue.filter(
-      (r) =>
-        (category === "All" || r.category === category) &&
-        (!q || [r.name, r.description, r.id].join(" ").toLowerCase().includes(q)),
-    );
-  }, [catalogue, category, query]);
+  const [preview, setPreview] = useState<Loaded | null>(null);
+  const [previewing, setPreviewing] = useState<string | null>(null);
 
-  const previewRows = preview ? buildRows(preview.id) : [];
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/reports");
+        if (!res.ok) {
+          const b = await res.json().catch(() => null);
+          setError(b?.error ?? "Could not load the report catalogue.");
+        } else {
+          setCatalogue((await res.json()).reports ?? []);
+        }
+      } catch {
+        setError("Could not reach the server.");
+      }
+      setLoading(false);
+    })();
+  }, []);
 
-  /** Real .xlsx, with the report name as the sheet name. */
-  function downloadXlsx(report: ReportDefinition) {
-    const rows = buildRows(report.id);
-    if (rows.length === 0) return;
-    const ws = XLSX.utils.json_to_sheet(rows);
-    // Size each column to its widest value so the sheet opens readable.
-    ws["!cols"] = Object.keys(rows[0]).map((h) => ({
-      wch: Math.min(40, Math.max(h.length + 2,
-        ...rows.map((r) => String(r[h] ?? "").length + 2))),
-    }));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, report.id);
-    XLSX.writeFile(wb, `${report.id}-${slug(report.name)}.xlsx`);
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(catalogue.map((r) => r.category)))],
+    [catalogue],
+  );
+
+  const filtered = catalogue.filter(
+    (r) =>
+      (category === "All" || r.category === category) &&
+      (query.trim() === "" ||
+        `${r.name} ${r.description}`.toLowerCase().includes(query.toLowerCase())),
+  );
+
+  async function load(report: ReportDefinition) {
+    setPreviewing(report.id);
+    try {
+      const res = await fetch(`/api/admin/reports/${report.id}`);
+      if (res.ok) setPreview(await res.json());
+    } finally {
+      setPreviewing(null);
+    }
   }
 
-  /**
-   * Branded PDF via the browser's own print-to-PDF — no extra dependency,
-   * and the church gets the conference letterhead on every page.
-   */
-  function downloadPdf(report: ReportDefinition) {
-    setPreview(report);
-    setTimeout(() => window.print(), 120);
+  function excel(report: ReportDefinition) {
+    // Server-generated so the letterhead and logo are embedded.
+    window.location.href = `/api/admin/reports/${report.id}?format=xlsx`;
   }
 
-  function slug(s: string) {
-    return s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  }
-
-  function download(report: ReportDefinition) {
-    const csv = toCsv(buildRows(report.id));
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  async function csv(report: ReportDefinition) {
+    const res = await fetch(`/api/admin/reports/${report.id}`);
+    if (!res.ok) return;
+    const data: Loaded = await res.json();
+    const head = data.columns.map((c) => c.label).join(",");
+    const body = data.rows
+      .map((r) =>
+        data.columns
+          .map((c) => {
+            const v = String(r[c.key] ?? "");
+            return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+          })
+          .join(","),
+      )
+      .join("\n");
+    const blob = new Blob([`${head}\n${body}`], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${report.id}-${slug(report.name)}.csv`;
+    a.download = `${report.id}-${report.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function pdf(report: ReportDefinition) {
+    await load(report);
+    // Give the preview a frame to paint before the print dialog takes over.
+    setTimeout(() => window.print(), 200);
   }
 
   return (
     <div>
       <PageHeader
         title="Reports"
-        description="Every report is generated live from current records. Preview on screen or download as CSV."
+        description="Generated live from the conference database. Preview on screen, or download as a branded Excel workbook, CSV or PDF."
       />
 
-      <Card className="p-4">
+      {error ? (
+        <Card className="mb-4 flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800 print:hidden">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </Card>
+      ) : null}
+
+      <Card className="p-4 print:hidden">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <button
                 key={c}
                 onClick={() => setCategory(c)}
@@ -261,7 +188,14 @@ export default function AdminReportsPage() {
         </div>
       </Card>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500 print:hidden">
+          <Loader2 className="size-5 animate-spin" />
+          <span className="ml-2 text-sm">Loading reports…</span>
+        </div>
+      ) : null}
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3 print:hidden">
         {filtered.map((r) => (
           <Card key={r.id} className="flex flex-col p-5">
             <div className="flex items-start justify-between gap-3">
@@ -272,99 +206,153 @@ export default function AdminReportsPage() {
             </div>
             <h3 className="mt-4 font-bold text-navy-900">{r.name}</h3>
             <p className="mt-1 flex-1 text-sm text-navy-500">{r.description}</p>
-            <p className="mt-3 text-xs font-semibold text-navy-400">
-              {r.rows} row{r.rows === 1 ? "" : "s"}
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="outline" size="sm" onClick={() => setPreview(r)}>
-                Preview
-              </Button>
-              <Button variant="brand" size="sm" onClick={() => downloadXlsx(r)}>
-                <FileSpreadsheet className="size-4" /> Excel
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => download(r)}>
-                <Download className="size-4" /> CSV
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => downloadPdf(r)}>
-                <Printer className="size-4" /> PDF
-              </Button>
-            </div>
+
+            {r.unavailable ? (
+              <p className="mt-3 flex items-start gap-2 rounded-lg bg-navy-50 px-3 py-2 text-xs text-navy-500">
+                <Info className="mt-0.5 size-3.5 shrink-0" />
+                {r.unavailable}
+              </p>
+            ) : (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void load(r)}
+                  disabled={previewing === r.id}
+                >
+                  {previewing === r.id ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : null}
+                  Preview
+                </Button>
+                <Button variant="brand" size="sm" onClick={() => excel(r)}>
+                  <FileSpreadsheet className="size-4" /> Excel
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => void csv(r)}>
+                  <Download className="size-4" /> CSV
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => void pdf(r)}>
+                  <Printer className="size-4" /> PDF
+                </Button>
+              </div>
+            )}
           </Card>
         ))}
       </div>
 
-      {preview && (
+      {preview ? (
         <Card className="mt-6 p-0 print-report">
-          <div className="hidden print:block border-b border-navy-200 p-5">
-            <p className="text-sm font-extrabold text-navy-900">
-              Reformed Church International
-            </p>
-            <p className="text-xs font-semibold uppercase tracking-wider text-navy-500">
-              Annual Couples Conference 2027 · 9–11 July 2027 · Clevers Lakeside Resort
-            </p>
-          </div>
-          <div className="flex items-center justify-between border-b border-navy-100 p-5">
-            <div>
-              <h2 className="text-lg font-bold text-navy-900">
-                {preview.id} · {preview.name}
-              </h2>
-              <p className="mt-0.5 text-sm text-navy-500">
-                {previewRows.length} row{previewRows.length === 1 ? "" : "s"}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 print-hide">
-              <Button variant="ghost" size="sm" onClick={() => setPreview(null)}>
+          {/* Letterhead — on screen it is quiet, in print it is the header. */}
+          <div className="border-b border-navy-100 p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-600">
+                  {CONFERENCE.host}
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold text-navy-900">
+                  {preview.name}
+                </h2>
+                <p className="mt-1 text-sm text-navy-500">
+                  {CONFERENCE.name} {CONFERENCE.edition} · {CONFERENCE.dateLabel} ·{" "}
+                  {CONFERENCE.venue}, {CONFERENCE.venueRegion}
+                </p>
+                <p className="mt-1 text-xs text-navy-400">
+                  {preview.description} · Generated{" "}
+                  {new Date().toLocaleString("en-GB")} · {preview.rows.length} row
+                  {preview.rows.length === 1 ? "" : "s"}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="print:hidden"
+                onClick={() => setPreview(null)}
+              >
                 Close
               </Button>
-              <Button variant="outline" size="sm" onClick={() => download(preview)}>
-                <Download className="size-4" /> CSV
-              </Button>
-              <Button variant="brand" size="sm" onClick={() => downloadXlsx(preview)}>
-                <FileSpreadsheet className="size-4" /> Excel
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => window.print()}>
-                <Printer className="size-4" /> PDF
-              </Button>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            {previewRows.length === 0 ? (
-              <p className="p-8 text-center text-sm text-navy-500">
-                This report currently returns no rows.
-              </p>
-            ) : (
-              <table className="w-full text-sm">
+
+          {preview.rows.length === 0 ? (
+            <p className="p-8 text-center text-sm text-navy-500">
+              No records yet for this report.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-navy-100 text-left text-xs font-semibold uppercase tracking-wider text-navy-400">
-                    {Object.keys(previewRows[0]).map((h) => (
-                      <th key={h} className="px-5 py-3 whitespace-nowrap">
-                        {h.replace(/_/g, " ")}
+                  <tr className="bg-navy-900 text-white">
+                    {preview.columns.map((c) => (
+                      <th
+                        key={c.key}
+                        className={cn(
+                          "whitespace-nowrap px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider",
+                          (c.type === "money" || c.type === "number") &&
+                            "text-right",
+                        )}
+                      >
+                        {c.label}
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {previewRows.slice(0, 25).map((row, i) => (
-                    <tr key={i} className="border-b border-navy-50 last:border-0">
-                      {Object.keys(previewRows[0]).map((h) => (
-                        <td key={h} className="px-5 py-2.5 whitespace-nowrap text-navy-700">
-                          {String(row[h] ?? "")}
+                  {preview.rows.map((row, i) => (
+                    <tr
+                      key={i}
+                      className={cn(
+                        "border-b border-navy-100",
+                        i % 2 === 1 && "bg-navy-50/50",
+                      )}
+                    >
+                      {preview.columns.map((c) => (
+                        <td
+                          key={c.key}
+                          className={cn(
+                            "whitespace-nowrap px-3 py-2 text-navy-800",
+                            (c.type === "money" || c.type === "number") &&
+                              "text-right tabular-nums",
+                          )}
+                        >
+                          {fmt(row[c.key], c.type)}
                         </td>
                       ))}
                     </tr>
                   ))}
                 </tbody>
+                {preview.columns.some((c) => c.type === "money") ? (
+                  <tfoot>
+                    <tr className="border-t-2 border-navy-900 font-extrabold text-navy-900">
+                      {preview.columns.map((c, i) => (
+                        <td
+                          key={c.key}
+                          className={cn(
+                            "px-3 py-2.5",
+                            (c.type === "money" || c.type === "number") &&
+                              "text-right tabular-nums",
+                          )}
+                        >
+                          {i === 0
+                            ? "Total"
+                            : c.type === "money"
+                              ? fmt(
+                                  preview.rows.reduce(
+                                    (sum, r) => sum + Number(r[c.key] ?? 0),
+                                    0,
+                                  ),
+                                  "money",
+                                )
+                              : ""}
+                        </td>
+                      ))}
+                    </tr>
+                  </tfoot>
+                ) : null}
               </table>
-            )}
-          </div>
-          {previewRows.length > 25 && (
-            <p className="border-t border-navy-100 p-4 text-center text-xs text-navy-400">
-              Showing the first 25 rows — the CSV contains all{" "}
-              {previewRows.length}.
-            </p>
+            </div>
           )}
         </Card>
-      )}
+      ) : null}
     </div>
   );
 }
