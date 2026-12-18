@@ -85,6 +85,76 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE sponsor ADD COLUMN IF NOT EXISTS interests text[];
     `,
   },
+  {
+    id: "005_couples_awards",
+    sql: `
+      -- Nominations for the Couples Awards. The category is a text id from
+      -- lib/awards.ts rather than a foreign key: the categories are the
+      -- church's own list and change by decision, not by data entry.
+      CREATE TABLE IF NOT EXISTS award_nomination (
+        id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        category_id     text NOT NULL,
+
+        -- Nominees are usually registered couples, but not always: a couple
+        -- may nominate someone who registered under a different name, so the
+        -- typed name is what is displayed and the link is a convenience.
+        registration_id uuid REFERENCES registration (id) ON DELETE SET NULL,
+        nominee_name    text NOT NULL,
+        congregation    text,
+        reason          text,
+
+        nominated_by_id uuid REFERENCES registration (id) ON DELETE SET NULL,
+
+        -- Nominations are moderated before they can be voted on. A public
+        -- ballot that anyone can write onto needs a person between the form
+        -- and the screen.
+        status          text NOT NULL DEFAULT 'PENDING'
+                        CHECK (status IN ('PENDING','APPROVED','REJECTED')),
+
+        created_at      timestamptz NOT NULL DEFAULT now()
+      );
+
+      CREATE INDEX IF NOT EXISTS award_nomination_category_idx
+        ON award_nomination (category_id, status);
+
+      -- One nomination per couple per category, so a couple cannot stuff the
+      -- shortlist with the same name twice.
+      CREATE UNIQUE INDEX IF NOT EXISTS award_nomination_once_idx
+        ON award_nomination (category_id, nominated_by_id)
+        WHERE nominated_by_id IS NOT NULL;
+
+      CREATE TABLE IF NOT EXISTS award_vote (
+        id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        nomination_id  uuid NOT NULL REFERENCES award_nomination (id) ON DELETE CASCADE,
+        category_id    text NOT NULL,
+        voter_id       uuid NOT NULL REFERENCES registration (id) ON DELETE CASCADE,
+        created_at     timestamptz NOT NULL DEFAULT now()
+      );
+
+      -- The integrity rule the whole ballot rests on: one vote per couple
+      -- per category, enforced by the database rather than by the screen
+      -- that happens to be in front of someone.
+      CREATE UNIQUE INDEX IF NOT EXISTS award_vote_once_idx
+        ON award_vote (category_id, voter_id);
+
+      CREATE INDEX IF NOT EXISTS award_vote_nomination_idx
+        ON award_vote (nomination_id);
+
+      -- A single row holding the four timestamps. The committee moves these
+      -- from the console, because a programme always shifts on the day.
+      CREATE TABLE IF NOT EXISTS award_window (
+        id                   boolean PRIMARY KEY DEFAULT true CHECK (id),
+        nominations_open_at  timestamptz,
+        nominations_close_at timestamptz,
+        voting_open_at       timestamptz,
+        voting_close_at      timestamptz,
+        results_visible      boolean NOT NULL DEFAULT false,
+        updated_at           timestamptz NOT NULL DEFAULT now()
+      );
+
+      INSERT INTO award_window (id) VALUES (true) ON CONFLICT (id) DO NOTHING;
+    `,
+  },
 ];
 
 async function ensureLedger(): Promise<void> {

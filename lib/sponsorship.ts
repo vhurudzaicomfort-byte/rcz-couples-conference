@@ -83,6 +83,54 @@ const PLACEMENTS = {
   ],
 };
 
+/**
+ * How each tier looks.
+ *
+ * Real metal gradients rather than palette tints: a tier called Gold that
+ * renders as a pale yellow chip reads as a label, not a rank. Every value is
+ * an explicit colour rather than a theme token, because these must survive
+ * dark mode unchanged — a gold badge that inverts is no longer gold.
+ *
+ * Each gradient runs light-to-dark across the diagonal, which is what gives
+ * a flat fill the look of a struck surface. Text is dark on every one, so
+ * contrast holds whichever way the page around it goes.
+ */
+export const TIER_LOOK: Record<
+  PackageId,
+  { fill: string; text: string; rail: string; edge: string }
+> = {
+  diamond: {
+    fill: "linear-gradient(135deg,#E3F6FF 0%,#9EDCF7 42%,#49AFDC 100%)",
+    text: "#06293B",
+    rail: "linear-gradient(90deg,#49AFDC,#9EDCF7,#E3F6FF)",
+    edge: "#49AFDC",
+  },
+  platinum: {
+    fill: "linear-gradient(135deg,#F6F8FB 0%,#D3DAE3 45%,#9DA8B6 100%)",
+    text: "#19212E",
+    rail: "linear-gradient(90deg,#9DA8B6,#D3DAE3,#F6F8FB)",
+    edge: "#9DA8B6",
+  },
+  gold: {
+    fill: "linear-gradient(135deg,#FCEBA8 0%,#E9C452 45%,#B8891F 100%)",
+    text: "#3A2A05",
+    rail: "linear-gradient(90deg,#B8891F,#E9C452,#FCEBA8)",
+    edge: "#C9A227",
+  },
+  silver: {
+    fill: "linear-gradient(135deg,#FAFBFD 0%,#DEE3EA 48%,#B4BDC9 100%)",
+    text: "#19212E",
+    rail: "linear-gradient(90deg,#B4BDC9,#DEE3EA,#FAFBFD)",
+    edge: "#B4BDC9",
+  },
+  bronze: {
+    fill: "linear-gradient(135deg,#F0CBA6 0%,#CE8B57 45%,#99582C 100%)",
+    text: "#2E1709",
+    rail: "linear-gradient(90deg,#99582C,#CE8B57,#F0CBA6)",
+    edge: "#B06F3C",
+  },
+};
+
 export const SPONSOR_PACKAGES: SponsorPackage[] = [
   {
     id: "diamond",

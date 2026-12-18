@@ -8,7 +8,12 @@ import { SponsorForm } from "@/components/site/sponsor-form";
 import { SponsorPackages } from "@/components/site/sponsor-packages";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CONFERENCE, SECRETARY_COUPLE } from "@/lib/conference";
-import { ITEMISED, SPONSOR_PACKAGES, SPONSOR_TERMS } from "@/lib/sponsorship";
+import {
+  ITEMISED,
+  SPONSOR_PACKAGES,
+  SPONSOR_TERMS,
+  TIER_LOOK,
+} from "@/lib/sponsorship";
 
 export const metadata: Metadata = {
   title: "Sponsorship opportunities",
@@ -47,10 +52,24 @@ export default function SponsorPage() {
               {SPONSOR_PACKAGES.map((p) => (
                 <div
                   key={p.id}
-                  className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3"
+                  className="overflow-hidden rounded-2xl border border-white/15 bg-white/5"
                 >
-                  <p className="text-sm text-navy-300">{p.name}</p>
-                  <p className="mt-0.5 text-xl font-extrabold">{p.amount}</p>
+                  <div
+                    className="h-1.5 w-full"
+                    style={{ background: TIER_LOOK[p.id].rail }}
+                  />
+                  <div className="px-4 py-3">
+                    <span
+                      className="theme-fixed inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.12em] ring-1 ring-black/10"
+                      style={{
+                        background: TIER_LOOK[p.id].fill,
+                        color: TIER_LOOK[p.id].text,
+                      }}
+                    >
+                      {p.name}
+                    </span>
+                    <p className="mt-2 text-xl font-extrabold">{p.amount}</p>
+                  </div>
                 </div>
               ))}
             </div>

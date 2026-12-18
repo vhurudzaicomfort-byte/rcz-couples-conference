@@ -5,7 +5,7 @@ import { Check, Minus } from "lucide-react";
 import {
   SPONSOR_PACKAGES,
   COMPARE_ROWS,
-  type PackageId,
+  TIER_LOOK,
 } from "@/lib/sponsorship";
 import { cn } from "@/lib/utils";
 
@@ -17,36 +17,6 @@ import { cn } from "@/lib/utils";
  * across every tier. Neither view is a summary of the other — the grid is
  * written to line up, the cards are written to be read.
  */
-
-// Diamond carries the most weight on the page and Bronze the least, which is
-// the whole point of a tier: the order should be visible before it is read.
-const STYLE: Record<PackageId, { ring: string; chip: string; rail: string }> = {
-  diamond: {
-    ring: "border-brand-300 ring-1 ring-brand-200 shadow-soft",
-    chip: "bg-brand-600 text-white",
-    rail: "bg-gradient-to-r from-brand-600 via-brand-400 to-brand-200",
-  },
-  platinum: {
-    ring: "border-navy-200 shadow-soft",
-    chip: "bg-navy-900 text-white",
-    rail: "bg-gradient-to-r from-navy-800 to-navy-400",
-  },
-  gold: {
-    ring: "border-navy-150 border-navy-200",
-    chip: "bg-amber-100 text-amber-900",
-    rail: "bg-gradient-to-r from-amber-500 to-amber-300",
-  },
-  silver: {
-    ring: "border-navy-100",
-    chip: "bg-navy-100 text-navy-800",
-    rail: "bg-navy-300",
-  },
-  bronze: {
-    ring: "border-navy-100",
-    chip: "bg-navy-100 text-navy-700",
-    rail: "bg-navy-200",
-  },
-};
 
 export function SponsorPackages() {
   const [view, setView] = useState<"details" | "compare">("details");
@@ -92,25 +62,23 @@ function Details() {
   return (
     <div className="mt-8 grid gap-5 lg:grid-cols-2">
       {SPONSOR_PACKAGES.map((p, i) => {
-        const s = STYLE[p.id];
+        const look = TIER_LOOK[p.id];
         return (
           <div
             key={p.id}
             className={cn(
               "flex flex-col overflow-hidden rounded-3xl border bg-white",
-              s.ring,
               // Diamond spans both columns: it is the one being sold hardest.
               i === 0 && "lg:col-span-2",
             )}
+            style={{ borderColor: look.edge }}
           >
-            <div className={cn("h-1.5 w-full", s.rail)} />
+            <div className="h-2 w-full" style={{ background: look.rail }} />
             <div className="flex flex-1 flex-col p-6 sm:p-7">
               <div className="flex flex-wrap items-center gap-3">
                 <span
-                  className={cn(
-                    "rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider",
-                    s.chip,
-                  )}
+                  className="theme-fixed rounded-full px-4 py-1.5 text-sm font-extrabold uppercase tracking-[0.14em] shadow-sm ring-1 ring-black/10"
+                  style={{ background: look.fill, color: look.text }}
                 >
                   {p.name}
                 </span>
@@ -181,16 +149,21 @@ function Compare() {
     <div className="mt-8 overflow-x-auto rounded-3xl border border-navy-100">
       <table className="w-full min-w-[860px] border-collapse bg-white text-sm">
         <thead>
-          <tr className="bg-navy-900 text-white">
-            <th className="sticky left-0 z-10 bg-navy-900 px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider">
+          <tr className="theme-fixed bg-navy-900 text-white">
+            <th className="theme-fixed sticky left-0 z-10 bg-navy-900 px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider">
               Benefit
             </th>
             {SPONSOR_PACKAGES.map((p) => (
-              <th
-                key={p.id}
-                className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider"
-              >
-                {p.name}
+              <th key={p.id} className="px-4 py-3 text-left align-bottom">
+                <span
+                  className="theme-fixed inline-block rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] ring-1 ring-black/10"
+                  style={{
+                    background: TIER_LOOK[p.id].fill,
+                    color: TIER_LOOK[p.id].text,
+                  }}
+                >
+                  {p.name}
+                </span>
               </th>
             ))}
           </tr>
@@ -205,7 +178,7 @@ function Compare() {
                 scope="row"
                 className={cn(
                   "sticky left-0 z-10 px-5 py-3 text-left font-semibold text-navy-800",
-                  i % 2 === 1 ? "bg-[#f7f9fc]" : "bg-white",
+                  i % 2 === 1 ? "bg-navy-50" : "bg-white",
                 )}
               >
                 {row.label}
