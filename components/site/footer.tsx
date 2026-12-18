@@ -110,7 +110,7 @@ export function Footer() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${label} — Reformed Church International`}
+                      aria-label={label}
                       className="inline-flex size-10 items-center justify-center rounded-xl bg-white/5 text-navy-200 ring-1 ring-white/10 transition-colors hover:bg-brand-500 hover:text-white"
                     >
                       <Icon className="size-4.5" width={18} height={18} />

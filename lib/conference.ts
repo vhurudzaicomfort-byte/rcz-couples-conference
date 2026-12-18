@@ -211,7 +211,15 @@ export type SocialLink = {
 };
 
 export const SOCIAL_LINKS: SocialLink[] = [
-  { key: "facebook", label: "Facebook", href: "" },
+  // The RCISA Pretoria congregation's page. It is not the denomination's
+  // own page and not the conference's, so the label says whose it is —
+  // a bare "Facebook" icon would imply couples were being sent to an
+  // official conference account that does not exist.
+  {
+    key: "facebook",
+    label: "Facebook — Reformed Church International South Africa, Pretoria Congregation",
+    href: "https://www.facebook.com/RCISAPTACongregation",
+  },
   { key: "instagram", label: "Instagram", href: "" },
   { key: "youtube", label: "YouTube", href: "" },
   { key: "tiktok", label: "TikTok", href: "" },
