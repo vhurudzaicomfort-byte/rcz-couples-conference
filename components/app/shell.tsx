@@ -23,34 +23,27 @@ import {
   PROVIDER_NAV,
   type NavSection,
 } from "@/components/app/nav-config";
-import { DEMO_COUPLE } from "@/lib/demo";
-import { initials } from "@/lib/utils";
+import { useIdentity } from "@/lib/use-identity";
+import { coupleInitials } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 type Role = "attendee" | "admin" | "provider";
 
+/**
+ * Who the chrome says you are.
+ *
+ * The attendee entry used to be a fixture, so every couple signed in and
+ * saw a different couple's name and email in their own portal header. The
+ * name now comes from the session; these are only the fallbacks shown while
+ * it loads or when there is no session to read.
+ */
 const ROLE_META: Record<
   Role,
   { nav: NavSection[]; label: string; who: string; email: string }
 > = {
-  attendee: {
-    nav: ATTENDEE_NAV,
-    label: "Attendee Portal",
-    who: DEMO_COUPLE.displayName,
-    email: DEMO_COUPLE.email,
-  },
-  admin: {
-    nav: ADMIN_NAV,
-    label: "Admin Console",
-    who: "Conference Secretariat",
-    email: "admin@rczinternational.org",
-  },
-  provider: {
-    nav: PROVIDER_NAV,
-    label: "Provider Portal",
-    who: "Great Zimbabwe Lodges",
-    email: "ops@gzlodges.com",
-  },
+  attendee: { nav: ATTENDEE_NAV, label: "Attendee Portal", who: "Your account", email: "" },
+  admin: { nav: ADMIN_NAV, label: "Admin Console", who: "Conference office", email: "" },
+  provider: { nav: PROVIDER_NAV, label: "Provider Portal", who: "Service provider", email: "" },
 };
 
 function SidebarNav({
@@ -124,6 +117,9 @@ export function AppShell({
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const meta = ROLE_META[role];
+  const identity = useIdentity(role);
+  const who = identity.who ?? meta.who;
+  const email = identity.email ?? meta.email;
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -251,7 +247,7 @@ export function AppShell({
                 className="flex items-center gap-2 rounded-xl py-1 pl-1 pr-2 hover:bg-navy-50"
               >
                 <span className="inline-flex size-9 items-center justify-center rounded-full bg-navy-800 text-xs font-bold text-white">
-                  {initials(meta.who)}
+                  {coupleInitials(who)}
                 </span>
                 <ChevronDown className="hidden size-4 text-navy-400 sm:block" />
               </button>
@@ -267,8 +263,8 @@ export function AppShell({
                       className="absolute right-0 z-20 mt-2 w-60 overflow-hidden rounded-2xl border border-navy-100 bg-white p-1.5 shadow-lift"
                     >
                       <div className="rounded-xl px-3 py-2.5">
-                        <p className="truncate text-sm font-bold text-navy-900">{meta.who}</p>
-                        <p className="truncate text-xs text-navy-500">{meta.email}</p>
+                        <p className="truncate text-sm font-bold text-navy-900">{who}</p>
+                        <p className="truncate text-xs text-navy-500">{email}</p>
                       </div>
                       <div className="my-1 h-px bg-navy-100" />
                       <Link href="/dashboard/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-navy-700 hover:bg-navy-50">

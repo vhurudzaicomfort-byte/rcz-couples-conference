@@ -1,280 +1,180 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Printer, IdCard, Search, AlertTriangle, Check } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Search, Loader2, AlertCircle, IdCard, CheckCircle2, Printer } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Lanyard } from "@/components/credentials/lanyard";
-import { Wristband } from "@/components/credentials/wristband";
-import {
-  DEMO_REGISTRATIONS,
-  isCredentialEligible,
-  toCredentialRegistration,
-  type DemoRegistration,
-} from "@/lib/demo";
-import { issueCredentials, type CredentialFormat } from "@/lib/credentials";
-import { cn } from "@/lib/utils";
 
-const STATUS_TONE: Record<DemoRegistration["status"], "green" | "orange" | "red" | "brand"> = {
-  Verified: "green",
-  "Deposit verified": "brand",
-  "Pending verification": "orange",
-  Rejected: "red",
+/**
+ * Issued credentials, and who has checked in.
+ *
+ * Previously a fixture of invented lanyards. On the day this is the screen
+ * someone stands at a door with, so an invented row is a person waved
+ * through who never registered.
+ */
+type Row = {
+  code: string;
+  person_ref: string;
+  person_name: string;
+  ref: string;
+  couple: string;
+  congregation: string;
+  issued_at: string;
+  checked_in_at: string | null;
 };
 
 export default function CredentialsPage() {
-  const [format, setFormat] = useState<CredentialFormat>("lanyard");
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(DEMO_REGISTRATIONS.filter(isCredentialEligible).map((r) => r.coupleId)),
-  );
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/credentials");
+        const b = await res.json().catch(() => null);
+        if (!res.ok) setError(b?.error ?? "Could not load credentials.");
+        else setRows(b.credentials ?? []);
+      } catch {
+        setError("Could not reach the server.");
+      }
+      setLoading(false);
+    })();
+  }, []);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return DEMO_REGISTRATIONS;
-    return DEMO_REGISTRATIONS.filter((r) =>
-      [r.name, r.coupleId, r.congregation, r.city]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
+    const s = q.trim().toLowerCase();
+    if (!s) return rows;
+    return rows.filter(
+      (r) =>
+        r.person_name?.toLowerCase().includes(s) ||
+        r.couple.toLowerCase().includes(s) ||
+        r.ref.toLowerCase().includes(s) ||
+        r.code.toLowerCase().includes(s),
     );
-  }, [query]);
+  }, [rows, q]);
 
-  const eligibleIds = useMemo(
-    () => DEMO_REGISTRATIONS.filter(isCredentialEligible).map((r) => r.coupleId),
-    [],
-  );
-
-  /**
-   * Credentials for every selected, eligible registration. Issuance is
-   * deterministic, so re-printing a batch reproduces exactly the same
-   * codes — a reprint never invalidates a badge already in someone's hand.
-   */
-  const credentials = useMemo(
-    () =>
-      DEMO_REGISTRATIONS.filter(
-        (r) => selected.has(r.coupleId) && isCredentialEligible(r),
-      ).flatMap((r) => issueCredentials(toCredentialRegistration(r))),
-    [selected],
-  );
-
-  const toggle = (id: string) =>
-    setSelected((prev) => {
-      const nextSet = new Set(prev);
-      if (nextSet.has(id)) nextSet.delete(id);
-      else nextSet.add(id);
-      return nextSet;
-    });
-
-  const allEligibleSelected = eligibleIds.every((id) => selected.has(id));
-
-  const blockedCount = DEMO_REGISTRATIONS.filter(
-    (r) => selected.has(r.coupleId) && !isCredentialEligible(r),
-  ).length;
+  const checkedIn = rows.filter((r) => r.checked_in_at).length;
 
   return (
     <div>
-      <div className="print-hide">
-        <PageHeader
-          title="Lanyards & wristbands"
-          description="Issue and print conference credentials. One credential per person — a couple receives two. Codes are deterministic, so reprinting never changes a badge already issued."
-          actions={
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setSelected(allEligibleSelected ? new Set() : new Set(eligibleIds))
-                }
-              >
-                {allEligibleSelected ? "Clear selection" : "Select all eligible"}
-              </Button>
-              <Button
-                variant="brand"
-                size="sm"
-                onClick={() => window.print()}
-                disabled={credentials.length === 0}
-              >
-                <Printer className="size-4" />
-                Print {credentials.length > 0 ? `(${credentials.length})` : ""}
-              </Button>
-            </>
-          }
-        />
+      <PageHeader
+        title="Lanyards & wristbands"
+        description="Every credential issued, and who has arrived."
+        actions={
+          rows.length > 0 ? (
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
+              <Printer className="size-4" /> Print
+            </Button>
+          ) : null
+        }
+      />
 
-        {/* Format switch */}
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
-          <FormatCard
-            active={format === "lanyard"}
-            onClick={() => setFormat("lanyard")}
-            title="Lanyard"
-            detail="95 × 135 mm · 4 per A4 sheet (portrait)"
-          />
-          <FormatCard
-            active={format === "wristband"}
-            onClick={() => setFormat("wristband")}
-            title="Wristband"
-            detail="245 × 25 mm · 7 per A4 sheet (landscape)"
+      {error ? (
+        <Card className="mb-4 flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </Card>
+      ) : null}
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+            Issued
+          </p>
+          <p className="mt-2 text-3xl font-extrabold text-navy-900">{rows.length}</p>
+        </Card>
+        <Card className="p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+            Checked in
+          </p>
+          <p className="mt-2 text-3xl font-extrabold text-navy-900">{checkedIn}</p>
+        </Card>
+        <Card className="p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+            Still expected
+          </p>
+          <p className="mt-2 text-3xl font-extrabold text-navy-900">
+            {rows.length - checkedIn}
+          </p>
+        </Card>
+      </div>
+
+      <Card className="mt-4 p-4">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-navy-400" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search by name, couple, reference or code…"
+            className="pl-10"
+            aria-label="Search credentials"
           />
         </div>
+      </Card>
 
-        {/* Selection table */}
-        <Card className="mb-6 p-0">
-          <div className="border-b border-navy-100 p-4">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-navy-400" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name, couple ID, congregation or city"
-                className="pl-9"
-                aria-label="Search registrations"
-              />
-            </div>
-          </div>
-
+      {loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      ) : filtered.length === 0 ? (
+        <Card className="mt-4 px-6 py-14 text-center">
+          <IdCard className="mx-auto size-8 text-navy-300" />
+          <p className="mt-3 font-semibold text-navy-800">
+            {rows.length === 0 ? "No credentials issued yet" : "Nothing matches that search"}
+          </p>
+          <p className="mt-1 text-sm text-navy-500">
+            {rows.length === 0
+              ? "Credentials are issued automatically once a couple's payment is verified in full."
+              : "Try a different term."}
+          </p>
+        </Card>
+      ) : (
+        <Card className="mt-4 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[720px] text-left">
               <thead>
-                <tr className="border-b border-navy-100 text-left text-xs font-semibold uppercase tracking-wider text-navy-400">
-                  <th className="p-3 pl-4">Print</th>
-                  <th className="p-3">Couple</th>
-                  <th className="p-3">Couple ID</th>
-                  <th className="p-3">Congregation</th>
-                  <th className="p-3">Payment</th>
+                <tr className="text-xs font-semibold uppercase tracking-wide text-navy-400">
+                  <th className="px-5 py-3">Person</th>
+                  <th className="px-5 py-3">Couple</th>
+                  <th className="px-5 py-3">Code</th>
+                  <th className="px-5 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody>
-                {filtered.map((r) => {
-                  const eligible = isCredentialEligible(r);
-                  return (
-                    <tr
-                      key={r.coupleId}
-                      className={cn(
-                        "border-b border-navy-50 last:border-0",
-                        !eligible && "bg-navy-50/40",
+              <tbody className="divide-y divide-navy-100 border-t border-navy-100">
+                {filtered.map((r) => (
+                  <tr key={r.code} className="transition-colors hover:bg-navy-50/60">
+                    <td className="px-5 py-3.5">
+                      <p className="text-sm font-bold text-navy-900">{r.person_name}</p>
+                      <p className="text-xs text-navy-400">{r.congregation}</p>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p className="text-sm text-navy-700">{r.couple}</p>
+                      <p className="text-xs text-navy-400">{r.ref}</p>
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-sm text-navy-700">
+                      {r.code}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      {r.checked_in_at ? (
+                        <Badge tone="green">
+                          <CheckCircle2 className="size-3.5" /> Checked in
+                        </Badge>
+                      ) : (
+                        <Badge tone="navy">Issued</Badge>
                       )}
-                    >
-                      <td className="p-3 pl-4">
-                        <input
-                          type="checkbox"
-                          checked={selected.has(r.coupleId)}
-                          disabled={!eligible}
-                          onChange={() => toggle(r.coupleId)}
-                          aria-label={`Print credentials for ${r.name}`}
-                          className="size-4 rounded border-navy-300 text-brand-600 focus:ring-brand-500 disabled:opacity-40"
-                        />
-                      </td>
-                      <td className="p-3 font-semibold text-navy-900">
-                        {r.name}
-                      </td>
-                      <td className="p-3 font-mono text-xs text-navy-500">
-                        {r.coupleId}
-                      </td>
-                      <td className="p-3 text-navy-600">{r.congregation}</td>
-                      <td className="p-3">
-                        <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
-                      </td>
-                    </tr>
-                  );
-                })}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </Card>
-
-        {blockedCount > 0 && (
-          <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-orange-200 bg-orange-50/70 p-4 text-sm text-navy-700">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-orange-600" />
-            <span>
-              {blockedCount} selected registration
-              {blockedCount === 1 ? " is" : "s are"} still awaiting payment
-              verification, so no credential is issued for them. Verify the
-              proof of payment first.
-            </span>
-          </div>
-        )}
-
-        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-navy-600">
-          <IdCard className="size-4 text-brand-600" />
-          Print preview — {credentials.length} credential
-          {credentials.length === 1 ? "" : "s"}
-        </div>
-      </div>
-
-      {/*
-        Orientation depends on the artefact: a 245 mm wristband only fits
-        across a landscape sheet, while lanyards tile better in portrait.
-        This rule is emitted after globals.css so it wins the cascade.
-      */}
-      <style>{`@page { size: A4 ${
-        format === "wristband" ? "landscape" : "portrait"
-      }; margin: 6mm; }`}</style>
-
-      {/* The sheet itself — this is what reaches the paper. */}
-      <div className="credential-sheet" data-credential-sheet={format}>
-        {credentials.map((c) =>
-          format === "lanyard" ? (
-            <Lanyard key={c.code} credential={c} />
-          ) : (
-            <Wristband key={c.code} credential={c} />
-          ),
-        )}
-      </div>
-
-      {credentials.length === 0 && (
-        <div className="print-hide rounded-2xl border border-dashed border-navy-200 bg-navy-50/50 p-10 text-center">
-          <p className="text-sm font-semibold text-navy-700">
-            No credentials selected
-          </p>
-          <p className="mt-1 text-sm text-navy-500">
-            Select one or more verified registrations above to build a print
-            sheet.
-          </p>
-        </div>
       )}
     </div>
-  );
-}
-
-function FormatCard({
-  active,
-  onClick,
-  title,
-  detail,
-}: {
-  active: boolean;
-  onClick: () => void;
-  title: string;
-  detail: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "rounded-2xl border p-4 text-left transition-all",
-        active
-          ? "border-brand-500 bg-brand-50 ring-2 ring-brand-500/20"
-          : "border-navy-200 bg-white hover:border-navy-300",
-      )}
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-bold text-navy-900">{title}</span>
-        <span
-          className={cn(
-            "inline-flex size-5 items-center justify-center rounded-full",
-            active ? "bg-brand-500 text-white" : "ring-1 ring-navy-300",
-          )}
-        >
-          {active && <Check className="size-3.5" />}
-        </span>
-      </div>
-      <p className="mt-1.5 text-xs text-navy-500">{detail}</p>
-    </button>
   );
 }

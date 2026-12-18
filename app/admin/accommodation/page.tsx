@@ -1,242 +1,207 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { BedDouble, Download, Home, Wrench, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Search, Loader2, AlertCircle, Bed } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
-import {
-  ROOMS,
-  occupancyByVenue,
-  SELF_ARRANGED,
-  registrationById,
-  type Room,
-} from "@/lib/data/operations";
-import { cn } from "@/lib/utils";
+import { Input, Select } from "@/components/ui/input";
+import { usd } from "@/lib/utils";
 
-export default function AdminAccommodationPage() {
-  const venues = occupancyByVenue();
-  const [venue, setVenue] = useState<string>(venues[0]?.venue ?? "");
-  const [query, setQuery] = useState("");
+/**
+ * Rooming.
+ *
+ * Lists every couple who needs a room, allocated or not — the useful
+ * question here is who still has nowhere to sleep, and a list of
+ * allocations alone cannot answer it.
+ */
+type Row = {
+  ref: string;
+  couple: string;
+  congregation: string;
+  accommodation: string;
+  venue: string | null;
+  room_number: string | null;
+  room_type: string | null;
+  allocated_at: string | null;
+  paid_cents: number;
+  total_cents: number;
+};
 
-  const rooms = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ROOMS.filter((r) => r.venue === venue).filter((r) => {
-      if (!q) return true;
-      const occupant = r.occupiedBy
-        ? registrationById(r.occupiedBy)?.name ?? ""
-        : "";
-      return [r.number, r.type, occupant].join(" ").toLowerCase().includes(q);
+export default function AccommodationPage() {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [view, setView] = useState<"all" | "allocated" | "waiting">("all");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/rooms");
+        const b = await res.json().catch(() => null);
+        if (!res.ok) setError(b?.error ?? "Could not load rooming.");
+        else setRows(b.rooms ?? []);
+      } catch {
+        setError("Could not reach the server.");
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return rows.filter((r) => {
+      const matches =
+        !s ||
+        r.couple.toLowerCase().includes(s) ||
+        r.ref.toLowerCase().includes(s) ||
+        (r.room_number ?? "").toLowerCase().includes(s);
+      const inView =
+        view === "all" ||
+        (view === "allocated" ? Boolean(r.room_number) : !r.room_number);
+      return matches && inView;
     });
-  }, [venue, query]);
+  }, [rows, q, view]);
 
-  const totalRooms = ROOMS.length;
-  const totalOccupied = ROOMS.filter((r) => r.occupiedBy).length;
+  const allocated = rows.filter((r) => r.room_number).length;
 
   return (
     <div>
       <PageHeader
         title="Accommodation"
-        description="Room inventory across every partner venue, with occupancy, housekeeping state and rooming lists ready to hand to providers."
-        actions={
-          <Button variant="outline" size="sm">
-            <Download className="size-4" /> Export rooming list
-          </Button>
-        }
+        description="Who has a room, and who is still waiting for one."
       />
 
-      {/* Venue summary */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {venues.map((v) => (
-          <Card key={v.venue} className="p-5">
-            <p className="text-sm font-bold text-navy-900">{v.venue}</p>
-            <p className="mt-3 text-2xl font-extrabold text-navy-900">
-              {v.occupied}
-              <span className="text-base font-semibold text-navy-400">
-                {" "}
-                / {v.total}
-              </span>
-            </p>
-            <Progress value={v.rate} className="mt-2" />
-            <div className="mt-2 flex justify-between text-xs text-navy-500">
-              <span>{v.available} available</span>
-              {v.outOfService > 0 && (
-                <span className="text-orange-600">
-                  {v.outOfService} out of service
-                </span>
-              )}
-            </div>
-          </Card>
-        ))}
-      </div>
+      {error ? (
+        <Card className="mb-4 flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </Card>
+      ) : null}
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <p className="text-sm font-semibold text-navy-500">Rooms occupied</p>
-          <p className="mt-2 text-2xl font-extrabold text-navy-900">
-            {totalOccupied} / {totalRooms}
+          <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+            Couples
           </p>
+          <p className="mt-2 text-3xl font-extrabold text-navy-900">{rows.length}</p>
         </Card>
         <Card className="p-5">
-          <p className="text-sm font-semibold text-navy-500">
-            Self-arranged lodging
+          <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+            Rooms allocated
           </p>
-          <p className="mt-2 text-2xl font-extrabold text-navy-900">
-            {SELF_ARRANGED.length}
-          </p>
-          <p className="mt-0.5 text-sm text-navy-400">
-            Couples needing no room
-          </p>
+          <p className="mt-2 text-3xl font-extrabold text-navy-900">{allocated}</p>
         </Card>
         <Card className="p-5">
-          <p className="text-sm font-semibold text-navy-500">Out of service</p>
-          <p className="mt-2 text-2xl font-extrabold text-orange-600">
-            {ROOMS.filter((r) => r.housekeeping === "Maintenance").length}
+          <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+            Awaiting a room
           </p>
-          <p className="mt-0.5 text-sm text-navy-400">Under maintenance</p>
+          <p className="mt-2 text-3xl font-extrabold text-navy-900">
+            {rows.length - allocated}
+          </p>
         </Card>
       </div>
 
-      {/* Room board */}
-      <Card className="mt-6 p-0">
-        <div className="flex flex-col gap-3 border-b border-navy-100 p-4 lg:flex-row lg:items-center">
-          <div className="flex flex-wrap gap-2">
-            {venues.map((v) => (
-              <button
-                key={v.venue}
-                onClick={() => setVenue(v.venue)}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
-                  venue === v.venue
-                    ? "bg-brand-500 text-white"
-                    : "bg-navy-50 text-navy-600 hover:bg-navy-100",
-                )}
-              >
-                {v.venue}
-              </button>
-            ))}
-          </div>
-          <div className="relative lg:ml-auto lg:w-72">
+      <Card className="mt-4 p-4">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-navy-400" />
             <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Room number, type or couple"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search by couple, reference or room…"
               className="pl-10"
-              aria-label="Search rooms"
+              aria-label="Search rooming"
             />
           </div>
-        </div>
-
-        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {rooms.map((r) => (
-            <RoomTile key={r.id} room={r} />
-          ))}
-          {rooms.length === 0 && (
-            <p className="col-span-full p-8 text-center text-sm text-navy-500">
-              No rooms match that search.
-            </p>
-          )}
+          <Select
+            value={view}
+            onChange={(e) => setView(e.target.value as typeof view)}
+            className="sm:w-52"
+            aria-label="Filter"
+          >
+            <option value="all">All couples</option>
+            <option value="allocated">Allocated</option>
+            <option value="waiting">Awaiting a room</option>
+          </Select>
         </div>
       </Card>
 
-      {/* Self-arranged */}
-      {SELF_ARRANGED.length > 0 && (
-        <Card className="mt-6 p-5">
-          <div className="flex items-center gap-2">
-            <Home className="size-4 text-brand-600" />
-            <h2 className="font-bold text-navy-900">
-              Arranging their own accommodation
-            </h2>
-          </div>
-          <p className="mt-1 text-sm text-navy-500">
-            No room is held for these couples — they pay the camping fee only.
+      {loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      ) : filtered.length === 0 ? (
+        <Card className="mt-4 px-6 py-14 text-center">
+          <Bed className="mx-auto size-8 text-navy-300" />
+          <p className="mt-3 font-semibold text-navy-800">
+            {rows.length === 0 ? "No couples registered yet" : "Nothing matches"}
           </p>
-          <ul className="mt-4 divide-y divide-navy-50">
-            {SELF_ARRANGED.map((r) => (
-              <li
-                key={r.coupleId}
-                className="flex items-center justify-between py-2.5"
-              >
-                <div>
-                  <p className="font-semibold text-navy-800">{r.name}</p>
-                  <p className="font-mono text-xs text-navy-500">
-                    {r.coupleId}
-                  </p>
-                </div>
-                <span className="text-sm text-navy-500">{r.congregation}</span>
-              </li>
-            ))}
-          </ul>
+        </Card>
+      ) : (
+        <Card className="mt-4 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left">
+              <thead>
+                <tr className="text-xs font-semibold uppercase tracking-wide text-navy-400">
+                  <th className="px-5 py-3">Couple</th>
+                  <th className="px-5 py-3">Chose</th>
+                  <th className="px-5 py-3">Room</th>
+                  <th className="px-5 py-3">Payment</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-navy-100 border-t border-navy-100">
+                {filtered.map((r) => {
+                  const settled = r.paid_cents >= r.total_cents && r.total_cents > 0;
+                  return (
+                    <tr key={r.ref} className="transition-colors hover:bg-navy-50/60">
+                      <td className="px-5 py-3.5">
+                        <p className="text-sm font-bold text-navy-900">{r.couple}</p>
+                        <p className="text-xs text-navy-400">
+                          {r.ref} · {r.congregation}
+                        </p>
+                      </td>
+                      <td className="px-5 py-3.5 text-sm text-navy-600">
+                        {r.accommodation || "—"}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {r.room_number ? (
+                          <>
+                            <p className="text-sm font-bold text-navy-900">
+                              {r.room_number}
+                            </p>
+                            <p className="text-xs text-navy-400">
+                              {r.venue}
+                              {r.room_type ? ` · ${r.room_type}` : ""}
+                            </p>
+                          </>
+                        ) : (
+                          <Badge tone="orange">Awaiting</Badge>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <p className="text-sm font-semibold text-navy-800">
+                          {usd(r.paid_cents / 100)}
+                          <span className="font-medium text-navy-400">
+                            {" "}
+                            / {usd(r.total_cents / 100)}
+                          </span>
+                        </p>
+                        {!settled ? (
+                          <p className="text-xs text-navy-400">
+                            Rooms follow full payment
+                          </p>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Card>
       )}
-    </div>
-  );
-}
-
-function RoomTile({ room }: { room: Room }) {
-  const occupant = room.occupiedBy ? registrationById(room.occupiedBy) : undefined;
-  const maintenance = room.housekeeping === "Maintenance";
-
-  return (
-    <div
-      className={cn(
-        "rounded-2xl border p-4 transition-colors",
-        maintenance
-          ? "border-orange-200 bg-orange-50/60"
-          : occupant
-            ? "border-green-200 bg-green-50/50"
-            : "border-navy-100 bg-white",
-      )}
-    >
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-2">
-          <BedDouble
-            className={cn(
-              "size-4",
-              maintenance
-                ? "text-orange-600"
-                : occupant
-                  ? "text-green-600"
-                  : "text-navy-400",
-            )}
-          />
-          <span className="font-bold text-navy-900">Room {room.number}</span>
-        </div>
-        <span className="text-xs font-semibold text-navy-400">{room.type}</span>
-      </div>
-
-      {maintenance ? (
-        <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-orange-700">
-          <Wrench className="size-3.5" /> Out of service
-        </p>
-      ) : occupant ? (
-        <div className="mt-3">
-          <p className="truncate text-sm font-semibold text-navy-800">
-            {occupant.name}
-          </p>
-          <p className="font-mono text-xs text-navy-500">{occupant.coupleId}</p>
-        </div>
-      ) : (
-        <p className="mt-3 text-sm text-navy-400">Available</p>
-      )}
-
-      <div className="mt-3 border-t border-navy-100/70 pt-2">
-        <Badge
-          tone={
-            room.housekeeping === "Ready"
-              ? "green"
-              : room.housekeeping === "Servicing"
-                ? "brand"
-                : "orange"
-          }
-        >
-          {room.housekeeping}
-        </Badge>
-      </div>
     </div>
   );
 }

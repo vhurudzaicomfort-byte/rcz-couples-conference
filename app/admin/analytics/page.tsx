@@ -1,298 +1,174 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { TrendingUp, Users, Wallet, BedDouble } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Loader2, AlertCircle, TrendingUp, BarChart3 } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
-import { RegistrationChart, RevenueChart } from "@/components/app/charts";
-import {
-  financeTotals,
-  occupancyByVenue,
-  paymentsByMethod,
-  METHOD_LABELS,
-  ATTENDING_HEADS,
-} from "@/lib/data/operations";
-import { DEMO_REGISTRATIONS } from "@/lib/demo";
-import { usd, cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
+import { usd } from "@/lib/utils";
+import { CONFERENCE } from "@/lib/conference";
 
-const NAVY = "#1a3459";
-const BRAND = "#25baec";
-const GREEN = "#118641";
-const ORANGE = "#f48526";
-const PIE = [BRAND, GREEN, ORANGE, NAVY];
-
-const axis = {
-  tick: { fill: "#6683ac", fontSize: 12, fontWeight: 600 },
-  axisLine: false as const,
-  tickLine: false as const,
+/**
+ * Analytics, from the conference database.
+ *
+ * This replaced a fixture reporting hundreds of registrations and six
+ * figures of revenue against a database holding a handful. Charts are drawn
+ * from the rows that exist; where there are none, the chart says so rather
+ * than drawing a line through invented points.
+ */
+type Overview = {
+  kpis: { registrations: number; collectedUSD: number; outstandingUSD: number; checkedIn: number };
+  capacity: { registered: number; capacity: number };
+  status: { verified: number; pending: number; partPaid: number };
+  registrationsByDay: { day: string; count: number }[];
+  occupancy: { label: string; value: number }[];
 };
 
-/** Tally a field across every registration. */
-function tally(pick: (r: (typeof DEMO_REGISTRATIONS)[number]) => string) {
-  const map = new Map<string, number>();
-  for (const r of DEMO_REGISTRATIONS) map.set(pick(r), (map.get(pick(r)) ?? 0) + 1);
-  return [...map.entries()].map(([name, value]) => ({ name, value }));
-}
+export default function AnalyticsPage() {
+  const [data, setData] = useState<Overview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-const BY_CONGREGATION = tally((r) => r.congregation)
-  .map((d) => ({ name: d.name.replace("RCZ ", ""), couples: d.value }))
-  .sort((a, b) => b.couples - a.couples);
-const BY_CITY = tally((r) => r.city);
-const STATUS_MIX = tally((r) => r.status);
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/overview");
+        const b = await res.json().catch(() => null);
+        if (!res.ok) setError(b?.error ?? "Could not load analytics.");
+        else setData(b);
+      } catch {
+        setError("Could not reach the server.");
+      }
+      setLoading(false);
+    })();
+  }, []);
 
-export default function AdminAnalyticsPage() {
-  const totals = financeTotals();
-
-  const methods = paymentsByMethod();
-  const methodData = (Object.keys(methods) as (keyof typeof methods)[])
-    .map((k) => ({ name: METHOD_LABELS[k], value: methods[k].amount }))
-    .filter((d) => d.value > 0);
-
-  const venues = occupancyByVenue();
+  const maxDay = Math.max(1, ...(data?.registrationsByDay.map((d) => d.count) ?? [1]));
+  const totalOcc = (data?.occupancy ?? []).reduce((n, o) => n + o.value, 0);
 
   return (
     <div>
       <PageHeader
         title="Analytics"
-        description="How registration, collections, geography and occupancy are tracking for the 2027 conference."
+        description={`Live figures for ${CONFERENCE.name} ${CONFERENCE.edition}.`}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi
-          icon={Users}
-          label="Couples registered"
-          value={String(DEMO_REGISTRATIONS.length)}
-          hint={`${ATTENDING_HEADS} people`}
-          tone="brand"
-        />
-        <Kpi
-          icon={Wallet}
-          label="Collected"
-          value={usd(totals.collected)}
-          hint={`${totals.collectionRate}% of expected`}
-          tone="green"
-        />
-        <Kpi
-          icon={TrendingUp}
-          label="Outstanding"
-          value={usd(totals.outstanding)}
-          hint="Still to collect"
-          tone="orange"
-        />
-        <Kpi
-          icon={BedDouble}
-          label="Rooms occupied"
-          value={String(venues.reduce((s, v) => s + v.occupied, 0))}
-          hint={`of ${venues.reduce((s, v) => s + v.total, 0)}`}
-          tone="navy"
-        />
-      </div>
+      {error ? (
+        <Card className="mb-4 flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </Card>
+      ) : loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      ) : data ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              { label: "Registrations", value: String(data.kpis.registrations) },
+              { label: "Collected", value: usd(data.kpis.collectedUSD) },
+              { label: "Outstanding", value: usd(data.kpis.outstandingUSD) },
+              { label: "Checked in", value: String(data.kpis.checkedIn) },
+            ].map((k) => (
+              <Card key={k.label} className="p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+                  {k.label}
+                </p>
+                <p className="mt-2 text-3xl font-extrabold text-navy-900">{k.value}</p>
+              </Card>
+            ))}
+          </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <Panel title="Registrations over time" description="Cumulative couples registered by month.">
-          <RegistrationChart />
-        </Panel>
-        <Panel title="Revenue collected" description="Verified payments received by month.">
-          <RevenueChart />
-        </Panel>
-      </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <Card className="p-6">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="size-4 text-navy-400" />
+                <h2 className="font-bold text-navy-900">Registrations by day</h2>
+              </div>
+              {data.registrationsByDay.length === 0 ? (
+                <p className="py-10 text-center text-sm text-navy-500">
+                  No registrations recorded yet.
+                </p>
+              ) : (
+                <ul className="mt-5 space-y-3">
+                  {data.registrationsByDay.map((d) => (
+                    <li key={d.day} className="flex items-center gap-3">
+                      <span className="w-24 shrink-0 text-xs text-navy-400">
+                        {new Date(d.day).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </span>
+                      <span className="h-5 flex-1 overflow-hidden rounded bg-navy-50">
+                        <span
+                          className="block h-full rounded bg-brand-500"
+                          style={{ width: `${(d.count / maxDay) * 100}%` }}
+                        />
+                      </span>
+                      <span className="w-8 shrink-0 text-right text-sm font-bold text-navy-900">
+                        {d.count}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel
-          title="Couples by congregation"
-          description="Where the conference is drawing from."
-        >
-          <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={BY_CONGREGATION} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid horizontal={false} stroke="#e6edf5" />
-              <XAxis type="number" {...axis} allowDecimals={false} />
-              <YAxis type="category" dataKey="name" width={90} {...axis} />
-              <Tooltip
-                cursor={{ fill: "#f3f7fb" }}
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid #e6edf5",
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
-              />
-              <Bar dataKey="couples" fill={BRAND} radius={[0, 6, 6, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </Panel>
+            <Card className="p-6">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="size-4 text-navy-400" />
+                <h2 className="font-bold text-navy-900">Accommodation chosen</h2>
+              </div>
+              {data.occupancy.length === 0 ? (
+                <p className="py-10 text-center text-sm text-navy-500">
+                  No registrations recorded yet.
+                </p>
+              ) : (
+                <ul className="mt-5 space-y-4">
+                  {data.occupancy.map((o) => (
+                    <li key={o.label}>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-sm font-semibold text-navy-800">
+                          {o.label}
+                        </span>
+                        <span className="text-sm text-navy-500">
+                          {o.value} ({Math.round((o.value / Math.max(1, totalOcc)) * 100)}%)
+                        </span>
+                      </div>
+                      <Progress
+                        value={(o.value / Math.max(1, totalOcc)) * 100}
+                        tone="brand"
+                        className="mt-1.5 h-1.5"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
 
-        <Panel
-          title="Verification status"
-          description="How registrations are split across the verification workflow."
-        >
-          <ResponsiveContainer width="100%" height={280}>
-            <PieChart>
-              <Pie
-                data={STATUS_MIX}
-                dataKey="value"
-                nameKey="name"
-                innerRadius={64}
-                outerRadius={104}
-                paddingAngle={3}
-              >
-                {STATUS_MIX.map((_, i) => (
-                  <Cell key={i} fill={PIE[i % PIE.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid #e6edf5",
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          <Legend items={STATUS_MIX} />
-        </Panel>
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="Collections by method" description="Where the money is actually arriving.">
-          <ResponsiveContainer width="100%" height={260}>
-            <PieChart>
-              <Pie
-                data={methodData}
-                dataKey="value"
-                nameKey="name"
-                innerRadius={58}
-                outerRadius={98}
-                paddingAngle={3}
-              >
-                {methodData.map((_, i) => (
-                  <Cell key={i} fill={PIE[i % PIE.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                formatter={(v) => usd(Number(v))}
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid #e6edf5",
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          <Legend items={methodData} currency />
-        </Panel>
-
-        <Panel title="Couples by city" description="Travel planning and transport demand.">
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={BY_CITY}>
-              <CartesianGrid vertical={false} stroke="#e6edf5" />
-              <XAxis dataKey="name" {...axis} />
-              <YAxis {...axis} allowDecimals={false} />
-              <Tooltip
-                cursor={{ fill: "#f3f7fb" }}
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid #e6edf5",
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
-              />
-              <Bar dataKey="value" fill={GREEN} radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </Panel>
-      </div>
+          <Card className="mt-4 p-6">
+            <h2 className="font-bold text-navy-900">Payment status</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              {[
+                { label: "Paid in full", value: data.status.verified, tone: "green" },
+                { label: "Deposit paid", value: data.status.partPaid, tone: "orange" },
+                { label: "Awaiting verification", value: data.status.pending, tone: "navy" },
+              ].map((s) => (
+                <div key={s.label} className="rounded-xl border border-navy-100 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+                    {s.label}
+                  </p>
+                  <p className="mt-1.5 text-2xl font-extrabold text-navy-900">
+                    {s.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </>
+      ) : null}
     </div>
-  );
-}
-
-function Panel({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Card className="p-5">
-      <h2 className="text-lg font-bold text-navy-900">{title}</h2>
-      <p className="mt-0.5 text-sm text-navy-500">{description}</p>
-      <div className="mt-4">{children}</div>
-    </Card>
-  );
-}
-
-function Legend({
-  items,
-  currency,
-}: {
-  items: { name: string; value: number }[];
-  currency?: boolean;
-}) {
-  return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-      {items.map((d, i) => (
-        <li key={d.name} className="flex items-center gap-2 text-sm">
-          <span
-            className="size-2.5 rounded-sm"
-            style={{ background: PIE[i % PIE.length] }}
-          />
-          <span className="text-navy-600">{d.name}</span>
-          <span className="font-bold text-navy-900">
-            {currency ? usd(d.value) : d.value}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Kpi({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  icon: typeof Users;
-  label: string;
-  value: string;
-  hint: string;
-  tone: "brand" | "green" | "orange" | "navy";
-}) {
-  const toneMap = {
-    brand: "bg-brand-50 text-brand-600",
-    green: "bg-green-50 text-green-600",
-    orange: "bg-orange-50 text-orange-600",
-    navy: "bg-navy-100 text-navy-700",
-  };
-  return (
-    <Card className="p-5">
-      <span
-        className={cn(
-          "inline-flex size-11 items-center justify-center rounded-xl",
-          toneMap[tone],
-        )}
-      >
-        <Icon className="size-5" />
-      </span>
-      <p className="mt-4 text-2xl font-extrabold text-navy-900">{value}</p>
-      <p className="text-sm font-semibold text-navy-600">{label}</p>
-      <p className="mt-0.5 text-sm text-navy-400">{hint}</p>
-    </Card>
   );
 }
