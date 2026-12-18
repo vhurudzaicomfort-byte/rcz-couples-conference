@@ -13,6 +13,10 @@ export function Testimonials() {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
 
+  // Nothing to show is a reason to show nothing. An empty carousel under
+  // "Stories of renewal" is worse than no section at all.
+  if (TESTIMONIALS.length === 0) return null;
+
   const go = (next: number) => {
     setDir(next > i || (i === TESTIMONIALS.length - 1 && next === 0) ? 1 : -1);
     setI((next + TESTIMONIALS.length) % TESTIMONIALS.length);

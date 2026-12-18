@@ -411,29 +411,20 @@ export type Testimonial = {
   image: string;
 };
 
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    quote:
-      "We arrived tired and drifting. We left with a renewed covenant and tools we still use every week. It was the best investment we have made in our marriage.",
-    name: "Farai & Nyasha M.",
-    detail: "Attended 2025",
-    image: "/images/testimonials/farai-nyasha.webp",
-  },
-  {
-    quote:
-      "The worship was heavenly and the teaching was practical. Great Zimbabwe as a backdrop made it unforgettable. We are already saving for 2027.",
-    name: "Peter & Chiedza K.",
-    detail: "Attended 2026",
-    image: "/images/testimonials/peter-chiedza.webp",
-  },
-  {
-    quote:
-      "As newlyweds we felt welcomed and equipped. The couple-to-couple prayer sessions were a turning point for us. Highly recommended.",
-    name: "Blessing & Ropafadzo T.",
-    detail: "Attended 2026",
-    image: "/images/testimonials/blessing-ropafadzo.webp",
-  },
-];
+/**
+ * Testimonials from couples who have attended.
+ *
+ * Empty until real ones are collected and the couples consent to being
+ * quoted by name. It previously held three invented couples with invented
+ * quotes, invented attendance years and photographs, on a public page
+ * asking real couples for $200 — which is a fabricated endorsement, not
+ * placeholder copy. One of them even praised a venue this conference is
+ * not held at.
+ *
+ * The section hides itself when this is empty, so adding a real
+ * testimonial here is all that is needed to bring it back.
+ */
+export const TESTIMONIALS: Testimonial[] = [];
 
 export type ScheduleDay = {
   day: string;
