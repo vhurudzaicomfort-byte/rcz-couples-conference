@@ -22,6 +22,8 @@ export type PackageId = "diamond" | "platinum" | "gold" | "silver" | "bronze";
 export type SponsorPackage = {
   id: PackageId;
   name: string;
+  /** Photograph of the surface this tier is most visible on. */
+  image: string;
   /** Always "TBA" for now — see the note above. */
   amount: string;
   /** Some packages are capped so the top billing stays worth having. */
@@ -134,6 +136,7 @@ export const TIER_LOOK: Record<
 export const SPONSOR_PACKAGES: SponsorPackage[] = [
   {
     id: "diamond",
+    image: "/images/sponsorship/banners.webp",
     name: "Diamond",
     amount: "TBA",
     limit: "Maximum of two Diamond sponsors",
@@ -156,6 +159,7 @@ export const SPONSOR_PACKAGES: SponsorPackage[] = [
   },
   {
     id: "platinum",
+    image: "/images/sponsorship/lanyard.webp",
     name: "Platinum",
     amount: "TBA",
     summary: "Major partner, visible across the conference and in every delegate pack.",
@@ -179,6 +183,7 @@ export const SPONSOR_PACKAGES: SponsorPackage[] = [
   },
   {
     id: "gold",
+    image: "/images/sponsorship/print.webp",
     name: "Gold",
     amount: "TBA",
     summary: "Supporting partner, with a catering session carrying your name.",
@@ -199,6 +204,7 @@ export const SPONSOR_PACKAGES: SponsorPackage[] = [
   },
   {
     id: "silver",
+    image: "/images/sponsorship/registration.webp",
     name: "Silver",
     amount: "TBA",
     summary: "Partner of the conference, carried through its printed and on-screen material.",
@@ -210,6 +216,7 @@ export const SPONSOR_PACKAGES: SponsorPackage[] = [
   },
   {
     id: "bronze",
+    image: "/images/sponsorship/tote.webp",
     name: "Bronze",
     amount: "TBA",
     summary: "Friend of the conference — for smaller businesses and families who want to stand with it.",
@@ -338,12 +345,14 @@ export type ItemGroup = {
   id: string;
   name: string;
   blurb: string;
+  image: string;
   items: { name: string; detail?: string }[];
 };
 
 export const ITEMISED: ItemGroup[] = [
   {
     id: "hospitality",
+    image: "/images/sponsorship/water.webp",
     name: "Food, water and refreshments",
     blurb:
       "Three days of meals and breaks for every couple at the conference.",
@@ -359,6 +368,7 @@ export const ITEMISED: ItemGroup[] = [
   },
   {
     id: "accommodation",
+    image: "/images/sponsorship/registration.webp",
     name: "Accommodation and travel",
     blurb:
       "The part that decides whether some couples can come at all.",
@@ -375,6 +385,7 @@ export const ITEMISED: ItemGroup[] = [
   },
   {
     id: "technical",
+    image: "/images/sponsorship/hall.webp",
     name: "Venue, sound and lighting",
     blurb: "What makes the teaching audible and the worship work.",
     items: [
@@ -387,6 +398,7 @@ export const ITEMISED: ItemGroup[] = [
   },
   {
     id: "print",
+    image: "/images/sponsorship/print.webp",
     name: "Print and conference materials",
     blurb: "Everything a couple is handed, wears or takes home.",
     items: [
@@ -402,6 +414,7 @@ export const ITEMISED: ItemGroup[] = [
   },
   {
     id: "couples",
+    image: "/images/sponsorship/tote.webp",
     name: "For the couples",
     blurb: "The things couples leave with and remember.",
     items: [
@@ -414,6 +427,7 @@ export const ITEMISED: ItemGroup[] = [
   },
   {
     id: "awards",
+    image: "/images/sponsorship/hall.webp",
     name: "The Couples Awards evening",
     blurb:
       "The closing evening, where couples are honoured in front of the whole conference.",
@@ -427,6 +441,7 @@ export const ITEMISED: ItemGroup[] = [
   },
   {
     id: "team",
+    image: "/images/sponsorship/apparel.webp",
     name: "The team on the ground",
     blurb:
       "The people couples actually meet first — at the gate, at the door, at the desk.",

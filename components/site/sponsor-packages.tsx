@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Check, Minus } from "lucide-react";
 import {
   SPONSOR_PACKAGES,
@@ -74,6 +75,18 @@ function Details() {
             style={{ borderColor: look.edge }}
           >
             <div className="h-2 w-full" style={{ background: look.rail }} />
+
+            {/* The surface this tier is most visible on. */}
+            <div className={cn("relative w-full overflow-hidden", i === 0 ? "h-56 sm:h-72" : "h-44")}>
+              <Image
+                src={p.image}
+                alt={`${p.name} sponsorship placement`}
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+
             <div className="flex flex-1 flex-col p-6 sm:p-7">
               <div className="flex flex-wrap items-center gap-3">
                 <span

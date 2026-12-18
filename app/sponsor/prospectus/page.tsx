@@ -121,6 +121,19 @@ function Cover() {
   return (
     <Sheet dark pad="0">
       {/* A quiet arc of brand colour, so the cover is not a flat rectangle. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/sponsorship/hall.webp"
+        alt=""
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          opacity: 0.26,
+        }}
+      />
       <div
         aria-hidden
         style={{
@@ -364,9 +377,18 @@ function PackageSheet({
       {/* Metal band across the head of the sheet. */}
       <div style={{ height: "6mm", background: look.rail }} />
 
+      {/* Plain img rather than next/image: this page is printed, and the
+          optimiser's lazy loading can leave a blank frame in the PDF. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={pkg.image}
+        alt=""
+        style={{ width: "100%", height: "62mm", objectFit: "cover", display: "block" }}
+      />
+
       <div
         style={{
-          padding: "14mm 16mm 18mm",
+          padding: "10mm 16mm 16mm",
           display: "flex",
           flexDirection: "column",
           flex: 1,
@@ -541,7 +563,20 @@ function PairSheet({
         ))}
       </div>
 
-      <div style={{ padding: "14mm 16mm 18mm", display: "flex", flexDirection: "column", flex: 1, gap: "12mm" }}>
+      {/* One band, split between the two tiers sharing this sheet. */}
+      <div style={{ display: "flex", height: "46mm" }}>
+        {pkgs.map((p) => (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            key={p.id}
+            src={p.image}
+            alt=""
+            style={{ flex: 1, width: "50%", height: "46mm", objectFit: "cover", display: "block" }}
+          />
+        ))}
+      </div>
+
+      <div style={{ padding: "10mm 16mm 16mm", display: "flex", flexDirection: "column", flex: 1, gap: "10mm" }}>
         {pkgs.map((pkg, i) => {
           const look = TIER_LOOK[pkg.id];
           return (

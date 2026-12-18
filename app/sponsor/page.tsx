@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { Download, Check } from "lucide-react";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
@@ -34,7 +35,16 @@ export default function SponsorPage() {
       <main className="container-page py-20 sm:py-28">
         <div className="mx-auto max-w-6xl">
           {/* ---- Opening ---- */}
-          <div className="overflow-hidden rounded-3xl bg-navy-900 p-8 text-white theme-fixed sm:p-12">
+          <div className="relative overflow-hidden rounded-3xl bg-navy-900 text-white theme-fixed">
+            <Image
+              src="/images/sponsorship/hall.webp"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover opacity-30"
+            />
+            <div className="relative p-8 sm:p-12">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-300">
               {CONFERENCE.host} · {CONFERENCE.edition}
             </p>
@@ -100,6 +110,7 @@ export default function SponsorPage() {
                 View online
               </Link>
             </div>
+            </div>
           </div>
 
           {/* ---- Packages and comparison ---- */}
@@ -123,8 +134,18 @@ export default function SponsorPage() {
               {ITEMISED.map((group) => (
                 <div
                   key={group.id}
-                  className="flex flex-col rounded-3xl border border-navy-100 bg-white p-6"
+                  className="flex flex-col overflow-hidden rounded-3xl border border-navy-100 bg-white"
                 >
+                  <div className="relative h-40 w-full overflow-hidden">
+                    <Image
+                      src={group.image}
+                      alt={group.name}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-lg font-bold text-navy-900">{group.name}</h3>
                   <p className="mt-1.5 text-sm text-navy-500">{group.blurb}</p>
 
@@ -147,6 +168,7 @@ export default function SponsorPage() {
                       </li>
                     ))}
                   </ul>
+                  </div>
                 </div>
               ))}
             </div>
