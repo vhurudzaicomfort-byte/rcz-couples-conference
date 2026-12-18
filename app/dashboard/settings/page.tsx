@@ -1,99 +1,92 @@
-import { User, Bell, ShieldCheck, Globe } from "lucide-react";
+"use client";
+
+import { Loader2, AlertCircle, Moon, Mail } from "lucide-react";
+import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
-import { Field, Input, Label, Select } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { DEMO_COUPLE } from "@/lib/demo";
+import { buttonVariants } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/site/theme-toggle";
+import { usePortal } from "@/lib/use-portal";
+import { ENQUIRY_EMAIL } from "@/lib/conference";
 
-export const metadata = { title: "Settings" };
-
+/**
+ * Account settings.
+ *
+ * Deliberately small. The previous version offered toggles for
+ * notification channels that nothing was wired to, so switching them
+ * changed nothing while appearing to. Only what actually works is here.
+ */
 export default function SettingsPage() {
+  const { data, loading, error } = usePortal();
+
   return (
-    <div>
-      <PageHeader title="Settings" description="Manage your account, notifications, and preferences." />
+    <div className="max-w-2xl">
+      <PageHeader title="Settings" description="Your account and how this site looks." />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Account */}
-        <Card className="p-6">
-          <SectionTitle icon={User} title="Account details" />
-          <div className="mt-5 grid gap-4">
-            <Field label="Couple display name" htmlFor="name">
-              <Input id="name" defaultValue={DEMO_COUPLE.displayName} />
-            </Field>
-            <Field label="Contact email" htmlFor="email">
-              <Input id="email" type="email" defaultValue={DEMO_COUPLE.email} />
-            </Field>
-            <Field label="Phone" htmlFor="phone">
-              <Input id="phone" defaultValue={DEMO_COUPLE.phone} />
-            </Field>
-            <Field label="Congregation" htmlFor="church">
-              <Input id="church" defaultValue={DEMO_COUPLE.church} />
-            </Field>
-          </div>
-          <div className="mt-5">
-            <Button variant="brand" size="sm">Save changes</Button>
-          </div>
+      {error ? (
+        <Card className="flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
         </Card>
+      ) : loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
+            <div className="flex items-start gap-3">
+              <Moon className="mt-0.5 size-5 shrink-0 text-navy-400" />
+              <div>
+                <p className="font-bold text-navy-900">Appearance</p>
+                <p className="mt-0.5 text-sm text-navy-500">
+                  Follows your device by default. Choose light or dark to
+                  override it on this browser.
+                </p>
+              </div>
+            </div>
+            <ThemeToggle />
+          </Card>
 
-        <div className="flex flex-col gap-4">
-          {/* Notifications */}
           <Card className="p-6">
-            <SectionTitle icon={Bell} title="Notifications" />
-            <div className="mt-5 space-y-4">
-              <Switch defaultChecked label="Email reminders" description="Payment and schedule reminders" />
-              <Switch defaultChecked label="SMS alerts" description="Time-sensitive updates by text" />
-              <Switch label="Marketing updates" description="News about future conferences" />
-              <Switch defaultChecked label="Session notifications" description="Alerts before sessions begin" />
+            <div className="flex items-start gap-3">
+              <Mail className="mt-0.5 size-5 shrink-0 text-navy-400" />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-navy-900">Where we email you</p>
+                <p className="mt-0.5 truncate text-sm text-navy-500">
+                  {data?.couple.email ?? "—"}
+                </p>
+                <p className="mt-3 text-sm text-navy-500">
+                  Conference emails — confirmations, payment updates, joining
+                  instructions — all go to this address. To change it, email{" "}
+                  <a
+                    href={`mailto:${ENQUIRY_EMAIL}`}
+                    className="font-semibold text-brand-700 underline underline-offset-2"
+                  >
+                    {ENQUIRY_EMAIL}
+                  </a>{" "}
+                  quoting {data?.ref ?? "your reference"}.
+                </p>
+              </div>
             </div>
           </Card>
 
-          {/* Preferences */}
-          <Card className="p-6">
-            <SectionTitle icon={Globe} title="Preferences" />
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="lang">Language</Label>
-                <Select id="lang" defaultValue="en">
-                  <option value="en">English</option>
-                  <option value="sn">Shona</option>
-                  <option value="nd">Ndebele</option>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="tz">Time zone</Label>
-                <Select id="tz" defaultValue="cat">
-                  <option value="cat">CAT (UTC+2)</option>
-                  <option value="sast">SAST (UTC+2)</option>
-                </Select>
-              </div>
+          <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
+            <div>
+              <p className="font-bold text-navy-900">Your registration</p>
+              <p className="mt-0.5 text-sm text-navy-500">
+                Congregation, accommodation, dietary needs and travel.
+              </p>
             </div>
-          </Card>
-
-          {/* Security */}
-          <Card className="p-6">
-            <SectionTitle icon={ShieldCheck} title="Security" />
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button className={buttonVariants({ variant: "outline", size: "sm" })}>Change password</button>
-              <button className={buttonVariants({ variant: "outline", size: "sm" })}>Enable two-factor auth</button>
-            </div>
-            <p className="mt-4 text-xs text-navy-400">
-              Last sign-in from Harare, Zimbabwe · Chrome on Windows
-            </p>
+            <Link
+              href="/dashboard/profile"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              View details
+            </Link>
           </Card>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function SectionTitle({ icon: Icon, title }: { icon: typeof User; title: string }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <span className="inline-flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-        <Icon className="size-4.5" />
-      </span>
-      <h3 className="font-bold text-navy-900">{title}</h3>
+      )}
     </div>
   );
 }

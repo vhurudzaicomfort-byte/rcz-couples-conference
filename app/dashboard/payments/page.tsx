@@ -1,116 +1,150 @@
-import { CheckCircle2, Clock, Download, CreditCard, ShieldCheck } from "lucide-react";
+"use client";
+
+import { Wallet, Loader2, AlertCircle, CheckCircle2, Clock, XCircle } from "lucide-react";
+import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { buttonVariants } from "@/components/ui/button";
-import { DEMO_PAYMENTS } from "@/lib/demo";
+import { usePortal } from "@/lib/use-portal";
 import { usd } from "@/lib/utils";
+import { PAYMENT_NOTE } from "@/lib/conference";
 
-export const metadata = { title: "Payments" };
+/**
+ * A couple's own payment history.
+ *
+ * Previously a fixture: it showed invented payments against an invented
+ * balance, which on a live site is a couple being told they owe something
+ * they do not, or nothing when they do. Every figure now comes from the
+ * payment table, scoped to their own registration.
+ */
 
-const paidPct = (DEMO_PAYMENTS.paid / DEMO_PAYMENTS.total) * 100;
-const balance = DEMO_PAYMENTS.total - DEMO_PAYMENTS.paid;
+const STATUS = {
+  VERIFIED: { tone: "green" as const, icon: CheckCircle2, label: "Verified" },
+  PENDING: { tone: "orange" as const, icon: Clock, label: "Awaiting verification" },
+  REJECTED: { tone: "red" as const, icon: XCircle, label: "Not accepted" },
+};
 
 export default function PaymentsPage() {
+  const { data, loading, error } = usePortal();
+
   return (
     <div>
       <PageHeader
         title="Payments"
-        description="Track your instalments and settle your balance securely."
-        actions={
-          <button className={buttonVariants({ variant: "brand", size: "sm" })}>
-            <CreditCard className="size-4" /> Pay {usd(balance)}
-          </button>
-        }
+        description="What you have paid towards the conference, and what the treasurer has verified."
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <SummaryCard label="Total package" value={usd(DEMO_PAYMENTS.total)} tone="navy" />
-        <SummaryCard label="Paid to date" value={usd(DEMO_PAYMENTS.paid)} tone="green" />
-        <SummaryCard label="Balance due" value={usd(balance)} tone="orange" />
-      </div>
-
-      <Card className="mt-4 p-6">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-bold text-navy-900">Payment progress</p>
-          <p className="text-sm font-bold text-navy-900">{Math.round(paidPct)}%</p>
+      {error ? (
+        <Card className="flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </Card>
+      ) : loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500">
+          <Loader2 className="size-5 animate-spin" />
         </div>
-        <Progress value={paidPct} tone="green" className="mt-3" />
-        <p className="mt-2 text-xs text-navy-500">
-          {usd(DEMO_PAYMENTS.paid)} of {usd(DEMO_PAYMENTS.total)} · final instalment due 1 April 2027
-        </p>
-      </Card>
+      ) : data ? (
+        <>
+          <Card className="p-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+                  Paid so far
+                </p>
+                <p className="mt-1 text-4xl font-extrabold text-navy-900">
+                  {usd(data.money.paidUSD)}
+                  <span className="text-lg font-semibold text-navy-400">
+                    {" "}
+                    of {usd(data.money.totalUSD)}
+                  </span>
+                </p>
+              </div>
+              {data.money.fullySettled ? (
+                <Badge tone="green">Paid in full</Badge>
+              ) : (
+                <div className="text-right">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+                    Balance
+                  </p>
+                  <p className="mt-1 text-2xl font-extrabold text-navy-900">
+                    {usd(data.money.balanceUSD)}
+                  </p>
+                </div>
+              )}
+            </div>
+            <Progress
+              value={
+                data.money.totalUSD > 0
+                  ? (data.money.paidUSD / data.money.totalUSD) * 100
+                  : 0
+              }
+              tone={data.money.fullySettled ? "green" : "orange"}
+              className="mt-5 h-2"
+            />
+            <p className="mt-4 text-xs text-navy-500">
+              Reference{" "}
+              <span className="font-mono font-semibold text-navy-700">{data.ref}</span>
+              {" · "}
+              {PAYMENT_NOTE}
+            </p>
+          </Card>
 
-      {/* Schedule table */}
-      <Card className="mt-4 overflow-hidden">
-        <div className="flex items-center justify-between p-5 pb-3">
-          <h3 className="font-bold text-navy-900">Instalment schedule</h3>
-          <ShieldCheck className="size-5 text-green-600" />
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead>
-              <tr className="border-y border-navy-100 bg-navy-50/50 text-left text-xs font-bold uppercase tracking-wide text-navy-400">
-                <th className="px-5 py-3">Reference</th>
-                <th className="px-5 py-3">Description</th>
-                <th className="px-5 py-3">Date</th>
-                <th className="px-5 py-3 text-right">Amount</th>
-                <th className="px-5 py-3 text-right">Status</th>
-                <th className="px-5 py-3"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-navy-100">
-              {DEMO_PAYMENTS.schedule.map((p) => (
-                <tr key={p.id} className="hover:bg-navy-50/40">
-                  <td className="px-5 py-4 font-mono text-xs font-semibold text-navy-500">{p.id}</td>
-                  <td className="px-5 py-4 font-semibold text-navy-900">{p.label}</td>
-                  <td className="px-5 py-4 text-navy-500">{fmt(p.date)}</td>
-                  <td className="px-5 py-4 text-right font-bold text-navy-900">{usd(p.amount)}</td>
-                  <td className="px-5 py-4 text-right">
-                    <Badge tone={p.status === "Paid" ? "green" : "orange"}>
-                      {p.status === "Paid" ? <CheckCircle2 className="size-3" /> : <Clock className="size-3" />}
-                      {p.status}
-                    </Badge>
-                  </td>
-                  <td className="px-5 py-4 text-right">
-                    {p.status === "Paid" ? (
-                      <button className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700">
-                        <Download className="size-3.5" /> Receipt
-                      </button>
-                    ) : (
-                      <button className={buttonVariants({ variant: "brand", size: "sm" })}>Pay now</button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+          <h2 className="mt-8 text-sm font-bold uppercase tracking-wider text-navy-400">
+            Your payments
+          </h2>
 
-      <p className="mt-4 flex items-center justify-center gap-2 text-xs text-navy-400">
-        <ShieldCheck className="size-4 text-green-600" />
-        Payments are processed securely. Card details are never stored on our servers.
-      </p>
-    </div>
-  );
-}
-
-function fmt(d: string) {
-  return new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-function SummaryCard({ label, value, tone }: { label: string; value: string; tone: "navy" | "green" | "orange" }) {
-  const map = {
-    navy: "from-navy-800 to-navy-900 text-white",
-    green: "from-green-600 to-green-700 text-white",
-    orange: "from-orange-500 to-orange-600 text-white",
-  } as const;
-  return (
-    <div className={`rounded-2xl bg-gradient-to-br ${map[tone]} p-5 shadow-soft`}>
-      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{label}</p>
-      <p className="mt-2 text-3xl font-extrabold">{value}</p>
+          {data.payments.length === 0 ? (
+            <Card className="mt-3 px-6 py-12 text-center">
+              <Wallet className="mx-auto size-8 text-navy-300" />
+              <p className="mt-3 font-semibold text-navy-800">
+                No payments recorded yet
+              </p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-navy-500">
+                Once you have paid, upload your proof of payment and the
+                treasurer will verify it here.
+              </p>
+              <Link
+                href="/dashboard"
+                className={buttonVariants({ variant: "brand", size: "sm", className: "mt-5" })}
+              >
+                Go to your dashboard
+              </Link>
+            </Card>
+          ) : (
+            <div className="mt-3 space-y-3">
+              {data.payments.map((p) => {
+                const s = STATUS[p.status] ?? STATUS.PENDING;
+                const Icon = s.icon;
+                return (
+                  <Card key={p.id} className="flex items-center gap-4 p-5">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-500">
+                      <Icon className="size-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-navy-900">
+                        {usd(p.confirmedUSD ?? p.amountUSD)}
+                      </p>
+                      <p className="text-sm text-navy-500">
+                        {p.method === "BANK_TRANSFER" ? "Bank transfer" : "EcoCash"}
+                        {p.confirmedUSD !== null && p.confirmedUSD !== p.amountUSD ? (
+                          <>
+                            {" "}
+                            · you submitted {usd(p.amountUSD)}, the treasurer
+                            confirmed {usd(p.confirmedUSD)}
+                          </>
+                        ) : null}
+                      </p>
+                    </div>
+                    <Badge tone={s.tone}>{s.label}</Badge>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </>
+      ) : null}
     </div>
   );
 }

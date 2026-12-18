@@ -1,121 +1,144 @@
-import {
-  Mail,
-  Phone,
-  Church,
-  MapPin,
-  CalendarHeart,
-  Pencil,
-  UtensilsCrossed,
-} from "lucide-react";
+"use client";
+
+import { Loader2, AlertCircle, Mail, Phone, Church, MapPin, Utensils, Bus, Bed } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { DEMO_COUPLE } from "@/lib/demo";
-import { initials } from "@/lib/utils";
+import { usePortal } from "@/lib/use-portal";
+import { ENQUIRY_EMAIL } from "@/lib/conference";
+import { coupleInitials } from "@/lib/utils";
 
-export const metadata = { title: "Couple Profile" };
-
+/**
+ * The couple's own registration, as it was submitted.
+ *
+ * Read-only on purpose. These details drive room allocation, meals and the
+ * printed credentials, so a change has to go through the office rather than
+ * silently diverge from what the conference has already planned around.
+ */
 export default function ProfilePage() {
+  const { data, loading, error } = usePortal();
+
   return (
     <div>
       <PageHeader
-        title="Couple Profile"
-        description="Manage your shared registration details and each spouse's information."
-        actions={
-          <button className={buttonVariants({ variant: "outline", size: "sm" })}>
-            <Pencil className="size-4" /> Edit profile
-          </button>
-        }
+        title="Your details"
+        description="What you gave us when you registered. To change anything, email the conference office."
       />
 
-      {/* Couple banner */}
-      <Card className="border-0 p-0">
-        <div className="h-24 rounded-t-2xl bg-gradient-to-r from-navy-800 via-navy-700 to-brand-700" />
-        <div className="px-6 pb-6">
-          {/* Avatar tucks into the banner; status sits below the banner edge */}
-          <div className="flex items-start justify-between">
-            <div className="-mt-10 flex size-20 shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-navy-800 text-xl font-extrabold text-white shadow-lift">
-              {initials(DEMO_COUPLE.displayName)}
-            </div>
-            <Badge tone="green" className="mt-4">{DEMO_COUPLE.status}</Badge>
-          </div>
-
-          {/* Name block sits fully below the banner on a light background */}
-          <div className="mt-4">
-            <h2 className="text-2xl font-extrabold tracking-tight text-navy-900">
-              {DEMO_COUPLE.displayName}
-            </h2>
-            <p className="mt-1 text-sm font-medium text-navy-500">
-              Couple ID · {DEMO_COUPLE.coupleId}
-            </p>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Info icon={Mail} label="Email" value={DEMO_COUPLE.email} />
-            <Info icon={Phone} label="Phone" value={DEMO_COUPLE.phone} />
-            <Info icon={Church} label="Congregation" value={DEMO_COUPLE.church} />
-            <Info icon={MapPin} label="City" value={DEMO_COUPLE.city} />
-            <Info icon={CalendarHeart} label="Anniversary" value={fmt(DEMO_COUPLE.anniversary)} />
-            <Info icon={CalendarHeart} label="Registered" value={fmt(DEMO_COUPLE.registeredOn)} />
-          </div>
+      {error ? (
+        <Card className="flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </Card>
+      ) : loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500">
+          <Loader2 className="size-5 animate-spin" />
         </div>
-      </Card>
-
-      {/* Spouse profiles */}
-      <h3 className="mb-3 mt-8 text-lg font-bold text-navy-900">Individual spouse profiles</h3>
-      <div className="grid gap-4 md:grid-cols-2">
-        {DEMO_COUPLE.spouses.map((s) => (
-          <Card key={s.name} className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700">
-                  {initials(s.name)}
+      ) : data ? (
+        <>
+          <Card className="flex flex-wrap items-center gap-5 p-6">
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-xl font-extrabold text-brand-700">
+              {coupleInitials(data.couple.displayName)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl font-extrabold text-navy-900">
+                {data.couple.displayName}
+              </h2>
+              <p className="mt-0.5 text-sm text-navy-500">
+                Reference{" "}
+                <span className="font-mono font-semibold text-navy-700">
+                  {data.ref}
                 </span>
-                <div>
-                  <p className="font-bold text-navy-900">{s.name}</p>
-                  <Badge tone="navy">{s.role}</Badge>
-                </div>
-              </div>
-              <button className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label={`Edit ${s.name}`}>
-                <Pencil className="size-4" />
-              </button>
+              </p>
             </div>
-            <div className="mt-5 space-y-3 border-t border-navy-100 pt-4">
-              <Line icon={Mail} label="Email" value={s.email} />
-              <Line icon={Phone} label="Phone" value={s.phone} />
-              <Line icon={UtensilsCrossed} label="Dietary" value={s.dietary} />
+            <Badge tone={data.money.fullySettled ? "green" : "orange"}>
+              {data.money.fullySettled ? "Paid in full" : "Balance outstanding"}
+            </Badge>
+          </Card>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Card className="p-6">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-navy-400">
+                Contact
+              </h3>
+              <dl className="mt-4 space-y-3.5">
+                <Row icon={Mail} label="Email" value={data.couple.email} />
+                <Row icon={Phone} label="Phone" value={data.couple.phone} />
+                <Row icon={Church} label="Congregation" value={data.couple.congregation} />
+                <Row icon={MapPin} label="City" value={data.couple.city} />
+              </dl>
+            </Card>
+
+            <Card className="p-6">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-navy-400">
+                At the conference
+              </h3>
+              <dl className="mt-4 space-y-3.5">
+                <Row icon={Bed} label="Accommodation" value={data.couple.accommodation} />
+                <Row icon={Bus} label="Transport" value={data.couple.transport} />
+                <Row
+                  icon={Utensils}
+                  label="Dietary needs"
+                  value={
+                    data.couple.dietary.length
+                      ? data.couple.dietary.join(" · ")
+                      : "None recorded"
+                  }
+                />
+              </dl>
+            </Card>
+          </div>
+
+          <Card className="mt-4 p-6">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-navy-400">
+              Spouses
+            </h3>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {[data.couple.s1Name, data.couple.s2Name].map((name, i) => (
+                <div key={i} className="rounded-xl border border-navy-100 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">
+                    Spouse {i + 1}
+                  </p>
+                  <p className="mt-1 font-bold text-navy-900">{name}</p>
+                </div>
+              ))}
             </div>
           </Card>
-        ))}
-      </div>
+
+          <p className="mt-5 text-sm text-navy-500">
+            Something not right? Email{" "}
+            <a
+              href={`mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent(`Change of details — ${data.ref}`)}`}
+              className="font-semibold text-brand-700 underline underline-offset-2"
+            >
+              {ENQUIRY_EMAIL}
+            </a>{" "}
+            quoting your reference and we will correct it.
+          </p>
+        </>
+      ) : null}
     </div>
   );
 }
 
-function fmt(d: string) {
-  return new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-function Info({ icon: Icon, label, value }: { icon: typeof Mail; label: string; value: string }) {
+function Row({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof Mail;
+  label: string;
+  value: string | null;
+}) {
   return (
-    <div className="rounded-xl border border-navy-100 bg-navy-50/40 p-3.5">
-      <div className="flex items-center gap-1.5 text-navy-400">
-        <Icon className="size-3.5" />
-        <span className="text-[11px] font-semibold uppercase tracking-wide">{label}</span>
+    <div className="flex items-start gap-3">
+      <Icon className="mt-0.5 size-4 shrink-0 text-navy-400" />
+      <div className="min-w-0">
+        <dt className="text-xs text-navy-400">{label}</dt>
+        <dd className="truncate text-sm font-semibold text-navy-800">
+          {value?.trim() ? value : "—"}
+        </dd>
       </div>
-      <p className="mt-1 truncate text-sm font-bold text-navy-900">{value}</p>
-    </div>
-  );
-}
-
-function Line({ icon: Icon, label, value }: { icon: typeof Mail; label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="flex items-center gap-2 text-sm text-navy-500">
-        <Icon className="size-4 text-navy-400" /> {label}
-      </span>
-      <span className="truncate text-sm font-semibold text-navy-900">{value}</span>
     </div>
   );
 }

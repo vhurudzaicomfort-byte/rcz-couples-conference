@@ -1,159 +1,106 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Printer, Share2, IdCard, Check } from "lucide-react";
+import { QRCodeCanvas } from "qrcode.react";
+import { Ticket, Loader2, AlertCircle, Printer } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lanyard } from "@/components/credentials/lanyard";
-import { Wristband } from "@/components/credentials/wristband";
-import { DEMO_COUPLE } from "@/lib/demo";
+import { usePortal } from "@/lib/use-portal";
 import { CONFERENCE } from "@/lib/conference";
-import { issueCredentials, type CredentialFormat } from "@/lib/credentials";
-import { cn } from "@/lib/utils";
 
+/**
+ * The couple's conference tickets.
+ *
+ * Issued one per spouse, and only once the treasurer has verified payment
+ * in full — so an unpaid couple sees why there is nothing here rather than
+ * a ticket that would be turned away at the gate.
+ */
 export default function TicketPage() {
-  const [format, setFormat] = useState<CredentialFormat>("lanyard");
-  const [shared, setShared] = useState(false);
-
-  /**
-   * One credential per spouse — meals, sessions and the fire register are
-   * all counted per head, so a single shared couple ticket will not do.
-   * Derivation is deterministic, so this matches whatever the organisers
-   * printed for the same people.
-   */
-  const credentials = useMemo(
-    () =>
-      issueCredentials({
-        registrationRef: DEMO_COUPLE.coupleId,
-        congregation: DEMO_COUPLE.church,
-        city: DEMO_COUPLE.city,
-        people: DEMO_COUPLE.spouses.map((s, i) => ({
-          personRef: i === 0 ? "s1" : "s2",
-          fullName: s.name,
-          role: "attendee" as const,
-          dietary: s.dietary,
-        })),
-      }),
-    [],
-  );
-
-  async function share() {
-    const text = credentials
-      .map((c) => `${c.fullName} — ${c.code}`)
-      .join("\n");
-    const payload = {
-      title: `RCI Couples Conference ${CONFERENCE.year} tickets`,
-      text: `Our conference credentials:\n${text}\n${CONFERENCE.dateLabel} · ${CONFERENCE.venue}`,
-    };
-    try {
-      if (navigator.share) {
-        await navigator.share(payload);
-        return;
-      }
-      await navigator.clipboard.writeText(payload.text);
-      setShared(true);
-      setTimeout(() => setShared(false), 2500);
-    } catch {
-      // The user dismissed the share sheet — nothing to recover from.
-    }
-  }
+  const { data, loading, error } = usePortal();
 
   return (
     <div>
-      <div className="print-hide">
-        <PageHeader
-          title="Your conference credentials"
-          description="One credential per spouse, each with its own QR code. Print them at home or show the QR on your phone at check-in."
-          actions={
-            <>
-              <Button variant="outline" size="sm" onClick={share}>
-                {shared ? (
-                  <>
-                    <Check className="size-4" /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Share2 className="size-4" /> Share
-                  </>
-                )}
-              </Button>
-              <Button variant="brand" size="sm" onClick={() => window.print()}>
-                <Printer className="size-4" /> Print
-              </Button>
-            </>
-          }
-        />
+      <PageHeader
+        title="Your tickets"
+        description="One per spouse. Show the code at registration — on your phone or printed."
+        actions={
+          data && data.tickets.length > 0 ? (
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
+              <Printer className="size-4" /> Print
+            </Button>
+          ) : null
+        }
+      />
 
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <Badge tone="green">
-            <Check className="size-3" /> {DEMO_COUPLE.status}
-          </Badge>
-          <div className="flex gap-2">
-            <FormatToggle
-              active={format === "lanyard"}
-              onClick={() => setFormat("lanyard")}
-              label="Lanyard"
-            />
-            <FormatToggle
-              active={format === "wristband"}
-              onClick={() => setFormat("wristband")}
-              label="Wristband"
-            />
-          </div>
+      {error ? (
+        <Card className="flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </Card>
+      ) : loading ? (
+        <div className="flex items-center justify-center py-16 text-navy-500">
+          <Loader2 className="size-5 animate-spin" />
         </div>
+      ) : data && data.tickets.length === 0 ? (
+        <Card className="px-6 py-14 text-center">
+          <Ticket className="mx-auto size-8 text-navy-300" />
+          <p className="mt-3 font-semibold text-navy-800">
+            Your tickets are not issued yet
+          </p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-navy-500">
+            Tickets are issued once the treasurer has verified your payment in
+            full. You have paid{" "}
+            <strong className="text-navy-700">
+              ${data.money.paidUSD.toFixed(2)}
+            </strong>{" "}
+            of ${data.money.totalUSD.toFixed(2)}
+            {data.money.balanceUSD > 0 ? (
+              <>
+                {" "}
+                — ${data.money.balanceUSD.toFixed(2)} outstanding.
+              </>
+            ) : (
+              <> — your payment is with the treasurer now.</>
+            )}
+          </p>
+        </Card>
+      ) : data ? (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {data.tickets.map((t, i) => {
+            const name = t.personRef === "S1" ? data.couple.s1Name : data.couple.s2Name;
+            return (
+              <Card key={t.code} className="credential-item overflow-hidden p-0">
+                <div className="theme-fixed bg-navy-900 px-6 py-4 text-white">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-300">
+                    {CONFERENCE.host}
+                  </p>
+                  <p className="mt-0.5 text-sm font-bold">
+                    Annual Couples Conference {CONFERENCE.edition}
+                  </p>
+                </div>
 
-        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-navy-600">
-          <IdCard className="size-4 text-brand-600" />
-          {credentials.length} credentials for {DEMO_COUPLE.displayName}
+                <div className="flex flex-col items-center px-6 py-7">
+                  <div className="rounded-2xl bg-white p-3 ring-1 ring-navy-100">
+                    <QRCodeCanvas value={t.code} size={148} level="M" includeMargin={false} />
+                  </div>
+                  <p className="mt-4 text-lg font-extrabold text-navy-900">
+                    {name || `Spouse ${i + 1}`}
+                  </p>
+                  <p className="mt-0.5 text-sm text-navy-500">
+                    {data.couple.congregation}
+                  </p>
+                  <p className="mt-4 font-mono text-sm font-semibold tracking-wider text-navy-700">
+                    {t.code}
+                  </p>
+                  <p className="mt-3 text-center text-xs text-navy-400">
+                    {CONFERENCE.dateLabel} · {CONFERENCE.venue}
+                  </p>
+                </div>
+              </Card>
+            );
+          })}
         </div>
-      </div>
-
-      <style>{`@page { size: A4 ${
-        format === "wristband" ? "landscape" : "portrait"
-      }; margin: 6mm; }`}</style>
-
-      <div className="credential-sheet" data-credential-sheet={format}>
-        {credentials.map((c) =>
-          format === "lanyard" ? (
-            <Lanyard key={c.code} credential={c} />
-          ) : (
-            <Wristband key={c.code} credential={c} />
-          ),
-        )}
-      </div>
-
-      <p className="print-hide mt-6 max-w-prose text-xs text-navy-400">
-        Each QR code is unique to one person and is checked at every scan
-        point — entry, meals and sessions. Please do not share the codes
-        publicly or post them online.
-      </p>
+      ) : null}
     </div>
-  );
-}
-
-function FormatToggle({
-  active,
-  onClick,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
-        active
-          ? "bg-brand-500 text-white"
-          : "bg-navy-50 text-navy-600 hover:bg-navy-100",
-      )}
-    >
-      {label}
-    </button>
   );
 }
