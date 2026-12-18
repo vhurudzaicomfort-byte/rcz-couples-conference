@@ -39,6 +39,56 @@ export async function buildReportWorkbook(report: ReportResult) {
   const colLetter = (n: number) => ws.getColumn(n).letter;
   const span = (row: number) => `A${row}:${colLetter(lastCol)}${row}`;
 
+  /* ---- Column widths ----------------------------------------------------
+     Computed before anything is drawn, because the letterhead has to fit
+     inside the table's width and the table is what decides that width.
+
+     Excel's width unit is characters of the default font; the pixel
+     conversion is width * 7 + 5. Everything below is reasoned in pixels
+     and converted back, because the logo is sized in pixels too. */
+  const PX = (w: number) => Math.round(w * 7) + 5;
+
+  const LOGO_PX = 341; // the doc-header master, held to its aspect ratio
+  const GUTTER_PX = 44; // measured off a render, not guessed
+
+  const widths = report.columns.map((c) => {
+    const body = report.rows.reduce((max, r) => {
+      const raw = r[c.key];
+      // Money renders as $1,234.00 — four characters wider than the digits.
+      const shown =
+        c.type === "money"
+          ? `$${Number(raw ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+          : String(raw ?? "");
+      return Math.max(max, shown.length);
+    }, 0);
+
+    // The heading is bold (~10% wider) and the filter dropdown covers about
+    // three characters at the right edge of the cell. Without that
+    // allowance "Couples" renders as "Coup…" the moment a filter is added.
+    const heading = c.label.length * 1.1 + 3.5;
+
+    return Math.min(46, Math.max(11, heading, body + 2));
+  });
+
+  // The letterhead needs room for the mark, a gutter, and the report name
+  // at 15pt bold (~8.6px a character). Where the table is narrower than
+  // that — a four-column summary is — the columns are widened to meet it
+  // rather than the name being clipped. A wide column reads as a choice;
+  // a truncated title reads as a bug.
+  // 15pt bold Montserrat runs about 9.6px a character once rendered.
+  const neededPx = LOGO_PX + GUTTER_PX + Math.max(160, report.name.length * 9.6);
+  const naturalPx = widths.reduce((sum, w) => sum + PX(w), 0);
+  if (naturalPx < neededPx) {
+    const factor = neededPx / naturalPx;
+    for (let i = 0; i < widths.length; i += 1) {
+      widths[i] = Math.min(60, widths[i] * factor);
+    }
+  }
+
+  widths.forEach((w, i) => {
+    ws.getColumn(i + 1).width = w;
+  });
+
   // ---- Letterhead -------------------------------------------------------
   // Brand on the left, document name on the right, on one line. The stacked
   // lockup it replaces cost four rows of every printed page before a single
@@ -69,20 +119,21 @@ export async function buildReportWorkbook(report: ReportResult) {
   // clearance so the mark never touches the rule beneath it.
   ws.getRow(1).height = 46;
 
-  ws.mergeCells(span(2));
+  // Rows 2 and 3 are deliberately NOT merged. A merged cell clips whatever
+  // does not fit; a plain cell with empty neighbours spills across them and
+  // stays readable. The conference strap and the generated-on line are both
+  // longer than a narrow report is wide, so merging them lost their ends.
   const sub = ws.getCell("A2");
   sub.value = `${CONFERENCE.name} ${CONFERENCE.edition} · ${CONFERENCE.dateLabel} · ${CONFERENCE.venue}, ${CONFERENCE.venueRegion}`;
   // 4.6:1 on white — readable at 10pt, where the old lighter blue was not.
   sub.font = { size: 10, color: { argb: "FF2F567F" } };
 
-  ws.mergeCells(span(3));
   const meta = ws.getCell("A3");
   meta.value = `${report.description}   |   Generated ${new Date().toLocaleString("en-GB")}   |   ${report.rows.length} row${report.rows.length === 1 ? "" : "s"}`;
   // 4.5:1 on white. The old #6683AC was 3.2:1 and failed at 9pt italic.
   meta.font = { size: 9, italic: true, color: { argb: "FF4A6B91" } };
 
   // A thin spacer so the headings do not collide with the meta line.
-  ws.mergeCells(span(4));
   ws.getRow(4).height = 6;
 
   // ---- Headings ---------------------------------------------------------
@@ -143,15 +194,6 @@ export async function buildReportWorkbook(report: ReportResult) {
     });
   }
 
-  // ---- Column widths, from the content ----------------------------------
-  report.columns.forEach((c, i) => {
-    const longest = report.rows.reduce(
-      (max, r) => Math.max(max, String(r[c.key] ?? "").length),
-      c.label.length,
-    );
-    ws.getColumn(i + 1).width = Math.min(42, Math.max(11, longest + 3));
-  });
-
   // Filters on the heading row, so a treasurer can narrow the sheet.
   if (report.rows.length > 0) {
     ws.autoFilter = {
@@ -160,7 +202,9 @@ export async function buildReportWorkbook(report: ReportResult) {
     };
   }
 
-  ws.headerFooter.oddFooter = `&L${CONFERENCE.name} ${CONFERENCE.edition}&CPage &P of &N&R${report.id}`;
+  // The full conference name ran straight through the page number in the
+  // centre. Short label, smaller type, and the three fields clear each other.
+  ws.headerFooter.oddFooter = `&L&8&K7F7F7FCouples Conference ${CONFERENCE.edition}&C&8&K7F7F7FPage &P of &N&R&8&K7F7F7F${report.name} · ${report.id}`;
 
   return wb;
 }
