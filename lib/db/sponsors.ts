@@ -11,7 +11,14 @@ import { query, queryOne, transaction } from "./client";
  * company that merely asked a question is never published as a backer.
  */
 
-export type SponsorTierId = "platinum" | "gold" | "silver" | "bronze" | "partner";
+export type SponsorTierId =
+  | "diamond"
+  | "platinum"
+  | "gold"
+  | "silver"
+  | "bronze"
+  | "partner"
+  | "itemised";
 export type SponsorStatus = "ENQUIRY" | "CONTACTED" | "CONFIRMED" | "DECLINED";
 
 export type SponsorRow = {
@@ -28,6 +35,7 @@ export type SponsorRow = {
   blurb: string | null;
   amount_cents: number | null;
   notes: string | null;
+  interests: string[] | null;
   confirmed_at: Date | null;
   created_at: Date;
   updated_at: Date;
@@ -54,6 +62,7 @@ export async function createSponsorEnquiry(input: {
   website?: string | null;
   tier: SponsorTierId;
   intent?: string | null;
+  interests?: string[] | null;
   logo?: { filename: string; mime: string; data: Buffer } | null;
 }): Promise<SponsorRow> {
   return transaction(async (tx) => {
@@ -64,8 +73,8 @@ export async function createSponsorEnquiry(input: {
 
     const res = await tx.query<SponsorRow>(
       `INSERT INTO sponsor
-         (ref, organisation, contact_name, email, phone, website, tier, intent)
-       VALUES ($1, $2, lower($3), $4, $5, $6, $7, $8)
+         (ref, organisation, contact_name, email, phone, website, tier, intent, interests)
+       VALUES ($1, $2, lower($3), $4, $5, $6, $7, $8, $9)
        RETURNING *`,
       [
         ref,
@@ -76,6 +85,7 @@ export async function createSponsorEnquiry(input: {
         input.website?.trim() || null,
         input.tier,
         input.intent?.trim() || null,
+        input.interests?.length ? input.interests : null,
       ],
     );
     const sponsor = res.rows[0];
@@ -129,8 +139,8 @@ export async function listConfirmedSponsors(): Promise<SponsorRow[]> {
     `SELECT * FROM sponsor
       WHERE status = 'CONFIRMED'
       ORDER BY
-        CASE tier WHEN 'platinum' THEN 0 WHEN 'gold' THEN 1
-                  WHEN 'silver' THEN 2 WHEN 'bronze' THEN 3 ELSE 4 END,
+        CASE tier WHEN 'diamond' THEN 0 WHEN 'platinum' THEN 1 WHEN 'gold' THEN 2
+                  WHEN 'silver' THEN 3 WHEN 'bronze' THEN 4 ELSE 5 END,
         confirmed_at NULLS LAST,
         organisation`,
   );
@@ -250,7 +260,7 @@ export async function sponsorSummary(): Promise<SponsorSummary[]> {
        FROM sponsor
       GROUP BY tier
       ORDER BY
-        CASE tier WHEN 'platinum' THEN 0 WHEN 'gold' THEN 1
-                  WHEN 'silver' THEN 2 WHEN 'bronze' THEN 3 ELSE 4 END`,
+        CASE tier WHEN 'diamond' THEN 0 WHEN 'platinum' THEN 1 WHEN 'gold' THEN 2
+                  WHEN 'silver' THEN 3 WHEN 'bronze' THEN 4 ELSE 5 END`,
   );
 }

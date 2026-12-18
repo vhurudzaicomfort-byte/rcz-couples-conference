@@ -32,6 +32,7 @@ export async function GET() {
     return NextResponse.json({ error: "Not available." }, { status: 503 });
   }
 
+  try {
   const totals = await queryOne<{
     registrations: string;
     verified: string;
@@ -44,7 +45,7 @@ export async function GET() {
     `SELECT
        count(*)::text AS registrations,
        count(*) FILTER (WHERE status = 'VERIFIED')::text AS verified,
-       count(*) FILTER (WHERE status = 'PENDING')::text  AS pending,
+       count(*) FILTER (WHERE status = 'PENDING_VERIFICATION')::text AS pending,
        count(*) FILTER (WHERE status = 'PART_PAID')::text AS part_paid,
        coalesce(sum(total_cents), 0)::text AS expected_cents,
        coalesce(sum(paid_cents), 0)::text  AS collected_cents,
@@ -120,4 +121,19 @@ export async function GET() {
       at: a.at,
     })),
   });
+  } catch (err) {
+    // Without this the whole route 500s blank and the console just says
+    // "Could not load the overview", which is exactly what it did when the
+    // registration status enum was queried with the wrong value.
+    console.error("[admin/overview] failed:", err);
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? `Could not load the overview: ${err.message}`
+            : "Could not load the overview.",
+      },
+      { status: 500 },
+    );
+  }
 }

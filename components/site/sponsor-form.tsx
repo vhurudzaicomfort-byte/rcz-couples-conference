@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { CheckCircle2, Loader2, Upload, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea, Select, Label } from "@/components/ui/input";
-import { SPONSOR_TIERS, ENQUIRY_EMAIL } from "@/lib/conference";
+import { ENQUIRY_EMAIL } from "@/lib/conference";
+import { SPONSOR_PACKAGES, ITEMISED } from "@/lib/sponsorship";
 
 /**
  * Sponsorship enquiry form.
@@ -107,16 +108,50 @@ export function SponsorForm() {
           <Label htmlFor="tier">Tier you are interested in *</Label>
           <Select id="tier" name="tier" required defaultValue="">
             <option value="" disabled>Choose a tier</option>
-            {SPONSOR_TIERS.map((t) => (
+            {SPONSOR_PACKAGES.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name} — {t.summary}
               </option>
             ))}
+            <option value="itemised">
+              Itemised — I would rather sponsor one part of the conference
+            </option>
           </Select>
           <p className="mt-1.5 text-xs text-navy-500">
             Amounts are still being set. Choosing a tier tells us the scale you
             have in mind — nothing is committed.
           </p>
+        </div>
+
+        <div className="sm:col-span-2">
+          <Label htmlFor="interests">
+            Where would you like your name? Choose any that fit
+          </Label>
+          <p className="mb-2.5 text-xs text-navy-500">
+            Sponsors usually want their name on the part of the conference
+            closest to what they do. Tick as many as you like, or none.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ITEMISED.map((g) => (
+              <label
+                key={g.id}
+                className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-navy-100 bg-navy-50/40 p-3 text-sm transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+              >
+                <input
+                  type="checkbox"
+                  name="interests"
+                  value={g.id}
+                  className="mt-0.5 size-4 shrink-0 rounded border-navy-300 text-brand-600 focus:ring-brand-500/30"
+                />
+                <span>
+                  <span className="font-semibold text-navy-800">{g.name}</span>
+                  <span className="mt-0.5 block text-xs text-navy-500">
+                    {g.blurb}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="sm:col-span-2">

@@ -178,6 +178,72 @@
   background-color: color-mix(in oklab, var(--color-navy-100) 80%, transparent);
 }
 
+/* ---------------------------------------------------------------
+   Accent tint surfaces.
+
+   The navy ramp inverts in dark mode but the accent ramps do not. So a card
+   painted bg-brand-50 kept its pale blue background while the text-navy-900
+   on it turned near-white: the selected "Ourselves" option on the
+   registration form was white type on pale blue, and effectively invisible.
+   There are around 140 such surfaces across the app, so this is fixed once
+   here rather than in each component.
+
+   Each tint keeps its meaning — brand for information, green for success,
+   red for failure, orange and amber for warning — and only its lightness
+   flips. The paired dark accent text has to rise at the same time, or the
+   bug simply inverts: text-red-800 on a now-dark red panel would be as
+   unreadable as white on pale blue was.
+   --------------------------------------------------------------- */
+.dark :is(.bg-brand-50, .bg-brand-100):not(.theme-fixed *) {
+  background-color: #11314c;
+}
+.dark :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not(
+    .theme-fixed *
+  ) {
+  background-color: #11331f;
+}
+.dark :is(.bg-red-50, .bg-red-100):not(.theme-fixed *) {
+  background-color: #3b1518;
+}
+.dark :is(.bg-orange-50, .bg-orange-100, .bg-amber-50, .bg-amber-100):not(
+    .theme-fixed *
+  ) {
+  background-color: #3a2510;
+}
+
+/* Accent text, lifted to read on those darkened panels. Values chosen to
+   clear 4.5:1 against the backgrounds set just above. */
+.dark :is(.text-brand-700, .text-brand-800):not(.theme-fixed *) {
+  color: #7cc9ec;
+}
+.dark :is(.text-green-700, .text-green-800, .text-emerald-700, .text-emerald-800):not(
+    .theme-fixed *
+  ) {
+  color: #86e0a6;
+}
+.dark :is(.text-red-700, .text-red-800):not(.theme-fixed *) {
+  color: #f6a9a9;
+}
+.dark :is(.text-orange-700, .text-orange-800, .text-orange-900, .text-amber-900):not(
+    .theme-fixed *
+  ) {
+  color: #f0c074;
+}
+
+/* Tint borders are pale by design and would glare against a dark panel. */
+.dark :is(.border-brand-100, .border-brand-200, .border-brand-300):not(.theme-fixed *) {
+  border-color: #1d4e73;
+}
+.dark :is(.border-green-200, .border-green-300, .border-emerald-200):not(.theme-fixed *) {
+  border-color: #1f5435;
+}
+.dark :is(.border-red-200, .border-red-300):not(.theme-fixed *) {
+  border-color: #6b2a2d;
+}
+.dark :is(.border-orange-200, .border-orange-300, .border-amber-200):not(.theme-fixed *) {
+  border-color: #6b4a22;
+}
+
 * {
   border-color: color-mix(in oklab, var(--color-navy-900) 10%, transparent);
 }

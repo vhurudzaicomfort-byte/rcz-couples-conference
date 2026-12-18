@@ -69,6 +69,22 @@ export const MIGRATIONS: Migration[] = [
         ON sponsor_asset (sponsor_id, kind);
     `,
   },
+  {
+    id: "004_sponsor_packages",
+    sql: `
+      -- Diamond was added above Platinum once the prospectus took shape, and
+      -- 'itemised' lets a sponsor fund one part of the conference without
+      -- taking a package at all.
+      ALTER TABLE sponsor DROP CONSTRAINT IF EXISTS sponsor_tier_check;
+      ALTER TABLE sponsor ADD CONSTRAINT sponsor_tier_check
+        CHECK (tier IN ('diamond','platinum','gold','silver','bronze','partner','itemised'));
+
+      -- Which parts of the conference they want their name on, as a list of
+      -- group ids from lib/sponsorship.ts. Stored as text[] rather than a
+      -- joined string so a report can filter on one area without a LIKE.
+      ALTER TABLE sponsor ADD COLUMN IF NOT EXISTS interests text[];
+    `,
+  },
 ];
 
 async function ensureLedger(): Promise<void> {
