@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Search, Loader2, AlertCircle, Bed } from "lucide-react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { Search, Loader2, AlertCircle, Bed, KeyRound, X } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input, Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Input, Select, Label } from "@/components/ui/input";
+import { CONFERENCE } from "@/lib/conference";
 import { usd } from "@/lib/utils";
 
 /**
@@ -16,6 +18,7 @@ import { usd } from "@/lib/utils";
  * allocations alone cannot answer it.
  */
 type Row = {
+  id: string;
   ref: string;
   couple: string;
   congregation: string;
@@ -34,6 +37,48 @@ export default function AccommodationPage() {
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [view, setView] = useState<"all" | "allocated" | "waiting">("all");
+  const [allocating, setAllocating] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  async function reload() {
+    const res = await fetch("/api/admin/rooms");
+    const b = await res.json().catch(() => null);
+    if (res.ok) setRows(b.rooms ?? []);
+  }
+
+  /**
+   * The "rooms only after the fee is settled in full" rule lives in the
+   * database transaction, not here, so it holds however the allocation is
+   * attempted. This form just reports what the server decided.
+   */
+  async function allocate(id: string, form: HTMLFormElement) {
+    setBusy(true);
+    setNote(null);
+    const fd = new FormData(form);
+    try {
+      const res = await fetch(`/api/admin/registrations/${id}/room`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          venue: String(fd.get("venue") ?? ""),
+          roomNumber: String(fd.get("roomNumber") ?? ""),
+          roomType: String(fd.get("roomType") ?? "") || undefined,
+        }),
+      });
+      const b = await res.json().catch(() => null);
+      if (res.ok) {
+        setNote("Room allocated. The couple has been emailed.");
+        setAllocating(null);
+        await reload();
+      } else {
+        setNote(b?.error ?? "Could not allocate that room.");
+      }
+    } catch {
+      setNote("Could not reach the server.");
+    }
+    setBusy(false);
+  }
 
   useEffect(() => {
     (async () => {
@@ -72,6 +117,13 @@ export default function AccommodationPage() {
         title="Accommodation"
         description="Who has a room, and who is still waiting for one."
       />
+
+      {note ? (
+        <Card className="mb-4 flex items-start gap-3 border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
+          <KeyRound className="mt-0.5 size-4 shrink-0" />
+          {note}
+        </Card>
+      ) : null}
 
       {error ? (
         <Card className="mb-4 flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
@@ -149,13 +201,15 @@ export default function AccommodationPage() {
                   <th className="px-5 py-3">Chose</th>
                   <th className="px-5 py-3">Room</th>
                   <th className="px-5 py-3">Payment</th>
+                  <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy-100 border-t border-navy-100">
                 {filtered.map((r) => {
                   const settled = r.paid_cents >= r.total_cents && r.total_cents > 0;
                   return (
-                    <tr key={r.ref} className="transition-colors hover:bg-navy-50/60">
+                    <Fragment key={r.ref}>
+                    <tr className="transition-colors hover:bg-navy-50/60">
                       <td className="px-5 py-3.5">
                         <p className="text-sm font-bold text-navy-900">{r.couple}</p>
                         <p className="text-xs text-navy-400">
@@ -194,7 +248,73 @@ export default function AccommodationPage() {
                           </p>
                         ) : null}
                       </td>
+                      <td className="px-5 py-3.5 text-right">
+                        {r.room_number ? null : settled ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setAllocating(allocating === r.id ? null : r.id)
+                            }
+                          >
+                            {allocating === r.id ? (
+                              <>
+                                <X className="size-4" /> Cancel
+                              </>
+                            ) : (
+                              <>
+                                <KeyRound className="size-4" /> Allocate
+                              </>
+                            )}
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-navy-400">
+                            Not payable yet
+                          </span>
+                        )}
+                      </td>
                     </tr>
+
+                    {allocating === r.id ? (
+                      <tr>
+                        <td colSpan={5} className="bg-navy-50/60 px-5 py-4">
+                          <form
+                            className="flex flex-wrap items-end gap-3"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              void allocate(r.id, e.currentTarget);
+                            }}
+                          >
+                            <div className="w-56">
+                              <Label htmlFor={`v-${r.id}`}>Venue</Label>
+                              <Input
+                                id={`v-${r.id}`}
+                                name="venue"
+                                required
+                                defaultValue={CONFERENCE.venue}
+                              />
+                            </div>
+                            <div className="w-36">
+                              <Label htmlFor={`rn-${r.id}`}>Room number</Label>
+                              <Input id={`rn-${r.id}`} name="roomNumber" required />
+                            </div>
+                            <div className="w-44">
+                              <Label htmlFor={`rt-${r.id}`}>Room type</Label>
+                              <Input
+                                id={`rt-${r.id}`}
+                                name="roomType"
+                                placeholder="Optional"
+                              />
+                            </div>
+                            <Button type="submit" variant="brand" disabled={busy}>
+                              {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+                              Allocate room
+                            </Button>
+                          </form>
+                        </td>
+                      </tr>
+                    ) : null}
+                    </Fragment>
                   );
                 })}
               </tbody>

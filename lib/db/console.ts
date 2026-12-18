@@ -40,6 +40,7 @@ export async function listCredentials(): Promise<CredentialRow[]> {
 }
 
 export type RoomRow = {
+  id: string;
   ref: string;
   couple: string;
   congregation: string;
@@ -61,7 +62,8 @@ export type RoomRow = {
  */
 export async function listRooms(): Promise<RoomRow[]> {
   return query<RoomRow>(
-    `SELECT r.ref,
+    `SELECT r.id,
+            r.ref,
             r.s1_name || ' & ' || r.s2_name AS couple,
             r.congregation,
             r.accommodation,
