@@ -624,3 +624,86 @@ export async function financeSummary() {
     expectedCents: Number(row?.expected_cents ?? 0),
   };
 }
+
+/* ============================================================
+   Removal
+   ============================================================ */
+
+/**
+ * Permanently removes a registration.
+ *
+ * This exists because test rows and genuine duplicates both end up in the
+ * same table as real couples, and the only honest way to clear one was a
+ * psql session on the VPS. The guard rails matter more than the delete:
+ *
+ *  - A registration with any VERIFIED payment is refused outright. Money
+ *    that has been reconciled is not something a click should erase; those
+ *    go to CANCELLED instead, which keeps the row and the audit trail.
+ *  - The audit entry is written BEFORE the delete and carries the couple's
+ *    identity in `detail`, because audit_log.registration_id is ON DELETE
+ *    SET NULL — the pointer dies with the row, so the record of what was
+ *    removed has to stand on its own.
+ *
+ * payment, credential and room_allocation cascade. enquiry and
+ * award_nomination null out, so correspondence and nominations survive.
+ */
+export async function deleteRegistration(input: {
+  id: string;
+  actorId: string;
+  reason: string;
+  /** Must match the row's own ref, checked inside the transaction. */
+  confirmRef: string;
+}): Promise<
+  { ok: true; ref: string } | { ok: false; reason: string }
+> {
+  return transaction(async (client) => {
+    const reg = await client.query<RegistrationRow>(
+      "SELECT * FROM registration WHERE id = $1 FOR UPDATE",
+      [input.id],
+    );
+    const r = reg.rows[0];
+    if (!r) return { ok: false as const, reason: "Registration not found" };
+
+    if (r.ref.toUpperCase() !== input.confirmRef.trim().toUpperCase()) {
+      return {
+        ok: false as const,
+        reason: `That reference does not match this registration. You typed ${input.confirmRef.trim()}; this row is ${r.ref}.`,
+      };
+    }
+
+    const verified = await client.query<{ n: string }>(
+      "SELECT count(*)::text AS n FROM payment WHERE registration_id = $1 AND status = 'VERIFIED'",
+      [input.id],
+    );
+    if (Number(verified.rows[0]?.n ?? 0) > 0) {
+      return {
+        ok: false as const,
+        reason:
+          "This couple has a verified payment. Cancel the registration instead — deleting it would erase a reconciled receipt.",
+      };
+    }
+
+    await client.query(
+      `INSERT INTO audit_log (actor_id, action, entity, detail, registration_id)
+       VALUES ($1, 'registration:delete', 'registration', $2, $3)`,
+      [
+        input.actorId,
+        JSON.stringify({
+          ref: r.ref,
+          s1Name: r.s1_name,
+          s2Name: r.s2_name,
+          email: r.email,
+          congregation: r.congregation,
+          status: r.status,
+          paidCents: r.paid_cents,
+          totalCents: r.total_cents,
+          reason: input.reason,
+        }),
+        input.id,
+      ],
+    );
+
+    await client.query("DELETE FROM registration WHERE id = $1", [input.id]);
+    return { ok: true as const, ref: r.ref };
+  });
+}

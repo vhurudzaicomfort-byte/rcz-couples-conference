@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, Download, Plus, Loader2, AlertCircle, Users } from "lucide-react";
+import { Search, Download, Plus, Loader2, AlertCircle, Users, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -64,6 +64,43 @@ export default function AdminAttendeesPage() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | DbStatus>("all");
+
+  /* Removal. `target` doubles as the open/closed state of the panel. */
+  const [target, setTarget] = useState<Registration | null>(null);
+  const [confirmRef, setConfirmRef] = useState("");
+  const [reason, setReason] = useState("");
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+
+  function openRemove(r: Registration) {
+    setTarget(r);
+    setConfirmRef("");
+    setReason("");
+    setRemoveError(null);
+  }
+
+  async function confirmRemove() {
+    if (!target) return;
+    setRemoving(true);
+    setRemoveError(null);
+    try {
+      const res = await fetch(`/api/admin/registrations/${target.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmRef, reason }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        setRemoveError(body?.error ?? "Could not remove that registration.");
+      } else {
+        setRows((prev) => prev.filter((r) => r.id !== target.id));
+        setTarget(null);
+      }
+    } catch {
+      setRemoveError("Could not reach the server.");
+    }
+    setRemoving(false);
+  }
 
   useEffect(() => {
     (async () => {
@@ -268,12 +305,23 @@ export default function AdminAttendeesPage() {
                           <Badge tone={TONE[r.status]}>{LABEL[r.status]}</Badge>
                         </td>
                         <td className="px-5 py-3.5 text-right">
-                          <Link
-                            href={`/admin/finance?ref=${encodeURIComponent(r.ref)}`}
-                            className={buttonVariants({ variant: "ghost", size: "sm" })}
-                          >
-                            View
-                          </Link>
+                          <div className="flex items-center justify-end gap-1">
+                            <Link
+                              href={`/admin/finance?ref=${encodeURIComponent(r.ref)}`}
+                              className={buttonVariants({ variant: "ghost", size: "sm" })}
+                            >
+                              View
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => openRemove(r)}
+                              aria-label={`Remove ${r.name} (${r.ref})`}
+                              title="Remove this registration"
+                              className="rounded-lg p-2 text-navy-400 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:hover:bg-red-500/15"
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -294,6 +342,101 @@ export default function AdminAttendeesPage() {
           </div>
         ) : null}
       </Card>
+
+      {/* Removal confirmation.
+          Typing the reference is deliberate friction: a yes/no dialog is
+          dismissed by reflex, and this table will eventually hold hundreds
+          of real couples a row apart from each other. */}
+      {target ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="remove-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !removing) setTarget(null);
+          }}
+        >
+          <Card className="w-full max-w-md p-6">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 rounded-full bg-red-50 p-2 text-red-600 dark:bg-red-500/15">
+                <Trash2 className="h-5 w-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <h2 id="remove-title" className="text-lg font-semibold text-navy-900">
+                  Remove this registration?
+                </h2>
+                <p className="mt-1 text-sm text-navy-500">
+                  <span className="font-medium text-navy-700">{target.name}</span>{" "}
+                  — {target.ref}
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-4 text-sm text-navy-500">
+              This deletes the couple, their payment records, credential and any
+              room allocation. It cannot be undone. Correspondence and award
+              nominations are kept, and the removal is written to the audit log.
+            </p>
+
+            <label className="mt-5 block text-sm font-medium text-navy-700">
+              Type <span className="font-mono text-navy-900">{target.ref}</span> to
+              confirm
+              <Input
+                value={confirmRef}
+                onChange={(e) => setConfirmRef(e.target.value)}
+                placeholder={target.ref}
+                autoFocus
+                className="mt-1.5"
+              />
+            </label>
+
+            <label className="mt-4 block text-sm font-medium text-navy-700">
+              Reason
+              <Input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. test record, or duplicate of RCI-2027-0004"
+                className="mt-1.5"
+              />
+            </label>
+
+            {removeError ? (
+              <p className="mt-4 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-300">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <span>{removeError}</span>
+              </p>
+            ) : null}
+
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => setTarget(null)}
+                disabled={removing}
+              >
+                Keep it
+              </Button>
+              <Button
+                onClick={confirmRemove}
+                disabled={
+                  removing ||
+                  reason.trim().length < 3 ||
+                  confirmRef.trim().toUpperCase() !== target.ref.toUpperCase()
+                }
+                className="bg-red-600 text-white hover:bg-red-700"
+              >
+                {removing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Removing…
+                  </>
+                ) : (
+                  "Remove permanently"
+                )}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      ) : null}
     </div>
   );
 }
