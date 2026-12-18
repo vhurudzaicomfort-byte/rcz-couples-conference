@@ -21,6 +21,7 @@ import {
   FileBarChart,
   Building2,
   ShieldCheck,
+  Database,
   Handshake,
   IdCard,
   type LucideIcon,
@@ -104,6 +105,7 @@ export const ADMIN_NAV: NavSection[] = [
   {
     title: "System",
     items: [
+      { label: "Database updates", href: "/admin/migrate", icon: Database },
       { label: "Settings", href: "/admin/settings", icon: Settings },
       { label: "Roles & Access", href: "/admin/roles", icon: ShieldCheck },
     ],
