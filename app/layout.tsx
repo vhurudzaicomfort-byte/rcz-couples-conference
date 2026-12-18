@@ -7,6 +7,11 @@ import type { Metadata, Viewport } from "next";
 // every page load.
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "@fontsource-variable/montserrat";
+// Serif for printed documents — certificates, invoices, receipts.
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/600-italic.css";
+import "@fontsource/cormorant-garamond/400-italic.css";
 import "./globals.css";
 
 const montserrat = { variable: "font-montserrat" };

@@ -86,8 +86,9 @@ export default function CertificatesPage() {
           </Button>
         </div>
         <p className="mt-1 text-sm text-navy-500">
-          A4 landscape, at true print scale. Participation certificates are
-          issued after the conference once attendance is confirmed.
+          A4 landscape, at true print scale. Certificates of attendance are
+          issued after the conference once attendance is confirmed. Print them
+          and have the chair and secretary couples sign above their names.
         </p>
       </div>
 

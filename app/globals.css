@@ -8,6 +8,8 @@
    app/layout.tsx. The package registers the family as "Montserrat Variable". */
 :root {
   --font-montserrat: "Montserrat Variable", "Montserrat";
+  /* Printed documents only — never the UI. */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 }
 
 /* Dark mode is driven by a class on <html>, not by the media query alone.
