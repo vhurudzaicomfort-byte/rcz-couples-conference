@@ -22,6 +22,7 @@ import {
   Building2,
   ShieldCheck,
   Database,
+  FileText,
   Handshake,
   Trophy,
   IdCard,
@@ -108,6 +109,7 @@ export const ADMIN_NAV: NavSection[] = [
   {
     title: "System",
     items: [
+      { label: "Website wording", href: "/admin/content", icon: FileText },
       { label: "Database updates", href: "/admin/migrate", icon: Database },
       { label: "Settings", href: "/admin/settings", icon: Settings },
       { label: "Roles & Access", href: "/admin/roles", icon: ShieldCheck },

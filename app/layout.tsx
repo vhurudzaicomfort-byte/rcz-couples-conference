@@ -13,6 +13,7 @@ import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/cormorant-garamond/600-italic.css";
 import "@fontsource/cormorant-garamond/400-italic.css";
 import "./globals.css";
+import { NoticeBanner } from "@/components/site/notice-banner";
 
 const montserrat = { variable: "font-montserrat" };
 
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-white text-navy-900 antialiased dark:bg-navy-50">
+        <NoticeBanner />
         {children}
       </body>
     </html>

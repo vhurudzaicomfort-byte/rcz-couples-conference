@@ -155,6 +155,21 @@ export const MIGRATIONS: Migration[] = [
       INSERT INTO award_window (id) VALUES (true) ON CONFLICT (id) DO NOTHING;
     `,
   },
+  {
+    id: "006_site_content",
+    sql: `
+      -- Text the committee can change without a deploy. The key is a fixed
+      -- name from lib/editable.ts, not free-form, so nothing can be written
+      -- here that no page reads — and every field falls back to its code
+      -- default, which means an empty table renders today's site exactly.
+      CREATE TABLE IF NOT EXISTS site_content (
+        key         text PRIMARY KEY,
+        value       text NOT NULL,
+        updated_at  timestamptz NOT NULL DEFAULT now(),
+        updated_by  uuid REFERENCES admin_user (id) ON DELETE SET NULL
+      );
+    `,
+  },
 ];
 
 async function ensureLedger(): Promise<void> {
