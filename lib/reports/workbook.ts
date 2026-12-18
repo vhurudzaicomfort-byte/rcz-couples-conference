@@ -41,19 +41,23 @@ export async function buildReportWorkbook(report: ReportResult) {
 
   // ---- Letterhead -------------------------------------------------------
   try {
+    // The transparent, navy-on-nothing cut of the mark: a navy plate would
+    // sit on the sheet as a dark block and print as a slab of ink.
     const logo = await readFile(
-      path.join(process.cwd(), "public", "images", "email", "logo.png"),
+      path.join(process.cwd(), "public", "images", "brand", "logo-onwhite.png"),
     );
     const imageId = wb.addImage({ buffer: logo as unknown as ExcelJS.Buffer, extension: "png" });
-    // Anchored over the first rows, sized to keep its aspect ratio.
-    ws.addImage(imageId, { tl: { col: 0.2, row: 0.2 }, ext: { width: 232, height: 62 } });
+    // 1800x870 master, held to its aspect ratio so the type never distorts.
+    ws.addImage(imageId, { tl: { col: 0.2, row: 0.2 }, ext: { width: 252, height: 122 } });
   } catch {
     // A missing logo must not cost the treasurer their report.
   }
 
   ws.mergeCells(span(1));
   ws.getCell("A1").value = "";
-  ws.getRow(1).height = 52;
+  // Points, while the image is sized in pixels: 122px / 1.333 = 92pt, plus a
+  // little clearance so the mark never touches the report title below it.
+  ws.getRow(1).height = 98;
 
   ws.mergeCells(span(2));
   const title = ws.getCell("A2");
