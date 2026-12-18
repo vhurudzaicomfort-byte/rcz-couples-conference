@@ -141,6 +141,41 @@ export async function buildReportWorkbook(report: ReportResult) {
     ws.getColumn(i + 1).width = Math.min(42, Math.max(11, longest + 3));
   });
 
+  // ---- Church seal, flush right on the letterhead ------------------------
+  // Placed after the widths are known: an image anchor is a column plus a
+  // fraction of it, so the only way to land flush with the right edge of the
+  // table is to walk the finished widths and work out where that edge falls.
+  try {
+    const seal = await readFile(
+      path.join(process.cwd(), "public", "brand", "seal.png"),
+    );
+    const sealId = wb.addImage({
+      buffer: seal as unknown as ExcelJS.Buffer,
+      extension: "png",
+    });
+
+    const SEAL = 86; // square, and shorter than row 1 so it cannot overlap
+    // Excel's own character-width-to-pixels conversion for the default font.
+    const pxOf = (w: number) => Math.round(w * 7) + 5;
+    const widths = report.columns.map((_, i) => ws.getColumn(i + 1).width ?? 11);
+    const tableWidth = widths.reduce((sum, w) => sum + pxOf(w), 0);
+
+    let remaining = Math.max(0, tableWidth - SEAL - 8);
+    let col = 0;
+    while (col < widths.length && remaining >= pxOf(widths[col]!)) {
+      remaining -= pxOf(widths[col]!);
+      col += 1;
+    }
+    const fraction = col < widths.length ? remaining / pxOf(widths[col]!) : 0;
+
+    ws.addImage(sealId, {
+      tl: { col: col + fraction, row: 0.12 },
+      ext: { width: SEAL, height: SEAL },
+    });
+  } catch {
+    // A missing seal must not cost the treasurer their report.
+  }
+
   // Filters on the heading row, so a treasurer can narrow the sheet.
   if (report.rows.length > 0) {
     ws.autoFilter = {
