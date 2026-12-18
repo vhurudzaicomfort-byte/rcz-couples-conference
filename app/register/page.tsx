@@ -24,6 +24,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Select, Field, Label } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ContactLinks } from "@/components/site/contact-links";
+import { InstallApp } from "@/components/pwa/install-app";
 import {
   CONFERENCE,
   ACCOMMODATION_OPTIONS,
@@ -1371,6 +1372,15 @@ function SuccessView({
             </div>
           )}
         </div>
+
+        {/* Offered here because this is the one moment we know the couple
+            is holding the phone they will bring to Masvingo, and their
+            ticket is the thing they will want on it. */}
+        <InstallApp
+          className="mt-6"
+          headline="Put your ticket on your home screen"
+          blurb="Install the conference app and your ticket, programme and notices open in one tap — no browser, no searching for the link."
+        />
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <Link
