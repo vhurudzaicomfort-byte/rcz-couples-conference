@@ -180,6 +180,35 @@ export async function openStage({ viewport, video, deviceScaleFactor = 1 }) {
       }).catch(() => {});
     },
 
+    /**
+     * Blur real contact and banking details before the camera sees them.
+     *
+     * The register page legitimately shows the conference bank account and
+     * the committee's telephone numbers — anyone registering needs them.
+     * A video is a different thing from a page: it gets forwarded, it
+     * outlives the account it names, and a stale account number in a
+     * tutorial is how money goes to the wrong place. So the picture keeps
+     * the layout and loses the digits.
+     */
+    async redact(patterns) {
+      await page.evaluate((sources) => {
+        const res = sources.map((r) => new RegExp(r, "i"));
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const hits = new Set();
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const text = n.textContent ?? "";
+          if (res.some((re) => re.test(text))) {
+            const el = n.parentElement;
+            if (el) hits.add(el);
+          }
+        }
+        for (const el of hits) {
+          el.style.filter = "blur(7px)";
+          el.style.userSelect = "none";
+        }
+      }, patterns);
+    },
+
     /** Scroll something into view at a pace a viewer can follow. */
     async scrollTo(selector, ms = 700) {
       const el = page.locator(selector).first();

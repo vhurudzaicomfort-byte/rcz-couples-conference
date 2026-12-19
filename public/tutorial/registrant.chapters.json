@@ -1,0 +1,30 @@
+{
+ "durationMs": 222640,
+ "chapters": [
+  {
+   "id": "r1",
+   "title": "Starting your registration",
+   "startMs": 271
+  },
+  {
+   "id": "r2",
+   "title": "Filling in your details",
+   "startMs": 35826
+  },
+  {
+   "id": "r3",
+   "title": "Paying and sending your slip",
+   "startMs": 79891
+  },
+  {
+   "id": "r4",
+   "title": "Inviting another couple",
+   "startMs": 124099
+  },
+  {
+   "id": "r5",
+   "title": "Your account, and installing it",
+   "startMs": 163156
+  }
+ ]
+}

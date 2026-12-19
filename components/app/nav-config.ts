@@ -27,6 +27,7 @@ import {
   Trophy,
   IdCard,
   UserPlus,
+  GraduationCap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -100,6 +101,7 @@ export const ATTENDEE_NAV: NavSection[] = [
     title: "Account",
     items: [
       { label: "Invite a couple", href: "/dashboard/invite", icon: UserPlus },
+      { label: "Help & guides", href: "/dashboard/resources", icon: GraduationCap },
       { label: "Settings", href: "/dashboard/settings", icon: Settings },
       { label: "Help Centre", href: "/dashboard/help", icon: LifeBuoy },
     ],
@@ -142,6 +144,7 @@ export const ADMIN_NAV: NavSection[] = [
       { label: "Database updates", href: "/admin/migrate", icon: Database, needs: "user:manage" },
       { label: "Settings", href: "/admin/settings", icon: Settings, needs: "user:manage" },
       { label: "Roles & Access", href: "/admin/roles", icon: ShieldCheck },
+      { label: "Resources", href: "/admin/resources", icon: GraduationCap },
     ],
   },
 ];
