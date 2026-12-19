@@ -326,7 +326,7 @@ export function AppShell({
               }
               blurb={
                 role === "admin"
-                  ? "Opens full screen from your home screen or desktop — no browser, no bookmarks."
+                  ? "Opens full screen from your home screen or desktop as an application."
                   : "Your ticket, programme and notices in one tap."
               }
             />
