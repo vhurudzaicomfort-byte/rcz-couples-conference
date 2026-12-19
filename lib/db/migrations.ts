@@ -22,7 +22,16 @@ import { query, transaction } from "./client";
 
 export type Migration = { id: string; sql: string };
 
-export const MIGRATIONS: Migration[] = [
+/**
+ * Declared in whatever order they were written, then sorted by id below.
+ *
+ * 007 was inserted above 006 and duly ran first. Nothing broke, because
+ * the two are unrelated — but on a fresh database a migration that depends
+ * on an earlier one would have run before it, and the failure would have
+ * been a confusing one in production rather than here. Where a migration
+ * sits in this array is now not something anyone has to get right.
+ */
+const DECLARED: Migration[] = [
   {
     id: "003_sponsors",
     sql: `
@@ -196,6 +205,11 @@ export const MIGRATIONS: Migration[] = [
     `,
   },
 ];
+
+/** Applied in id order, always. */
+export const MIGRATIONS: Migration[] = [...DECLARED].sort((a, b) =>
+  a.id.localeCompare(b.id),
+);
 
 async function ensureLedger(): Promise<void> {
   await query(`
