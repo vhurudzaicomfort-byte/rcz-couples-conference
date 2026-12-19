@@ -85,6 +85,11 @@ export async function openStage({ viewport, video, deviceScaleFactor = 1 }) {
   });
   const page = await context.newPage();
 
+  // Video recording starts when the context does, so every caption and
+  // narration offset is measured from this instant. Guessing the lead-in
+  // later is how narration ends up a second behind the click it describes.
+  const t0 = Date.now();
+
   // The pointer's own position, tracked so moves can start from where it is.
   let at = { x: viewport.width / 2, y: viewport.height + 60 };
 
@@ -92,6 +97,11 @@ export async function openStage({ viewport, video, deviceScaleFactor = 1 }) {
     page,
     context,
     browser,
+
+    /** Milliseconds since the recording began. */
+    at() {
+      return Date.now() - t0;
+    },
 
     async ready() {
       await installCursor(page);

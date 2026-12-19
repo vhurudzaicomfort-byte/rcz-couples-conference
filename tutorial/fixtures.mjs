@@ -156,3 +156,49 @@ export const PORTAL_ME_SETTLED = {
     { code: "RCI27-7FQ2-P8T3", personRef: "S2" },
   ],
 };
+
+/** The finance queue the treasurer chapter works through. */
+export const FINANCE = {
+  summary: {
+    registrations: 6, verified: 3, pending: 2, partPaid: 1,
+    collectedUSD: 800, expectedUSD: 1200, outstandingUSD: 400,
+  },
+  queue: [
+    {
+      paymentId: "p-d4", registrationId: "d4", ref: "RCI-2027-0041",
+      couple: "Tatenda & Memory Sibanda", congregation: "Highfield",
+      email: "sibanda@example.org", phone: "+263 77 000 0041",
+      method: "BANK_TRANSFER", amountUSD: 100, reference: "FBC 4471920",
+      submittedAt: "2027-02-14T09:12:00.000Z",
+      totalUSD: 200, paidUSD: 0,
+      pop: { url: "/api/admin/pop/demo", mimeType: "image/png", filename: "transfer.png" },
+    },
+    {
+      paymentId: "p-d5", registrationId: "d5", ref: "RCI-2027-0042",
+      couple: "Munyaradzi & Shamiso Dube", congregation: "Gweru",
+      email: "dube@example.org", phone: "+263 77 000 0042",
+      method: "ECOCASH", amountUSD: 100, reference: "EC 88213445",
+      submittedAt: "2027-02-14T07:40:00.000Z",
+      totalUSD: 200, paidUSD: 100,
+      pop: { url: "/api/admin/pop/demo", mimeType: "image/png", filename: "ecocash.png" },
+    },
+  ],
+};
+
+/** Sign-ups by congregation, the worked example in the reports chapter. */
+export const REPORT_SIGNUPS = {
+  id: "R03",
+  name: "Sign-ups by congregation",
+  description: "Couple counts grouped by congregation and city.",
+  category: "Registrations",
+  columns: [
+    { key: "congregation", label: "Congregation" },
+    { key: "city", label: "City" },
+    { key: "couples", label: "Couples", type: "number" },
+    { key: "collected", label: "Collected", type: "money" },
+  ],
+  rows: REPORT_ROWS.map((r) => ({
+    congregation: r.congregation, city: r.city,
+    couples: r.couples, collected: r.collectedUSD,
+  })),
+};
