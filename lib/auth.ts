@@ -25,20 +25,18 @@ export const COUPLE_COOKIE = "rci_couple";
 const STAFF_MAX_AGE = 60 * 60 * 8; // 8 hours
 const COUPLE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-/**
- * The roles, in descending order of reach. Kept as a const array rather
- * than a bare union so the API can validate against it and the console can
- * render it without either drifting from the other.
- */
-export const ADMIN_ROLES = [
-  "SUPER_ADMIN",
-  "TREASURER",
-  "SECRETARY",
-  "LOGISTICS",
-  "VIEWER",
-] as const;
+// Roles and the permission table now live in ./permissions, which is free
+// of "server-only" so the console's menu can read them too. Re-exported
+// here so every existing import of lib/auth keeps working.
+export {
+  ADMIN_ROLES,
+  PERMISSIONS,
+  can,
+  type AdminRole,
+  type Permission,
+} from "./permissions";
 
-export type AdminRole = (typeof ADMIN_ROLES)[number];
+import { can, type AdminRole, type Permission } from "./permissions";
 
 export type StaffSession = {
   sub: string;
@@ -204,29 +202,6 @@ export async function destroyCoupleSession(): Promise<void> {
    ============================================================ */
 
 /** Which roles may perform each privileged action. */
-export const PERMISSIONS = {
-  "payment:verify": ["SUPER_ADMIN", "TREASURER"],
-  "payment:reject": ["SUPER_ADMIN", "TREASURER"],
-  "registration:edit": ["SUPER_ADMIN", "SECRETARY"],
-  "registration:cancel": ["SUPER_ADMIN"],
-  "room:allocate": ["SUPER_ADMIN", "LOGISTICS"],
-  "credential:print": ["SUPER_ADMIN", "SECRETARY", "LOGISTICS"],
-  "comms:send": ["SUPER_ADMIN", "SECRETARY"],
-  "user:manage": ["SUPER_ADMIN"],
-  "report:read": [
-    "SUPER_ADMIN",
-    "TREASURER",
-    "SECRETARY",
-    "LOGISTICS",
-    "VIEWER",
-  ],
-} as const satisfies Record<string, readonly AdminRole[]>;
-
-export type Permission = keyof typeof PERMISSIONS;
-
-export function can(role: AdminRole, permission: Permission): boolean {
-  return (PERMISSIONS[permission] as readonly AdminRole[]).includes(role);
-}
 
 /**
  * Asserts a staff session holding `permission`.

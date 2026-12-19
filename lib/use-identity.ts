@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import type { AdminRole } from "@/lib/permissions";
+
 /**
  * Who is signed in, for the app chrome.
  *
@@ -13,6 +15,8 @@ import { useEffect, useState } from "react";
 export function useIdentity(role: "attendee" | "admin" | "provider") {
   const [who, setWho] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
+  // The console menu needs this to stop offering work the API would refuse.
+  const [staffRole, setStaffRole] = useState<AdminRole | null>(null);
 
   useEffect(() => {
     if (role === "provider") return;
@@ -34,6 +38,7 @@ export function useIdentity(role: "attendee" | "admin" | "provider") {
           if (!live) return;
           setWho(b?.name ?? b?.email ?? null);
           setEmail(b?.email ?? null);
+          setStaffRole((b?.role as AdminRole) ?? null);
         }
       } catch {
         // A header is not worth an error banner.
@@ -45,5 +50,5 @@ export function useIdentity(role: "attendee" | "admin" | "provider") {
     };
   }, [role]);
 
-  return { who, email };
+  return { who, email, staffRole };
 }

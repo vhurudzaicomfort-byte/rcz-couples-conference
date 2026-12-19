@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   ATTENDEE_NAV,
   ADMIN_NAV,
+  navForRole,
   PROVIDER_NAV,
   type NavSection,
 } from "@/components/app/nav-config";
@@ -120,6 +121,11 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const meta = ROLE_META[role];
   const identity = useIdentity(role);
+  // Until the session answers, the unfiltered menu would flash every item
+  // and then remove most of them. Showing nothing for that moment is
+  // calmer, and only applies to the console.
+  const nav =
+    role === "admin" ? navForRole(meta.nav, identity.staffRole) : meta.nav;
   const who = identity.who ?? meta.who;
   const email = identity.email ?? meta.email;
 
@@ -137,7 +143,7 @@ export function AppShell({
           </div>
         </div>
         <div className="scroll-slim flex-1 overflow-y-auto">
-          <SidebarNav nav={meta.nav} pathname={pathname} />
+          <SidebarNav nav={nav} pathname={pathname} />
         </div>
         <div className="border-t border-navy-100 p-3">
           <Link
@@ -182,7 +188,7 @@ export function AppShell({
                 </button>
               </div>
               <div className="scroll-slim flex-1 overflow-y-auto">
-                <SidebarNav nav={meta.nav} pathname={pathname} onNavigate={() => setOpen(false)} />
+                <SidebarNav nav={nav} pathname={pathname} onNavigate={() => setOpen(false)} />
               </div>
             </motion.aside>
           </div>
