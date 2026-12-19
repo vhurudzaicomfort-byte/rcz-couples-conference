@@ -165,6 +165,40 @@ const DECLARED: Migration[] = [
     `,
   },
   {
+    id: "008_couple_invitations",
+    sql: `
+      -- A registered couple inviting another couple.
+      --
+      -- The code is the whole mechanism: it is shareable on WhatsApp,
+      -- which is how this actually spreads here, and it is what links the
+      -- new registration back to whoever invited them.
+      CREATE TABLE IF NOT EXISTS invitation (
+        id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        inviter_id      uuid NOT NULL REFERENCES registration (id) ON DELETE CASCADE,
+        code            text NOT NULL UNIQUE,
+
+        -- Both optional. Most invitations are a link pasted into a chat,
+        -- with no name attached until someone registers.
+        invitee_name    text,
+        invitee_email   text,
+
+        sent_at         timestamptz,
+        opened_at       timestamptz,
+        -- Set when the invitation produces a registration. ON DELETE SET
+        -- NULL so removing a registration does not erase the record that
+        -- an invitation was once accepted.
+        registration_id uuid REFERENCES registration (id) ON DELETE SET NULL,
+
+        created_at      timestamptz NOT NULL DEFAULT now()
+      );
+
+      CREATE INDEX IF NOT EXISTS invitation_inviter_idx
+        ON invitation (inviter_id);
+      CREATE INDEX IF NOT EXISTS invitation_open_idx
+        ON invitation (inviter_id) WHERE registration_id IS NULL;
+    `,
+  },
+  {
     id: "007_staff_invites",
     sql: `
       -- Staff accounts are created without a usable password. The person

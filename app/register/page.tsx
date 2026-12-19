@@ -143,6 +143,24 @@ export default function RegisterPage() {
    * null = still checking.
    */
   const [registrationOpen, setRegistrationOpen] = useState<boolean | null>(null);
+  /**
+   * Set when a couple arrives through another couple's link. Held in a ref
+   * as well so it survives the wizard and reaches the submission — the
+   * whole point is that the invitation gets credited.
+   */
+  const [invitedBy, setInvitedBy] = useState<string | null>(null);
+  const inviteCodeRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("invite");
+    if (!code) return;
+    inviteCodeRef.current = code;
+    fetch(`/api/invitations/${encodeURIComponent(code)}`)
+      .then((r) => r.json())
+      .then((d) => setInvitedBy(d?.invite?.inviter ?? null))
+      // A greeting that fails to load must never block a registration.
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -257,6 +275,8 @@ export default function RegisterPage() {
       ];
       for (const [k, v] of fields) body.append(k, v ?? "");
       body.append("pop", file, file.name);
+      // Credits the couple whose link brought them here.
+      if (inviteCodeRef.current) body.append("invite", inviteCodeRef.current);
 
       const res = await fetch("/api/register", { method: "POST", body });
       const payload = await res.json().catch(() => ({}));
@@ -335,6 +355,21 @@ export default function RegisterPage() {
           </Link>
         </div>
       </header>
+
+      {/* Someone arrived through another couple's link. A greeting, not a
+          claim: an invitation reserves nothing and changes no price, so
+          this says who asked them and nothing more. */}
+      {invitedBy ? (
+        <div className="border-b border-brand-200 bg-brand-50 dark:border-brand-500/30 dark:bg-brand-500/10">
+          <div className="container-page flex items-center gap-3 py-3">
+            <Heart className="size-4 shrink-0 text-brand-600" aria-hidden />
+            <p className="text-sm text-navy-700">
+              <strong className="text-navy-900">{invitedBy}</strong> invited you
+              to join them at the conference.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[280px_1fr] lg:py-12">
         {/* Stepper */}

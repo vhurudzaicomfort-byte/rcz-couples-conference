@@ -38,7 +38,8 @@ export type EmailTemplate =
   | "schedule-published"
   | "conference-reminder"
   | "post-conference"
-  | "staff-invite";
+  | "staff-invite"
+  | "couple-invitation";
 
 type QueueInput = {
   to: string;
@@ -514,6 +515,23 @@ function render(
             p("Your room details are also in your portal."),
         ),
         text: `Room allocated for ${ref}: ${d.venue}, room ${d.roomNumber}.`,
+      };
+
+    case "couple-invitation":
+      return {
+        html: shell(
+          "You are invited",
+          p(`${d.name ? `Dear ${d.name},` : "Dear friends,"}`) +
+            p(
+              `A couple who are attending the ${CONFERENCE.shortName} Annual Couples Conference ${CONFERENCE.edition} would like you to join them.`,
+            ) +
+            p(`<strong>${d.dateLabel}</strong> at ${d.venue}.`) +
+            button(String(d.url), "See the conference and register") +
+            p(
+              "<small>There is no obligation, and the link does not reserve a place — registration does.</small>",
+            ),
+        ),
+        text: `You are invited to the Couples Conference ${CONFERENCE.edition}, ${d.dateLabel} at ${d.venue}. Register: ${d.url}`,
       };
 
     case "staff-invite": {

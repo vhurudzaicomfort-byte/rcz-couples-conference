@@ -197,6 +197,7 @@ export async function POST(request: Request) {
         amountCents,
         reference: d.paymentReference || null,
       },
+      inviteCode: String(form.get("invite") ?? "").trim() || null,
       pop: {
         filename: pop.name.slice(0, 200),
         mimeType: pop.type,

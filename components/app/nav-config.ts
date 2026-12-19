@@ -26,6 +26,7 @@ import {
   Handshake,
   Trophy,
   IdCard,
+  UserPlus,
   type LucideIcon,
 } from "lucide-react";
 
@@ -98,6 +99,7 @@ export const ATTENDEE_NAV: NavSection[] = [
   {
     title: "Account",
     items: [
+      { label: "Invite a couple", href: "/dashboard/invite", icon: UserPlus },
       { label: "Settings", href: "/dashboard/settings", icon: Settings },
       { label: "Help Centre", href: "/dashboard/help", icon: LifeBuoy },
     ],

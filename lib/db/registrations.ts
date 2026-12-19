@@ -2,6 +2,7 @@ import "server-only";
 
 import type { PoolClient } from "pg";
 import { query, queryOne, transaction } from "./client";
+import { attributeRegistration } from "./invitations";
 import { deriveCredentialCode } from "@/lib/credentials";
 import { CONFERENCE } from "@/lib/conference";
 
@@ -129,6 +130,8 @@ export async function createRegistration(input: {
   registration: NewRegistration;
   payment: NewPayment;
   pop: PopFile;
+  /** The code they arrived through, if any. */
+  inviteCode?: string | null;
 }): Promise<{ id: string; ref: string }> {
   const { registration: r, payment: p, pop } = input;
 
@@ -213,6 +216,18 @@ export async function createRegistration(input: {
         }),
       ],
     );
+
+    // Attribution runs inside the registration's own transaction but is
+    // never allowed to fail it: an invitation that cannot be credited is a
+    // lost statistic, while a lost registration is a couple who believes
+    // they have a place and does not.
+    if (input.inviteCode) {
+      try {
+        await attributeRegistration(client, input.inviteCode.toUpperCase(), registrationId);
+      } catch (err) {
+        console.error("[registration] could not credit invitation:", err);
+      }
+    }
 
     return { id: registrationId, ref: reg.rows[0].ref };
   });
