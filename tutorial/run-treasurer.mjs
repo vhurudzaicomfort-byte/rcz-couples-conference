@@ -22,6 +22,11 @@ await record({
   chapters: CHAPTERS,
   viewport: { width: 1280, height: 800 },
 
+  // The shell asks the couple portal whether to offer the Attendee switch.
+  // A treasurer has no couple session, so being refused is the right
+  // answer and the switch correctly stays hidden.
+  expectFail: ["/api/portal/me"],
+
   async setup(stage) {
     await stage.context.addCookies([
       await mintCookie(

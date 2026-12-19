@@ -1,30 +1,30 @@
 {
- "durationMs": 200240,
+ "durationMs": 203720,
  "chapters": [
   {
    "id": "ch1",
    "title": "Getting into the console",
-   "startMs": 271
+   "startMs": 272
   },
   {
    "id": "ch2",
    "title": "Installing it as an app",
-   "startMs": 49550
+   "startMs": 48816
   },
   {
    "id": "ch3",
    "title": "Checking a proof of payment",
-   "startMs": 73433
+   "startMs": 71583
   },
   {
    "id": "ch4",
    "title": "Approving and rejecting",
-   "startMs": 116067
+   "startMs": 113484
   },
   {
    "id": "ch5",
    "title": "Figures for a meeting",
-   "startMs": 151940
+   "startMs": 147990
   }
  ]
 }

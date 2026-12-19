@@ -177,16 +177,19 @@ export const BEATS = [
   },
   {
     chapter: "ch5",
-    say: "Take a worked example. Open Registrations by congregation and choose Preview.",
+    say: "Take a worked example. Open Registrations by congregation and choose Preview. The report opens underneath, so scroll down to it.",
     do: async (s) => {
-      await s.clickOn('button:has-text("Preview") >> nth=1', { ms: 900, hold: 2200 });
+      await s.clickOn('button:has-text("Preview") >> nth=1', { ms: 900, hold: 900 });
+      // The preview renders below the catalogue; without this the camera
+      // stays on the cards and the narration describes an unseen table.
+      await s.scrollTo(".print-report", 1100);
     },
   },
   {
     chapter: "ch5",
     say: "Six couples across five congregations, and eight hundred dollars collected. Highfield has two couples and two hundred dollars. Those two numbers together are what a treasurer is usually asked for.",
     do: async (s) => {
-      await s.hold(2600);
+      await s.spotlight(".print-report table, .print-report", 2600);
     },
   },
   {

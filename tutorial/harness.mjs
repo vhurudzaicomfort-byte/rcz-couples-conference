@@ -180,6 +180,16 @@ export async function openStage({ viewport, video, deviceScaleFactor = 1 }) {
       }).catch(() => {});
     },
 
+    /** Scroll something into view at a pace a viewer can follow. */
+    async scrollTo(selector, ms = 700) {
+      const el = page.locator(selector).first();
+      await el.waitFor({ state: "attached", timeout: 10000 });
+      await page.evaluate((sel) => {
+        document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, selector);
+      await page.waitForTimeout(ms);
+    },
+
     /** Hold the frame still, so a first-time viewer can read it. */
     async hold(ms) {
       await page.waitForTimeout(ms);

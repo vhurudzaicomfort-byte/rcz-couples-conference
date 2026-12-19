@@ -13,7 +13,7 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 
 import { openStage, stub, mintCookie } from "./harness.mjs";
 
-export async function record({ name, beats, chapters, setup, viewport }) {
+export async function record({ name, beats, chapters, setup, viewport, expectFail = [] }) {
   const work = `/tmp/tut/${name}`;
   rmSync(work, { recursive: true, force: true });
   mkdirSync(`${work}/audio`, { recursive: true });
@@ -39,7 +39,12 @@ export async function record({ name, beats, chapters, setup, viewport }) {
   const missed = [];
   stage.page.on("response", (res) => {
     const u = new URL(res.url());
-    if (u.pathname.startsWith("/api/") && res.status() >= 400) {
+    // Some failures are the correct answer: the console probes the couple
+    // portal to decide whether to show the Attendee switch, and a
+    // treasurer holding no couple session SHOULD be refused. Those are
+    // listed by the caller rather than silently tolerated here.
+    const expected = expectFail.some((pat) => u.pathname.startsWith(pat));
+    if (u.pathname.startsWith("/api/") && res.status() >= 400 && !expected) {
       missed.push(`${res.status()} ${u.pathname}`);
     }
   });
