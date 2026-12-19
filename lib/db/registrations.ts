@@ -707,3 +707,95 @@ export async function deleteRegistration(input: {
     return { ok: true as const, ref: r.ref };
   });
 }
+
+/**
+ * A payment submitted by the couple after registration.
+ *
+ * Registration always captures a proof of payment, so this is for the two
+ * cases that had no route at all: paying the balance later, and replacing
+ * a slip the treasurer rejected.
+ *
+ * The amount is what the couple says they paid and is treated as a claim,
+ * not a fact — the treasurer sets confirmed_cents against the slip, and
+ * that is what moves the balance.
+ */
+export async function addCouplePayment(input: {
+  registrationId: string;
+  method: "BANK_TRANSFER" | "ECOCASH";
+  amountCents: number;
+  reference: string | null;
+  pop: { filename: string; mimeType: string; sizeBytes: number; data: Buffer };
+}): Promise<
+  | { ok: true; ref: string; couple: string; congregation: string | null }
+  | { ok: false; reason: string }
+> {
+  return transaction(async (tx) => {
+    const found = await tx.query<{
+      ref: string;
+      s1_name: string;
+      s2_name: string;
+      congregation: string | null;
+      total_cents: string;
+    }>(
+      `SELECT ref, s1_name, s2_name, congregation, total_cents::text
+         FROM registration WHERE id = $1 FOR UPDATE`,
+      [input.registrationId],
+    );
+    const reg = found.rows[0];
+    if (!reg) return { ok: false as const, reason: "Registration not found." };
+
+    // Only verified money counts against the balance; a pending claim is
+    // not payment.
+    const settled = await tx.query<{ paid: string; pending: string }>(
+      `SELECT
+         COALESCE(SUM(COALESCE(confirmed_cents, amount_cents))
+                  FILTER (WHERE status = 'VERIFIED'), 0)::text AS paid,
+         COUNT(*) FILTER (WHERE status = 'PENDING')::text AS pending
+       FROM payment WHERE registration_id = $1`,
+      [input.registrationId],
+    );
+    const paid = Number(settled.rows[0]?.paid ?? 0);
+    const pending = Number(settled.rows[0]?.pending ?? 0);
+    const outstanding = Number(reg.total_cents) - paid;
+
+    if (outstanding <= 0) {
+      return {
+        ok: false as const,
+        reason: "Your registration is paid in full — there is nothing outstanding.",
+      };
+    }
+    // A queue of unreviewed claims helps nobody and buries the real slip.
+    if (pending >= 3) {
+      return {
+        ok: false as const,
+        reason:
+          "You already have proof of payment waiting with the treasurer. Please wait for it to be reviewed.",
+      };
+    }
+
+    const payment = await tx.query<{ id: string }>(
+      `INSERT INTO payment (registration_id, method, amount_cents, reference, status)
+       VALUES ($1, $2, $3, $4, 'PENDING') RETURNING id`,
+      [input.registrationId, input.method, input.amountCents, input.reference],
+    );
+
+    await tx.query(
+      `INSERT INTO attachment (payment_id, filename, mime_type, size_bytes, data)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        payment.rows[0].id,
+        input.pop.filename,
+        input.pop.mimeType,
+        input.pop.sizeBytes,
+        input.pop.data,
+      ],
+    );
+
+    return {
+      ok: true as const,
+      ref: reg.ref,
+      couple: `${reg.s1_name} & ${reg.s2_name}`,
+      congregation: reg.congregation,
+    };
+  });
+}

@@ -1,15 +1,14 @@
 "use client";
 
 import { Wallet, Loader2, AlertCircle, CheckCircle2, Clock, XCircle } from "lucide-react";
-import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { buttonVariants } from "@/components/ui/button";
 import { usePortal } from "@/lib/use-portal";
 import { usd } from "@/lib/utils";
 import { PAYMENT_NOTE } from "@/lib/conference";
+import { UploadPop } from "@/components/portal/upload-pop";
 
 /**
  * A couple's own payment history.
@@ -105,12 +104,11 @@ export default function PaymentsPage() {
                 Once you have paid, upload your proof of payment and the
                 treasurer will verify it here.
               </p>
-              <Link
-                href="/dashboard"
-                className={buttonVariants({ variant: "brand", size: "sm", className: "mt-5" })}
-              >
-                Go to your dashboard
-              </Link>
+              {/* Was a link to the dashboard, which could not take an
+                  upload either. The form below is the actual route. */}
+              <p className="mt-2 text-sm font-semibold text-navy-700">
+                Use the form below to send it.
+              </p>
             </Card>
           ) : (
             <div className="mt-3 space-y-3">
@@ -143,6 +141,17 @@ export default function PaymentsPage() {
               })}
             </div>
           )}
+
+          {/* The page has always told couples to upload proof here. Until
+              now there was nowhere to do it — proof could only be attached
+              while registering, which stranded anyone paying the balance
+              later or replacing a rejected slip. */}
+          {data.money.balanceUSD > 0 ? (
+            <UploadPop
+              outstandingUSD={data.money.balanceUSD}
+              onUploaded={() => window.location.reload()}
+            />
+          ) : null}
         </>
       ) : null}
     </div>
