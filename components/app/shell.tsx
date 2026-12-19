@@ -24,6 +24,7 @@ import {
   type NavSection,
 } from "@/components/app/nav-config";
 import { InstallApp } from "@/components/pwa/install-app";
+import { clearOfflineTicket } from "@/lib/offline-ticket";
 import { useIdentity } from "@/lib/use-identity";
 import { coupleInitials } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -275,9 +276,33 @@ export function AppShell({
                         <Settings className="size-4 text-navy-400" /> Settings
                       </Link>
                       <div className="my-1 h-px bg-navy-100" />
-                      <Link href="/login" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+                      {/* This was a plain link to /login, which left the
+                          session cookie in place — the next person on the
+                          device was still signed in. It now ends the
+                          session on the server and wipes the offline
+                          ticket before leaving. */}
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setMenuOpen(false);
+                          clearOfflineTicket();
+                          try {
+                            await fetch(
+                              role === "attendee"
+                                ? "/api/portal/logout"
+                                : "/api/admin/logout",
+                              { method: "POST" },
+                            );
+                          } catch {
+                            // Offline: the cookie outlives this attempt, so
+                            // send them to sign-in rather than pretending.
+                          }
+                          window.location.href = "/login";
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                      >
                         <LogOut className="size-4" /> Sign out
-                      </Link>
+                      </button>
                     </motion.div>
                   </>
                 )}

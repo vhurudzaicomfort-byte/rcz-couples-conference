@@ -23,6 +23,19 @@ const PRIVATE = [/^\/api\//, /^\/admin/, /^\/dashboard/, /^\/providers/, /^\/log
 
 const isPrivate = (pathname) => PRIVATE.some((re) => re.test(pathname));
 
+/**
+ * The one exception inside the portal.
+ *
+ * Only the ticket SHELL is cached, and only because that page is rendered
+ * on the client — its HTML contains no names, no codes and no amounts; it
+ * fetches those at runtime. So a cached copy is the same generic page for
+ * everybody, and the ticket itself lives in the couple's own storage,
+ * cleared on sign-out.
+ *
+ * /api/portal/me stays blocked. The data never enters the cache.
+ */
+const OFFLINE_SHELL = /^\/dashboard\/ticket\/?$/;
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
@@ -58,6 +71,12 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Checked before the private rule, which would otherwise exclude it.
+  if (OFFLINE_SHELL.test(url.pathname)) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
   if (isPrivate(url.pathname)) return; // straight to the network, every time
 
   // Next's build output is content-hashed, so it can be cached hard.
