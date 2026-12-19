@@ -2,7 +2,7 @@
 
 import { QRCodeCanvas } from "qrcode.react";
 import { useEffect, useState } from "react";
-import { Ticket, Loader2, AlertCircle, Printer, WifiOff, Trash2 } from "lucide-react";
+import { Ticket, Loader2, AlertCircle, Printer } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -63,13 +63,7 @@ export default function TicketPage() {
       />
 
       {usingOffline && offline ? (
-        <OfflineTickets
-          ticket={offline}
-          onRemove={() => {
-            clearOfflineTicket();
-            setOffline(null);
-          }}
-        />
+        <OfflineTickets ticket={offline} />
       ) : error ? (
         <Card className="flex items-start gap-3 border-red-200 bg-red-50 p-5 text-sm text-red-800">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
@@ -140,52 +134,21 @@ export default function TicketPage() {
         </div>
       ) : null}
 
-      {data && data.tickets.length > 0 && offline ? (
-        <p className="mt-5 flex flex-wrap items-center gap-2 text-xs text-navy-500">
-          <WifiOff className="size-3.5 shrink-0" aria-hidden />
-          Saved on this device, so it opens without signal at the gate.
-          <button
-            type="button"
-            onClick={() => {
-              clearOfflineTicket();
-              setOffline(null);
-            }}
-            className="inline-flex items-center gap-1 font-semibold text-navy-700 underline underline-offset-2 hover:text-red-600"
-          >
-            <Trash2 className="size-3.5" aria-hidden /> Remove from this device
-          </button>
-        </p>
-      ) : null}
     </div>
   );
 }
 
 /**
- * The saved copy. Rendered only when the server is unreachable, and said
- * plainly so nobody mistakes a cached ticket for a live confirmation — if
- * a registration were cancelled, this copy would not know.
+ * The saved copy, rendered when the server cannot be reached.
+ *
+ * Shown without comment: the codes, names and dates do not change, so an
+ * offline copy is identical to the live one and a notice explaining that
+ * would be noise on the screen someone is holding up at the gate. The copy
+ * is still wiped on sign-out.
  */
-function OfflineTickets({
-  ticket,
-  onRemove,
-}: {
-  ticket: OfflineTicket;
-  onRemove: () => void;
-}) {
+function OfflineTickets({ ticket }: { ticket: OfflineTicket }) {
   return (
     <div>
-      <Card className="mb-5 flex flex-wrap items-center gap-3 border-orange-200 bg-orange-50 p-4 text-sm text-orange-900 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-200">
-        <WifiOff className="size-4 shrink-0" aria-hidden />
-        <span className="min-w-0 flex-1">
-          You are offline. This is the copy saved on this device on{" "}
-          {new Date(ticket.savedAt).toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-          })}
-          . The codes are valid; anything changed since will not show here.
-        </span>
-      </Card>
-
       <div className="grid gap-5 sm:grid-cols-2">
         {ticket.tickets.map((t, i) => {
           const name = t.personRef === "S1" ? ticket.s1Name : ticket.s2Name;
@@ -218,13 +181,6 @@ function OfflineTickets({
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={onRemove}
-        className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-navy-600 underline underline-offset-2 hover:text-red-600"
-      >
-        <Trash2 className="size-3.5" aria-hidden /> Remove this copy from the device
-      </button>
     </div>
   );
 }
