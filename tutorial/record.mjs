@@ -32,6 +32,17 @@ export async function record({ name, beats, chapters, setup, viewport }) {
 
   /* ---- 2. record, holding each shot for its line --------------------- */
   const stage = await openStage({ viewport, video: `${work}/video` });
+
+  // A stub that does not match leaves the real, database-less server to
+  // answer, which 503s and renders nothing — narration then describes a
+  // screen that never appeared. Collected here so it cannot pass unseen.
+  const missed = [];
+  stage.page.on("response", (res) => {
+    const u = new URL(res.url());
+    if (u.pathname.startsWith("/api/") && res.status() >= 400) {
+      missed.push(`${res.status()} ${u.pathname}`);
+    }
+  });
   const ctx = await setup(stage);
 
   const marks = [];
@@ -57,6 +68,12 @@ export async function record({ name, beats, chapters, setup, viewport }) {
   }
 
   const raw = await stage.finish();
+
+  if (missed.length) {
+    console.error(`\n[${name}] UNSTUBBED API CALLS — the picture will have gaps:`);
+    for (const m of [...new Set(missed)]) console.error(`   ${m}`);
+    throw new Error(`${new Set(missed).size} unstubbed API call(s); fix the stubs and re-record`);
+  }
   writeFileSync(`${work}/marks.json`, JSON.stringify({ marks, chapters }, null, 1));
   console.log(`[${name}] recorded: ${raw}`);
   return { work, raw, marks, chapters };

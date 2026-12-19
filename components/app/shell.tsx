@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Menu,
@@ -126,6 +126,24 @@ export function AppShell({
   // calmer, and only applies to the console.
   const nav =
     role === "admin" ? navForRole(meta.nav, identity.staffRole) : meta.nav;
+
+  /**
+   * Whether the other portal is actually reachable.
+   *
+   * The two sides are separate sessions on purpose — a staff sign-in must
+   * not open couples' portals, and a couple's must not open the console.
+   * So this switch only works for someone who holds both: a committee
+   * member who has also registered as a couple and signed in to the
+   * portal. Shown to anyone else it is a button that bounces them to a
+   * sign-in page for no stated reason.
+   */
+  const [otherPortal, setOtherPortal] = useState(false);
+  useEffect(() => {
+    const probe = role === "admin" ? "/api/portal/me" : "/api/admin/session";
+    fetch(probe)
+      .then((r) => setOtherPortal(r.ok))
+      .catch(() => setOtherPortal(false));
+  }, [role]);
   const who = identity.who ?? meta.who;
   const email = identity.email ?? meta.email;
 
@@ -218,7 +236,12 @@ export function AppShell({
 
           <div className="ml-auto flex items-center gap-1.5">
             {/* Portal switch */}
-            <div className="hidden items-center rounded-xl border border-navy-200 bg-navy-50/60 p-0.5 text-xs font-semibold md:flex">
+            <div
+              className={cn(
+                "hidden items-center rounded-xl border border-navy-200 bg-navy-50/60 p-0.5 text-xs font-semibold",
+                otherPortal ? "md:flex" : "hidden",
+              )}
+            >
               <Link
                 href="/dashboard"
                 className={cn(

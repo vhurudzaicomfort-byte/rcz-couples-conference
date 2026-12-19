@@ -36,7 +36,9 @@ await record({
       "**/api/admin/overview": ADMIN_OVERVIEW,
       "**/api/admin/registrations*": { registrations: REGISTRATIONS, total: REGISTRATIONS.length },
       "**/api/admin/payments": FINANCE,
-      "**/api/admin/reports/R03*": REPORT_SIGNUPS,
+      // Any report id, not just the one the script opens: a miss here used to
+      // fail silently and leave the narration describing an empty screen.
+      "**/api/admin/reports/*": REPORT_SIGNUPS,
       // The invitation the first chapter opens. The real endpoint needs a
       // database; the screen it drives is the point, not the lookup.
       "**/api/invite*": {

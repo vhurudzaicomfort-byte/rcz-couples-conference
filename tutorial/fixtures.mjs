@@ -187,8 +187,8 @@ export const FINANCE = {
 
 /** Sign-ups by congregation, the worked example in the reports chapter. */
 export const REPORT_SIGNUPS = {
-  id: "R03",
-  name: "Sign-ups by congregation",
+  id: "R02",
+  name: "Registrations by congregation",
   description: "Couple counts grouped by congregation and city.",
   category: "Registrations",
   columns: [
